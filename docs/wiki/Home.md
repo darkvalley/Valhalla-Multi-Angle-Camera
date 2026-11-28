@@ -19,4 +19,8 @@ Position a camera around an input image, choose the correct LoRA prompt profile,
 - [Troubleshooting](Camera-Troubleshooting)
 - [About Valhalla](About-Valhalla)
 
-For Batch Text, use its [separate repository](https://github.com/darkvalley/Valhalla). 
+For Batch Text, use its [separate repository](https://github.com/darkvalley/Valhalla).
+
+## Support the creator
+
+[Read why I created this node](Multi-Angle-Camera#why-i-created-it). If you like it, [buy me a coffee on Ko-fi](https://ko-fi.com/darkvalley) — coffee tips are always welcome. :)
