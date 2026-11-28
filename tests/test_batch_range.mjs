@@ -1,0 +1,35 @@
+// Rectangular batch selection: pure model shared by live preview and commit.
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {batchRangeSelection,supportsPose} from "../web/camera_core.js";
+const profiles=JSON.parse(readFileSync(new URL("../web/camera_lora_profiles.json",import.meta.url))).profiles;
+const p=profiles[0],frame="normal";
+const range=(entries,start,end,select,framing=frame,profile=p)=>batchRangeSelection(profile,entries,framing,start,end,select);
+const cell=(row,col)=>({row,col});
+const first=range([],cell(0,0),cell(1,2),true);
+assert.equal(first.entries.length,6);
+assert.deepEqual(first.lastAdded,{azimuth:60,elevation:30,framing:frame});
+assert.deepEqual(first.entries.map(x=>[x.elevation,x.azimuth]),[[0,0],[0,30],[0,60],[30,0],[30,30],[30,60]]);
+const second=range(first.entries,cell(2,5),cell(3,9),true);
+assert.equal(second.entries.length,16);
+assert.deepEqual(second.lastAdded,{azimuth:270,elevation:90,framing:frame});
+assert.deepEqual(second.entries.slice(0,6),first.entries);
+const removed=range(second.entries,cell(3,9),cell(2,5),false);
+assert.deepEqual(removed.entries,first.entries);assert.equal(removed.lastAdded,null);
+const smaller=range([],cell(0,0),cell(0,1),true); // shrink a preview
+assert.equal(smaller.entries.length,2);assert.equal(first.entries.length,6);
+const reversed=range([],cell(1,2),cell(0,0),true);
+assert.deepEqual(reversed.lastAdded,{azimuth:0,elevation:0,framing:frame});
+assert.deepEqual(reversed.entries.map(x=>[x.elevation,x.azimuth]),[[30,60],[30,30],[30,0],[0,60],[0,30],[0,0]]);
+const overlap=range(first.entries,cell(0,3),cell(1,1),true);
+assert.equal(overlap.entries.length,8);
+assert.deepEqual(overlap.entries.slice(0,6),first.entries);
+const close=range(first.entries,cell(0,0),cell(1,2),true,"close_up");
+assert.equal(close.entries.length,12);
+assert.deepEqual(range(close.entries,cell(0,0),cell(1,2),false).entries,close.entries.filter(x=>x.framing==="close_up"));
+const sparse=profiles.find(x=>x.id==="flux3klein_sint_angle");
+const full=range([],cell(0,0),cell(99,99),true,"normal",sparse);
+assert.equal(full.entries.length,5);
+assert(full.entries.every(x=>supportsPose(sparse,x.azimuth,x.elevation,x.framing)));
+assert.deepEqual(range([],cell(0,0),cell(0,0),false).entries,[]);
+console.log("PASS: 6 + 10 = 16 cells, reverse deselection, shrink, overlap, stable order, framing isolation, sparse profile");

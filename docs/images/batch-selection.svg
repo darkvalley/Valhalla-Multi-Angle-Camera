@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="340" viewBox="0 0 1000 340" role="img" aria-label="Two selected rectangular batches of six and ten cells">
+<rect width="1000" height="340" rx="14" fill="#111827"/>
+<g font-family="system-ui,sans-serif" fill="#dce8f7">
+<text x="28" y="35" font-size="22" font-weight="bold">BATCH ANGLES — 16 GENERATIONS</text>
+<text x="28" y="62" font-size="15">Normal framing · select 6 + 10 cells in two drags</text>
+<text x="46" y="105" text-anchor="middle" font-size="13">EL / AZ</text>
+<text x="123" y="105" text-anchor="middle" font-size="14">0°</text>
+<text x="196" y="105" text-anchor="middle" font-size="14">30°</text>
+<text x="269" y="105" text-anchor="middle" font-size="14">60°</text>
+<text x="342" y="105" text-anchor="middle" font-size="14">90°</text>
+<text x="415" y="105" text-anchor="middle" font-size="14">120°</text>
+<text x="488" y="105" text-anchor="middle" font-size="14">150°</text>
+<text x="561" y="105" text-anchor="middle" font-size="14">180°</text>
+<text x="634" y="105" text-anchor="middle" font-size="14">210°</text>
+<text x="707" y="105" text-anchor="middle" font-size="14">240°</text>
+<text x="780" y="105" text-anchor="middle" font-size="14">270°</text>
+<text x="853" y="105" text-anchor="middle" font-size="14">300°</text>
+<text x="926" y="105" text-anchor="middle" font-size="14">330°</text>
+<text x="48" y="141" text-anchor="middle" font-size="14">0°</text>
+<rect x="91" y="120" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="123" y="142" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="164" y="120" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="196" y="142" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="237" y="120" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="269" y="142" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="310" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="342" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="383" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="415" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="456" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="488" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="529" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="561" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="602" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="634" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="675" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="707" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="748" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="780" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="821" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="853" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="894" y="120" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="926" y="142" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<text x="48" y="181" text-anchor="middle" font-size="14">30°</text>
+<rect x="91" y="160" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="123" y="182" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="164" y="160" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="196" y="182" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="237" y="160" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="269" y="182" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="310" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="342" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="383" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="415" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="456" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="488" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="529" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="561" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="602" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="634" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="675" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="707" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="748" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="780" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="821" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="853" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="894" y="160" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="926" y="182" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<text x="48" y="221" text-anchor="middle" font-size="14">60°</text>
+<rect x="91" y="200" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="123" y="222" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="164" y="200" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="196" y="222" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="237" y="200" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="269" y="222" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="310" y="200" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="342" y="222" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="383" y="200" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="415" y="222" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="456" y="200" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="488" y="222" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="529" y="200" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="561" y="222" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="602" y="200" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="634" y="222" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="675" y="200" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="707" y="222" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="748" y="200" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="780" y="222" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="821" y="200" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="853" y="222" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="894" y="200" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="926" y="222" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<text x="48" y="261" text-anchor="middle" font-size="14">90°</text>
+<rect x="91" y="240" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="123" y="262" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="164" y="240" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="196" y="262" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="237" y="240" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="269" y="262" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="310" y="240" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="342" y="262" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="383" y="240" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="415" y="262" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="456" y="240" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="488" y="262" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="529" y="240" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="561" y="262" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="602" y="240" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="634" y="262" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="675" y="240" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="707" y="262" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="748" y="240" width="65" height="32" rx="5" fill="#79d0b8" stroke="#536780"/><text x="780" y="262" text-anchor="middle" font-size="17" fill="#102b32">✓</text>
+<rect x="821" y="240" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="853" y="262" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<rect x="894" y="240" width="65" height="32" rx="5" fill="#233047" stroke="#536780"/><text x="926" y="262" text-anchor="middle" font-size="17" fill="#8196ad">·</text>
+<text x="28" y="310" font-size="15" fill="#a3e6d1">Start on empty: select range. Start on checked: deselect range. Release commits.</text>
+</g></svg>

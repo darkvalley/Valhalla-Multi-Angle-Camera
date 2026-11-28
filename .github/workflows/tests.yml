@@ -1,0 +1,29 @@
+name: Valhalla Multi-Angle Camera tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Valhalla_Multi_Angle_Camera
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Valhalla_Multi_Angle_Camera
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy Pillow
+      - run: python .github/scripts/verify-release.py
+      - run: bash .github/scripts/test.sh

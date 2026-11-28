@@ -1,0 +1,664 @@
+{
+  "schema_version": 1,
+  "profile_version": "1.3.0",
+  "profiles": [
+    {
+      "id": "qwen21_akhaliq_mva",
+      "name": "Qwen 2.1 — Akhaliq MVA",
+      "trigger": "<mva>",
+      "source": "https://huggingface.co/akhaliq/Qwen-Image-2.1-Multiple-Angles-LoRA",
+      "angle_reference": "front_reference",
+      "prompt_template": "{trigger} {azimuth}, {elevation}{framing}",
+      "azimuth": {
+        "0": "front view",
+        "30": "front-right view",
+        "60": "front-right quarter view",
+        "90": "right side view",
+        "120": "back-right quarter view",
+        "150": "back-right view",
+        "180": "back view",
+        "210": "back-left view",
+        "240": "back-left quarter view",
+        "270": "left side view",
+        "300": "front-left quarter view",
+        "330": "front-left view"
+      },
+      "elevation": {
+        "0": "eye-level shot",
+        "30": "elevated shot",
+        "60": "high-angle shot",
+        "90": "top-down shot"
+      },
+      "framing": {
+        "normal": {
+          "label": "Normal",
+          "text": "",
+          "distance": 1.0
+        },
+        "close_up": {
+          "label": "Close-up",
+          "text": " close-up",
+          "distance": 0.62
+        }
+      },
+      "default_framing": "normal",
+      "suggested_steps": 40,
+      "suggested_steps_source": "https://huggingface.co/akhaliq/Qwen-Image-2.1-Multiple-Angles-LoRA#usage",
+      "suggested_steps_note": "Model-card local inference example",
+      "base_model": "Qwen/Qwen-Image-2.1",
+      "variants": [
+        "v1",
+        "v2"
+      ],
+      "recommended_weight": "checkpoints_v2/angles_v2_full_qwen21_multiple_angles_v2_qwen21_multiple_angles_v2_000001500.safetensors",
+      "profile_note": "V1 and V2 share the grammar; V2 is recommended. The documented dictionaries allow 96 prompt combinations, while the author advertises 72."
+    },
+    {
+      "id": "qwen21_gribbliest_qma",
+      "name": "Qwen 2.1 — Gribbliest QMA",
+      "trigger": "<qma>",
+      "source": "https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles",
+      "angle_reference": "relative_camera",
+      "prompt_template": "{trigger} {azimuth} {elevation} {framing}",
+      "azimuth": {
+        "0": "front view",
+        "45": "front-right quarter view",
+        "90": "right side view",
+        "135": "back-right quarter view",
+        "180": "back view",
+        "225": "back-left quarter view",
+        "270": "left side view",
+        "315": "front-left quarter view"
+      },
+      "elevation": {
+        "-30": "low-angle shot",
+        "0": "eye-level shot",
+        "30": "elevated shot",
+        "60": "high-angle shot"
+      },
+      "framing": {
+        "wide_shot": {
+          "label": "Wide shot",
+          "text": "wide shot",
+          "distance": 1.8
+        },
+        "medium_shot": {
+          "label": "Medium shot",
+          "text": "medium shot",
+          "distance": 1.0
+        },
+        "close_up": {
+          "label": "Close-up",
+          "text": "close-up",
+          "distance": 0.6
+        }
+      },
+      "default_framing": "medium_shot",
+      "suggested_steps": 30,
+      "suggested_steps_source": "https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles#settings",
+      "suggested_steps_note": "Author's recommended settings",
+      "base_model": "Qwen/Qwen-Image-2.1"
+    },
+    {
+      "id": "qwen2511_fal_sks",
+      "name": "Qwen Edit 2511 — FAL SKS",
+      "trigger": "<sks>",
+      "source": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+      "angle_reference": "source_reference",
+      "prompt_template": "{trigger} {azimuth} {elevation} {framing}",
+      "azimuth": {
+        "0": "front view",
+        "45": "front-right quarter view",
+        "90": "right side view",
+        "135": "back-right quarter view",
+        "180": "back view",
+        "225": "back-left quarter view",
+        "270": "left side view",
+        "315": "front-left quarter view"
+      },
+      "elevation": {
+        "-30": "low-angle shot",
+        "0": "eye-level shot",
+        "30": "elevated shot",
+        "60": "high-angle shot"
+      },
+      "framing": {
+        "wide_shot": {
+          "label": "Wide shot",
+          "text": "wide shot",
+          "distance": 1.8
+        },
+        "medium_shot": {
+          "label": "Medium shot",
+          "text": "medium shot",
+          "distance": 1.0
+        },
+        "close_up": {
+          "label": "Close-up",
+          "text": "close-up",
+          "distance": 0.6
+        }
+      },
+      "default_framing": "medium_shot",
+      "suggested_steps": 40,
+      "suggested_steps_source": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511",
+      "suggested_steps_note": "Official local non-Turbo Multiple Angles workflow; hosted FAL API defaults to 28",
+      "base_model": "Qwen/Qwen-Image-Edit-2511"
+    },
+    {
+      "id": "qwen2509_dx8152",
+      "name": "Qwen Edit 2509 — DX8152 Multi-Angles",
+      "source": "https://huggingface.co/dx8152/Qwen-Edit-2509-Multiple-angles",
+      "base_model": "Qwen/Qwen-Image-Edit-2509",
+      "angle_reference": "relative_camera",
+      "suggested_steps": 4,
+      "suggested_steps_source": "https://huggingface.co/spaces/linoyts/Qwen-Image-Edit-Angles/blob/main/app.py",
+      "suggested_steps_note": "Demonstration uses 4 steps with Rapid-AIO (distilled); author requires Lightning. Match the actual acceleration adapter.",
+      "profile_note": "Relative camera; 4 steps assumes Rapid-AIO / matching 4-step Lightning. Vertical endpoint degrees are display approximations, not trained numeric values.",
+      "grammar_source": "https://huggingface.co/spaces/linoyts/Qwen-Image-Edit-Angles/blob/main/app.py",
+      "additional_commands": [
+        "Move the camera left.",
+        "Move the camera right.",
+        "Move the camera down."
+      ],
+      "recommended_weight": "镜头转换.safetensors",
+      "trigger": "",
+      "prompt_template": "{trigger} {azimuth} {elevation} {framing}",
+      "azimuth": {
+        "0": "No rotation",
+        "45": "45° right",
+        "90": "90° right",
+        "270": "90° left",
+        "315": "45° left"
+      },
+      "elevation": {
+        "-90": "Worm’s-eye",
+        "0": "Unchanged elevation",
+        "90": "Bird’s-eye"
+      },
+      "framing": {
+        "normal": {
+          "label": "Normal",
+          "text": "",
+          "distance": 1.0
+        },
+        "move_forward": {
+          "label": "Move forward",
+          "text": "",
+          "distance": 0.8
+        },
+        "close_up": {
+          "label": "Close-up",
+          "text": "",
+          "distance": 0.6
+        },
+        "wide_shot": {
+          "label": "Wide-angle lens",
+          "text": "",
+          "distance": 1.8
+        }
+      },
+      "default_framing": "normal",
+      "pose_prompts": {
+        "0|-90|normal": "将相机切换到仰视视角 Turn the camera to a worm's-eye view.",
+        "0|-90|move_forward": "将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头向前移动 Move the camera forward.",
+        "0|-90|close_up": "将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "0|-90|wide_shot": "将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "0|0|normal": "no camera movement",
+        "0|0|move_forward": "将镜头向前移动 Move the camera forward.",
+        "0|0|close_up": "将镜头转为特写镜头 Turn the camera to a close-up.",
+        "0|0|wide_shot": "将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "0|90|normal": "将相机转向鸟瞰视角 Turn the camera to a bird's-eye view.",
+        "0|90|move_forward": "将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头向前移动 Move the camera forward.",
+        "0|90|close_up": "将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "0|90|wide_shot": "将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "45|-90|normal": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view.",
+        "45|-90|move_forward": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头向前移动 Move the camera forward.",
+        "45|-90|close_up": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "45|-90|wide_shot": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "45|0|normal": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right.",
+        "45|0|move_forward": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将镜头向前移动 Move the camera forward.",
+        "45|0|close_up": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "45|0|wide_shot": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "45|90|normal": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view.",
+        "45|90|move_forward": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头向前移动 Move the camera forward.",
+        "45|90|close_up": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "45|90|wide_shot": "将镜头向右旋转45度 Rotate the camera 45 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "90|-90|normal": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view.",
+        "90|-90|move_forward": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头向前移动 Move the camera forward.",
+        "90|-90|close_up": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "90|-90|wide_shot": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "90|0|normal": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right.",
+        "90|0|move_forward": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将镜头向前移动 Move the camera forward.",
+        "90|0|close_up": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "90|0|wide_shot": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "90|90|normal": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view.",
+        "90|90|move_forward": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头向前移动 Move the camera forward.",
+        "90|90|close_up": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "90|90|wide_shot": "将镜头向右旋转90度 Rotate the camera 90 degrees to the right. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "270|-90|normal": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view.",
+        "270|-90|move_forward": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头向前移动 Move the camera forward.",
+        "270|-90|close_up": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "270|-90|wide_shot": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "270|0|normal": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left.",
+        "270|0|move_forward": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将镜头向前移动 Move the camera forward.",
+        "270|0|close_up": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "270|0|wide_shot": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "270|90|normal": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view.",
+        "270|90|move_forward": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头向前移动 Move the camera forward.",
+        "270|90|close_up": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "270|90|wide_shot": "将镜头向左旋转90度 Rotate the camera 90 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "315|-90|normal": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view.",
+        "315|-90|move_forward": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头向前移动 Move the camera forward.",
+        "315|-90|close_up": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "315|-90|wide_shot": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机切换到仰视视角 Turn the camera to a worm's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "315|0|normal": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left.",
+        "315|0|move_forward": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将镜头向前移动 Move the camera forward.",
+        "315|0|close_up": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "315|0|wide_shot": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将镜头转为广角镜头 Turn the camera to a wide-angle lens.",
+        "315|90|normal": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view.",
+        "315|90|move_forward": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头向前移动 Move the camera forward.",
+        "315|90|close_up": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为特写镜头 Turn the camera to a close-up.",
+        "315|90|wide_shot": "将镜头向左旋转45度 Rotate the camera 45 degrees to the left. 将相机转向鸟瞰视角 Turn the camera to a bird's-eye view. 将镜头转为广角镜头 Turn the camera to a wide-angle lens."
+      }
+    },
+    {
+      "id": "qwen2509_runninghub_camera",
+      "name": "Qwen Edit 2509 — RunningHub Camera Scheduling",
+      "source": "https://huggingface.co/RunningHubAI/rh-camera-scheduling-lora",
+      "base_model": "Qwen/Qwen-Image-Edit-2509",
+      "angle_reference": "relative_camera",
+      "suggested_steps": 40,
+      "suggested_steps_source": "https://huggingface.co/Qwen/Qwen-Image-Edit-2509#quick-start",
+      "suggested_steps_note": "Base-model example; no adapter-specific inference steps published.",
+      "profile_note": "Independent command presets. Unspecified elevation degrees are schematic. Mixed or undocumented combinations are disabled.",
+      "recommended_weight": "qwen-edit2509-CameraMovement-Direction2_15.safetensors",
+      "additional_commands": [
+        "The lens tilts 45 degrees to the left",
+        "The lens tilts 80 degrees to the left",
+        "The lens tilts 45 degrees to the right.",
+        "The lens tilts 80 degrees to the right.",
+        "first person perspective",
+        "the camera tilts down",
+        "the camera pans to the right",
+        "the camera pans to the left",
+        "Camera Horizontal Translation Right",
+        "Camera Horizontal Translation Left",
+        "the camera descends",
+        "the camera descends very low",
+        "the camera rises",
+        "the camera rises high"
+      ],
+      "trigger": "",
+      "prompt_template": "{trigger} {azimuth} {elevation} {framing}",
+      "azimuth": {
+        "0": "Front / unchanged",
+        "30": "30° right",
+        "45": "45° right",
+        "70": "70° right",
+        "90": "90° right",
+        "135": "135° right",
+        "160": "160° right",
+        "180": "Back",
+        "200": "160° left",
+        "225": "135° left",
+        "270": "90° left",
+        "290": "70° left",
+        "315": "45° left",
+        "330": "30° left"
+      },
+      "elevation": {
+        "-90": "Extreme low",
+        "-60": "Ultra low",
+        "-30": "Low / upward",
+        "0": "Eye level / unchanged",
+        "45": "Overhead angle",
+        "60": "High angle",
+        "90": "Bird’s-eye"
+      },
+      "framing": {
+        "normal": {
+          "label": "Camera angle",
+          "text": "",
+          "distance": 1.0
+        },
+        "close_up": {
+          "label": "Close-up",
+          "text": "",
+          "distance": 0.6
+        },
+        "medium_shot": {
+          "label": "Medium shot",
+          "text": "",
+          "distance": 1
+        },
+        "medium_close_up": {
+          "label": "Medium close-up",
+          "text": "",
+          "distance": 0.8
+        },
+        "extreme_close_up": {
+          "label": "Extreme close-up",
+          "text": "",
+          "distance": 0.35
+        },
+        "wide_shot": {
+          "label": "Pull back wide",
+          "text": "",
+          "distance": 1.8
+        },
+        "push_in_wide": {
+          "label": "Push in wide",
+          "text": "",
+          "distance": 1.5
+        },
+        "medium_wide_shot": {
+          "label": "Medium wide",
+          "text": "",
+          "distance": 1.3
+        },
+        "hands_close_up": {
+          "label": "Hands close-up",
+          "text": "",
+          "distance": 0.45
+        },
+        "lower_body_shot": {
+          "label": "Lower body",
+          "text": "",
+          "distance": 1.1
+        }
+      },
+      "default_framing": "normal",
+      "pose_prompts": {
+        "45|0|normal": "45 degree lens on the right",
+        "315|0|normal": "45 degree lens on the left",
+        "70|0|normal": "70 degree lens on the right",
+        "290|0|normal": "70 degree lens on the left",
+        "90|0|normal": "90 degree lens on the right",
+        "270|0|normal": "90 degree lens on the left",
+        "135|0|normal": "135 degree lens on the right",
+        "225|0|normal": "135 degree lens on the left",
+        "160|0|normal": "160 degree lens on the right",
+        "200|0|normal": "160 degree lens on the left",
+        "180|0|normal": "back shot",
+        "0|-30|normal": "Frontal upward shot",
+        "0|-90|normal": "Extreme low angle shot from the front",
+        "30|-60|normal": "Ultra low angle upward shot at 30 degrees from the right",
+        "45|-30|normal": "Low angle shot from 45 degrees to the right",
+        "135|-60|normal": "Ultra low angle upward shot at 135 degrees from the right",
+        "180|-30|normal": "Low angle back shot looking up",
+        "330|-60|normal": "Ultra low angle upward shot at 30 degrees from the left",
+        "315|-30|normal": "Low angle shot from 45 degrees to the left",
+        "225|-60|normal": "Ultra low angle upward shot at 135 degrees from the left",
+        "315|45|normal": "45 degree overhead shot from the left",
+        "45|45|normal": "45 degree overhead shot from the right",
+        "225|60|normal": "135 degree high angle downward shot from the left",
+        "135|60|normal": "135 degree high angle downward shot from the right side",
+        "0|60|normal": "high angle shot",
+        "180|60|normal": "High angle downward shot from the back",
+        "0|90|normal": "bird's eye view",
+        "0|0|close_up": "Push In to Close Up",
+        "0|0|medium_shot": "Push In to Medium Shot",
+        "0|0|medium_close_up": "Push In to Medium Close Up",
+        "0|0|extreme_close_up": "Push In to Extreme Close Up",
+        "0|0|wide_shot": "The camera pulls back to a wide shot",
+        "0|0|push_in_wide": "Push In to Wide Shot",
+        "0|0|medium_wide_shot": "Push In to Medium Wide Shot",
+        "0|0|hands_close_up": "Close up of hands in a push in shot",
+        "0|0|lower_body_shot": "Front lower body shot"
+      },
+      "default_pose": {
+        "azimuth": 45,
+        "elevation": 0,
+        "framing": "normal"
+      }
+    },
+    {
+      "id": "qwen21_mlintern_rgba_orbit",
+      "name": "Qwen 2.1 — ML-Intern RGBA Orbit",
+      "source": "https://huggingface.co/ML-Intern-lab/Qwen-Image-2.1-viewpoint-orbit-LoRA",
+      "base_model": "Qwen/Qwen-Image-2.1",
+      "angle_reference": "relative_camera",
+      "suggested_steps": 40,
+      "suggested_steps_source": "https://huggingface.co/ML-Intern-lab/Qwen-Image-2.1-viewpoint-orbit-LoRA#usage-verified",
+      "suggested_steps_note": "Author evaluation: 40 steps, true CFG 1.0, RGBA input/output.",
+      "trigger": "<orbit>",
+      "profile_note": "Requires a transparent RGBA source, relative yaw and absolute elevation. Non-commercial (see model card).",
+      "recommended_weight": "checkpoints/steps2000res768/orbit_alpha_lora/orbit_alpha_lora.safetensors",
+      "requires_rgba": true,
+      "prompt_template": "{trigger} {azimuth} {elevation} {framing}",
+      "azimuth": {
+        "0": "Keep camera angle",
+        "45": "45° right",
+        "90": "90° right",
+        "135": "135° right",
+        "180": "180°",
+        "225": "135° left",
+        "270": "90° left",
+        "315": "45° left"
+      },
+      "elevation": {
+        "-20": "low angle",
+        "0": "eye level",
+        "40": "elevated"
+      },
+      "framing": {
+        "normal": {
+          "label": "Normal",
+          "text": "",
+          "distance": 1.0
+        }
+      },
+      "default_framing": "normal",
+      "pose_prompts": {
+        "0|-20|normal": "<orbit> keep the camera angle, low angle. The image has alpha channel and the background is transparent.",
+        "0|40|normal": "<orbit> keep the camera angle, elevated. The image has alpha channel and the background is transparent.",
+        "45|-20|normal": "<orbit> rotate the camera 45 degrees to the right, low angle. The image has alpha channel and the background is transparent.",
+        "45|0|normal": "<orbit> rotate the camera 45 degrees to the right, eye level. The image has alpha channel and the background is transparent.",
+        "45|40|normal": "<orbit> rotate the camera 45 degrees to the right, elevated. The image has alpha channel and the background is transparent.",
+        "90|-20|normal": "<orbit> rotate the camera 90 degrees to the right, low angle. The image has alpha channel and the background is transparent.",
+        "90|0|normal": "<orbit> rotate the camera 90 degrees to the right, eye level. The image has alpha channel and the background is transparent.",
+        "90|40|normal": "<orbit> rotate the camera 90 degrees to the right, elevated. The image has alpha channel and the background is transparent.",
+        "135|-20|normal": "<orbit> rotate the camera 135 degrees to the right, low angle. The image has alpha channel and the background is transparent.",
+        "135|0|normal": "<orbit> rotate the camera 135 degrees to the right, eye level. The image has alpha channel and the background is transparent.",
+        "135|40|normal": "<orbit> rotate the camera 135 degrees to the right, elevated. The image has alpha channel and the background is transparent.",
+        "180|-20|normal": "<orbit> rotate the camera 180 degrees, low angle. The image has alpha channel and the background is transparent.",
+        "180|0|normal": "<orbit> rotate the camera 180 degrees, eye level. The image has alpha channel and the background is transparent.",
+        "180|40|normal": "<orbit> rotate the camera 180 degrees, elevated. The image has alpha channel and the background is transparent.",
+        "225|-20|normal": "<orbit> rotate the camera 135 degrees to the left, low angle. The image has alpha channel and the background is transparent.",
+        "225|0|normal": "<orbit> rotate the camera 135 degrees to the left, eye level. The image has alpha channel and the background is transparent.",
+        "225|40|normal": "<orbit> rotate the camera 135 degrees to the left, elevated. The image has alpha channel and the background is transparent.",
+        "270|-20|normal": "<orbit> rotate the camera 90 degrees to the left, low angle. The image has alpha channel and the background is transparent.",
+        "270|0|normal": "<orbit> rotate the camera 90 degrees to the left, eye level. The image has alpha channel and the background is transparent.",
+        "270|40|normal": "<orbit> rotate the camera 90 degrees to the left, elevated. The image has alpha channel and the background is transparent.",
+        "315|-20|normal": "<orbit> rotate the camera 45 degrees to the left, low angle. The image has alpha channel and the background is transparent.",
+        "315|0|normal": "<orbit> rotate the camera 45 degrees to the left, eye level. The image has alpha channel and the background is transparent.",
+        "315|40|normal": "<orbit> rotate the camera 45 degrees to the left, elevated. The image has alpha channel and the background is transparent."
+      },
+      "default_pose": {
+        "azimuth": 45,
+        "elevation": 0,
+        "framing": "normal"
+      }
+    },
+    {
+      "id": "flux2dev_lovis93_sks",
+      "name": "FLUX.2 Dev — Lovis93 Multi-Angles v2",
+      "source": "https://huggingface.co/lovis93/Flux-2-Multi-Angles-LoRA-v2",
+      "base_model": "black-forest-labs/FLUX.2-dev",
+      "angle_reference": "source_reference",
+      "suggested_steps": 50,
+      "suggested_steps_source": "https://huggingface.co/black-forest-labs/FLUX.2-dev#using-with-diffusers-",
+      "suggested_steps_note": "Base-model inference example uses 50; 28 is noted as a quality/speed trade-off. No LoRA-specific steps stated.",
+      "trigger": "<sks>",
+      "prompt_template": "{trigger} {azimuth} {elevation} {framing}",
+      "azimuth": {
+        "0": "front view",
+        "45": "front-right quarter view",
+        "90": "right side view",
+        "135": "back-right quarter view",
+        "180": "back view",
+        "225": "back-left quarter view",
+        "270": "left side view",
+        "315": "front-left quarter view"
+      },
+      "elevation": {
+        "0": "eye-level shot",
+        "10": "low-angle shot",
+        "20": "mid-low shot",
+        "30": "mid-angle shot",
+        "40": "high-mid shot",
+        "45": "high-angle shot",
+        "50": "steep-mid shot",
+        "60": "steep-angle shot",
+        "75": "overhead shot"
+      },
+      "framing": {
+        "wide_shot": {
+          "label": "Wide shot",
+          "text": "wide shot",
+          "distance": 1.8
+        },
+        "medium_shot": {
+          "label": "Medium shot",
+          "text": "medium shot",
+          "distance": 1.0
+        },
+        "close_up": {
+          "label": "Close-up",
+          "text": "close-up",
+          "distance": 0.6
+        }
+      },
+      "default_framing": "medium_shot",
+      "grammar_source": "https://huggingface.co/lovis93/Flux-2-Multi-Angles-LoRA-v2/blob/052ac152d43ac1e267f70d5b98f807855b82d19f/README.md",
+      "recommended_weight": "flux-multi-angles-v2-72poses-comfy.safetensors",
+      "profile_note": "FLUX.2 dev only, not Klein. The card lists 8×9×3 descriptors but advertises 72 poses; 216 syntax combinations are available, not verified training coverage. Elevation degrees follow the historical author table."
+    },
+    {
+      "id": "flux3klein_akhaliq_mva",
+      "name": "FLUX.3 Klein Base — Akhaliq MVA",
+      "source": "https://huggingface.co/akhaliq/flux-3-image-klein-angles-lora",
+      "base_model": "black-forest-labs/flux-3-image-klein-base",
+      "angle_reference": "source_reference",
+      "suggested_steps": 50,
+      "suggested_steps_source": "https://huggingface.co/akhaliq/flux-3-image-klein-angles-lora#usage-diffusers",
+      "suggested_steps_note": "Author example: 50 inference steps on undistilled Klein Base.",
+      "trigger": "<mva>",
+      "prompt_template": "{trigger} {azimuth}, {elevation}{framing}",
+      "azimuth": {
+        "0": "front view",
+        "45": "front-right quarter view",
+        "90": "right side view",
+        "135": "back-right quarter view",
+        "180": "back view",
+        "225": "back-left quarter view",
+        "270": "left side view",
+        "315": "front-left quarter view"
+      },
+      "elevation": {
+        "-30": "low-angle shot",
+        "0": "eye-level shot",
+        "30": "elevated shot",
+        "60": "high-angle shot",
+        "90": "top-down shot"
+      },
+      "framing": {
+        "normal": {
+          "label": "Normal",
+          "text": "",
+          "distance": 1.0
+        },
+        "close_up": {
+          "label": "Close-up",
+          "text": " close-up",
+          "distance": 0.62
+        }
+      },
+      "default_framing": "normal",
+      "profile_note": "Klein Base (undistilled), raw MVA prompt: disable prompt upsampling. Degrees are conventional proxies for the five documented elevation labels. Training dataset also contains non-quarter aliases."
+    },
+    {
+      "id": "flux3klein_sint_angle",
+      "name": "FLUX.3 Klein — Sint Angle (experimental)",
+      "source": "https://civitai.com/models/3055122",
+      "base_model": "black-forest-labs/flux-3-image-klein",
+      "angle_reference": "relative_camera",
+      "suggested_steps": 16,
+      "suggested_steps_source": "https://civarchive.com/models/3055122?modelVersionId=3475115",
+      "suggested_steps_note": "Author card as archived: distilled Klein, 16 steps, Euler, CFG 1. Direct Civitai card unavailable.",
+      "trigger": "<ref_image_1>",
+      "grammar_source": "https://civarchive.com/models/3055122?modelVersionId=3475115",
+      "requires_subject_description": true,
+      "profile_note": "Six independent commands, not arbitrary combinations. Enter a one-sentence subject description. Author tested portrait/square, distilled Klein, CFG 1.",
+      "prompt_template": "{trigger} {azimuth} {elevation} {framing}",
+      "azimuth": {
+        "0": "Unchanged yaw",
+        "90": "90° right",
+        "180": "180°",
+        "270": "90° left"
+      },
+      "elevation": {
+        "-90": "Worm’s-eye view",
+        "0": "Unchanged elevation",
+        "90": "Bird’s-eye view"
+      },
+      "framing": {
+        "normal": {
+          "label": "Normal",
+          "text": "",
+          "distance": 1.0
+        },
+        "wide_shot": {
+          "label": "Wide shot",
+          "text": "",
+          "distance": 1.8
+        }
+      },
+      "default_framing": "normal",
+      "pose_prompts": {
+        "90|0|normal": "<ref_image_1> Orbit the camera 90 degrees to the right around the subject, so we now see the subject in profile, facing the left edge of the frame.",
+        "270|0|normal": "<ref_image_1> Orbit the camera 90 degrees to the left around the subject, so we now see the subject in profile, facing the right edge of the frame.",
+        "180|0|normal": "<ref_image_1> Orbit the camera 180 degrees around the subject, so we now see the subject from behind.",
+        "0|90|normal": "<ref_image_1> Raise the camera to a bird's-eye view looking straight down at the scene.",
+        "0|-90|normal": "<ref_image_1> Lower the camera to a worm's-eye view from the ground looking up at the scene.",
+        "0|0|wide_shot": "<ref_image_1> Pull the camera far back to a wide shot of the whole place."
+      },
+      "default_pose": {
+        "azimuth": 90,
+        "elevation": 0,
+        "framing": "normal"
+      }
+    }
+  ],
+  "external_control_profiles": [
+    {
+      "id": "qwen21_lilylilith_anyangle",
+      "name": "Qwen 2.1 — lilylilith AnyAngle",
+      "source": "https://huggingface.co/lilylilith/QI_2.1_AnyAngle",
+      "base_model": "Qwen/Qwen-Image-2.1",
+      "suggested_steps": 20,
+      "suggested_steps_note": "Author recommends 20 or more, CFG 3.",
+      "selectable": false,
+      "reason": "Requires separate coarse target-view image from a Gaussian splat or 3D render; a rotated flat preview is not a valid replacement.",
+      "prompt": "Change the camera angle from <image2> to <image1>.",
+      "suggested_steps_source": "https://huggingface.co/lilylilith/QI_2.1_AnyAngle"
+    },
+    {
+      "id": "krea2_yijunwang2_anygles",
+      "name": "Krea 2 — Anygles",
+      "source": "https://huggingface.co/yijunwang2/krea2-anygles",
+      "base_model": "krea/Krea-2-Turbo",
+      "suggested_steps": 8,
+      "suggested_steps_note": "Author recommends Euler/simple, CFG 1.",
+      "selectable": false,
+      "reason": "Needs aligned full-canvas human normal, SAM 3D Body and custom control-LoRA loading/patching.",
+      "suggested_steps_source": "https://huggingface.co/yijunwang2/krea2-anygles"
+    }
+  ],
+  "catalog_notes": [
+    "Catalog researched 2026-11-28. Identical mirrors, converted weight copies and checkpoints with unchanged grammar share a profile.",
+    "Only still-image edit adapters with camera-prompt controls are selectable. Video, view-grid/sprite-sheet generators, T2I composition sliders, next-scene progression, and single-angle-only adapters are not orbit profiles.",
+    "No actual LoRA weights are bundled, downloaded, or automatically loaded. Degrees are schematic where the model documents only qualitative labels."
+  ]
+}
