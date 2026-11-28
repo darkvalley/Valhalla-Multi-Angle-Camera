@@ -1,6 +1,6 @@
 # Camera installation and quick start
 
-1. Download [Valhalla_Multi_Angle_Camera_v1.7.7.zip](https://github.com/darkvalley/Valhalla/releases/download/multi-angle-camera-v1.7.7/Valhalla_Multi_Angle_Camera_v1.7.7.zip).
+1. Download [Valhalla_Multi_Angle_Camera_v1.7.7.zip](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/download/v1.7.7/Valhalla_Multi_Angle_Camera_v1.7.7.zip).
 2. Extract it so that `ComfyUI/custom_nodes/Valhalla_Multi_Angle_Camera/__init__.py` exists. Do not install the entire Valhalla repository inside custom_nodes. Batch Text can remain installed independently.
 3. Restart the backend and refresh the ComfyUI frontend. No additional dependencies beyond standard ComfyUI are needed.
 4. Add **Valhalla Multi-Angle Camera** from category Valhalla/Camera and connect an IMAGE.

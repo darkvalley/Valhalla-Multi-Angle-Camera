@@ -1,0 +1,66 @@
+name: Publish Valhalla Multi-Angle Camera release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: multi-angle-camera-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'darkvalley/Valhalla-Multi-Angle-Camera' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: v1.7.7
+      NODE_DIR: Valhalla_Multi_Angle_Camera
+      ASSET: Valhalla_Multi_Angle_Camera_v1.7.7.zip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Valhalla_Multi_Angle_Camera
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy Pillow
+      - name: Verify approved runtime and regressions
+        working-directory: Valhalla_Multi_Angle_Camera
+        run: |
+          python .github/scripts/verify-release.py
+          bash .github/scripts/test.sh
+      - name: Build independent camera archive
+        run: |
+          zip -q -r "$ASSET" "$NODE_DIR" -x '*/__pycache__/*' '*.pyc' '*/.git/*' '*/.github/*' '*.zip'
+          python - <<'PY'
+          import os
+          from zipfile import ZipFile
+          with ZipFile(os.environ['ASSET']) as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              prefix = os.environ['NODE_DIR'] + '/'
+              assert all(n.startswith(prefix) for n in names)
+              assert {prefix+x for x in ('__init__.py','pyproject.toml','web/camera_workflow.js','docs/branding/multi-angle-camera-banner.jpg')} <= names
+              assert not any('/.git/' in n or '/.github/' in n or '__pycache__/' in n for n in names)
+          PY
+      - name: Create production GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite it.'
+            exit 0
+          fi
+          if git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$TAG" | grep -q .; then
+            echo '::error::Tag already exists without a release; inspect before publishing.'
+            exit 1
+          fi
+          gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Valhalla Multi-Angle Camera v1.7.7' --notes-file "$NODE_DIR/RELEASE_NOTES_v1.7.7.md" --latest

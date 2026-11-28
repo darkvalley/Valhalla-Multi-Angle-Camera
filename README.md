@@ -2,7 +2,10 @@
 
 ![Mara — Valhalla Multi-Angle Camera](docs/branding/multi-angle-camera-banner.jpg)
 
-**Public distribution of [Valhalla](https://github.com/darkvalley/Valhalla).** Development, approved release history, [issues](https://github.com/darkvalley/Valhalla/issues) and the [Wiki](https://github.com/darkvalley/Valhalla/wiki/Multi-Angle-Camera) remain centralized. This repository is the installable node root and provides its separate ComfyUI Registry identity.
+**Official production repository for Valhalla Multi-Angle Camera.** Free to use under MIT, created by Werner de Jong (Darkvalley / Valhalla's Calling). This repository is the installable node root, production release source and ComfyUI Registry distribution.
+
+[Download v1.7.7](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.7) · [Comfy Registry](https://registry.comfy.org/nodes/valhalla-multi-angle-camera) · [Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki) · [Illustrated guide](docs/README.md) · [Report an issue](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues) · [Valhalla house style](docs/branding/VALHALLA-STYLE-GUIDE.md)
+
 Version 1.7.7 — standalone ComfyUI custom node.
 
 The node provides an image-based, model-independent orbit camera editor.
@@ -15,7 +18,7 @@ It produces the camera prompt for the selected LoRA protocol.
    ```sh
    git clone https://github.com/darkvalley/Valhalla-Multi-Angle-Camera.git Valhalla_Multi_Angle_Camera
    ```
-   Alternatively, extract the [official Valhalla v1.7.7 release ZIP](https://github.com/darkvalley/Valhalla/releases/tag/multi-angle-camera-v1.7.7) so that `ComfyUI/custom_nodes/Valhalla_Multi_Angle_Camera/__init__.py` exists. Install only one copy; remove any duplicate camera installation before restarting.
+   Alternatively, extract the [official v1.7.7 release ZIP](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.7) so that `ComfyUI/custom_nodes/Valhalla_Multi_Angle_Camera/__init__.py` exists. Install only one copy; remove any duplicate camera installation before restarting.
 2. Restart the ComfyUI backend and refresh its browser/desktop frontend.
 3. Search for **Valhalla Multi-Angle Camera** (category `Valhalla/Camera`).
 4. Connect an IMAGE (e.g. Valhalla Load Image (Local Folder) or Load Image).

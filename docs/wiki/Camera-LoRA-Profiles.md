@@ -22,4 +22,4 @@ Use `web/camera_lora_profiles.json` or a versioned sidecar such as `camera_lora_
 
 Duplicate a profile with a unique ID and name; define supported angles, framings, trigger, template, integer suggested_steps and sources. Sparse command profiles may define exact pose_prompts keys. Related models that require a rendered 3D viewpoint or spatial conditioning are documented but not selectable.
 
-[Complete catalog and profile schema](https://github.com/darkvalley/Valhalla/blob/main/ComfyUI/Valhalla_Multi_Angle_Camera/README.md#profiles)
+[Complete catalog and profile schema](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/blob/main/README.md#profiles)

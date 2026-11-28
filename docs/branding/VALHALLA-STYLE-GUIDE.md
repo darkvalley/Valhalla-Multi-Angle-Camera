@@ -22,13 +22,13 @@
 - Banner ratio: 21:9 (7:3). Export a web-optimized PNG or JPEG; 1400 × 600 px is the reference size.
 - Small thumbnails must remain legible. Keep titles, character, and functional diagrams inside the safe area.
 - Use an externally reachable HTTPS image URL as the `Banner` field in the existing `[tool.comfy]` section of the node's `pyproject.toml`.
-- Stable artwork lives in the public STABLE repository. Beta previews may use the same approved public URL; do not use private raw URLs for Manager artwork.
+- The approved camera artwork lives in this public production repository. Beta previews may use the same approved public URL; do not use private raw URLs for Manager artwork.
 - Code stays MIT-licensed as specified by each node. The artwork is original project branding; this guide does not change any asset's license.
 
 ## Approved reference
 
 Multi-Angle Camera: Mara as the flat reference-image plane, antique-gold orbit and camera markers, four illustrative angle previews. Subtitle: “Orbit controls • Batch angles • LoRA prompts.” The node produces camera prompts; illustrative views are not a claim of built-in 3D reconstruction.
 
-[Public banner](https://raw.githubusercontent.com/darkvalley/Valhalla/main/docs/branding/multi-angle-camera-banner.jpg)
+[Public banner](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/branding/multi-angle-camera-banner.jpg)
 
 Use these principles for future node artwork. Do not restyle existing node interfaces or change released software merely to apply promotional branding.

@@ -1,13 +1,18 @@
-# Distribution and release policy
+# Production and release policy
 
-This is the public installable distribution of Valhalla Multi-Angle Camera. It is not a separate development project.
+This repository is the public production and installable distribution of Valhalla Multi-Angle Camera.
 
-- Beta development and testing: private `darkvalley/ValhallaBeta`, main.
-- Approved source, shared Wiki, issues, and historical releases: public `darkvalley/Valhalla`, main.
-- Distribution and unique Registry repository: public `darkvalley/Valhalla-Multi-Angle-Camera`, main.
+- Development and testing: private `darkvalley/ValhallaBeta`, main.
+- Camera approved releases, Wiki, issues, branding and Registry distribution: public `darkvalley/Valhalla-Multi-Angle-Camera`, main.
+- Batch Text production: public [darkvalley/Valhalla](https://github.com/darkvalley/Valhalla), main.
 
-Initial distribution: v1.7.7, promoted from [the approved stable source](https://github.com/darkvalley/Valhalla/commit/e976ec6478f6758fd51bd44f80c33aadf1b835af). Runtime and tests are unchanged. Only packaging, metadata, and distribution instructions differ. Do not develop directly here or install both copies of the same node.
+The original approved v1.7.7 was promoted from [this historical production commit](https://github.com/darkvalley/Valhalla/commit/e976ec6478f6758fd51bd44f80c33aadf1b835af). Legacy releases and closed issues remain preserved there, but new camera releases and issues belong here. Runtime and regression tests are unchanged in the repository separation.
 
-The Registry workflow is manual. In the distribution repository, configure the existing Comfy Registry publishing key as an Actions secret named `COMFYUICUSTOMNODES` (do not commit it). The old monorepo Registry workflow must not be used for this camera package because the Registry reserves that repository URL for Batch Text. The metadata in this distribution points to this standalone repository instead. No new version number is needed for the first successful Registry publication of v1.7.7.
+## Release procedure
 
-Before a new publication, update the source from the approved stable release, bump version when appropriate, update the release notes and the approved source hashes, run the regression tests, and manually run the Registry publication workflow. The current artwork uses the approved Mara banner and [Valhalla style guide](docs/branding/VALHALLA-STYLE-GUIDE.md).
+1. Develop and test in Beta.
+2. After explicit approval, promote the camera source, increment the version as appropriate, update release notes, approved runtime hashes, and workflow version metadata here.
+3. Run regression tests and publish the corresponding GitHub release ZIP. The Wiki workflow synchronizes the documentation.
+4. Publish approved versions manually using [Publish to Comfy Registry](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/actions/workflows/publish-registry.yml). The repository secret `COMFYUICUSTOMNODES` must hold the publisher's Registry Publishing API Key; do not commit it. Registry versions cannot be republished. The first v1.7.7 Registry publication succeeded; subsequent version updates will include the revised links.
+
+Never install both copies of the camera node. Its official banner is stored under `docs/branding/` and follows the [Valhalla style guide](docs/branding/VALHALLA-STYLE-GUIDE.md).

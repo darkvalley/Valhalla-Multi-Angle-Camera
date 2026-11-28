@@ -2,7 +2,7 @@
 
 Open **Batch angles** and choose a framing. Each valid selected cell generates one independent prompt. Selection order and other framings are retained per profile.
 
-![Selecting a rectangular range](https://raw.githubusercontent.com/darkvalley/Valhalla/main/ComfyUI/Valhalla_Multi_Angle_Camera/docs/images/batch-selection.svg)
+![Selecting a rectangular range](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/images/batch-selection.svg)
 
 Click a cell or press and drag from any cell to the opposite corner. Starting on an unchecked cell selects the whole inclusive region; starting on a checked cell deselects it. Disabled poses are skipped. Checkmarks preview the range as you drag, without a drawn selection box. Release commits; reversing/shrinking restores cells outside the current region. Cancel restores the original selection.
 

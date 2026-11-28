@@ -19,4 +19,4 @@ The approved Beta source is verified byte for byte before packaging. Regression 
 
 Stop ComfyUI, update the existing camera node with all release files, restart ComfyUI, refresh the frontend and reopen/save the workflow. Unknown legacy layouts, links to retired outputs and raw API prompts may still require manual reconnection. This release is independent of Valhalla Batch Text.
 
-Free to use under MIT. See the [camera Wiki](https://github.com/darkvalley/Valhalla/wiki/Multi-Angle-Camera).
+Free to use under MIT. See the [camera Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki/Multi-Angle-Camera).

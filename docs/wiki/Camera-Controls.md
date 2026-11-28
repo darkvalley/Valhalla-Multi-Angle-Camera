@@ -1,6 +1,6 @@
 # Camera controls
 
-![Schematic editor](https://raw.githubusercontent.com/darkvalley/Valhalla/main/ComfyUI/Valhalla_Multi_Angle_Camera/docs/images/camera-editor.svg)
+![Schematic editor](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/images/camera-editor.svg)
 
 - **Single camera:** drag either viewer to change azimuth (AZ) and elevation (EL); prompt and both viewers update. The cyan and magenta orbit handles restrict movement to AZ and EL respectively. By default the angles snap to the nearest available profile pose on release. Alt+drag or middle drag inspects the orbit without changing the prompt.
 - **Wheel:** zooms the hovered preview independently. Framing changes only the prompt; resizing the node horizontally or vertically scales both viewports to the available space while preserving the reference aspect ratio; it does not change either wheel zoom or the prompt.

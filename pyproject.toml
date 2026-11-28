@@ -11,8 +11,8 @@ classifiers = ["Operating System :: OS Independent"]
 
 [project.urls]
 Repository = "https://github.com/darkvalley/Valhalla-Multi-Angle-Camera"
-Documentation = "https://github.com/darkvalley/Valhalla/blob/main/ComfyUI/Valhalla_Multi_Angle_Camera/README.md"
-"Bug Tracker" = "https://github.com/darkvalley/Valhalla/issues"
+Documentation = "https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/blob/main/README.md"
+"Bug Tracker" = "https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues"
 
 [tool.comfy]
 PublisherId = "darkvalley"

@@ -1,6 +1,6 @@
 # Camera workflow examples
 
-![Schematic wiring of camera to image edit and sampler](https://raw.githubusercontent.com/darkvalley/Valhalla/main/ComfyUI/Valhalla_Multi_Angle_Camera/docs/images/workflow-wiring.svg)
+![Schematic wiring of camera to image edit and sampler](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/images/workflow-wiring.svg)
 
 ## Output ports (top to bottom)
 

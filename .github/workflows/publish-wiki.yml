@@ -1,0 +1,44 @@
+name: Publish Multi-Angle Camera Wiki
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/wiki/**'
+      - '.github/workflows/publish-wiki.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: multi-angle-camera-wiki
+  cancel-in-progress: false
+jobs:
+  publish-wiki:
+    if: github.repository == 'darkvalley/Valhalla-Multi-Angle-Camera' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Synchronize camera Wiki
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pages=(Home.md _Sidebar.md About-Valhalla.md Multi-Angle-Camera.md Camera-Installation-and-Quick-Start.md Camera-Controls.md Camera-Batch-Angles.md Camera-LoRA-Profiles.md Camera-Workflow-Examples.md Camera-Troubleshooting.md)
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w 0)"
+          if ! git -c "http.https://github.com/.extraheader=${auth}" clone --quiet "https://github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
+            echo '::error::Cannot clone Wiki. If not initialized, create the first Home page in the repository Wiki tab, then rerun.'
+            exit 1
+          fi
+          cp -- "${pages[@]/#/docs/wiki/}" wiki/
+          git -C wiki config user.name 'github-actions[bot]'
+          git -C wiki config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C wiki add -- "${pages[@]}"
+          if git -C wiki diff --cached --quiet; then
+            echo 'Wiki already up to date.'
+            exit 0
+          fi
+          git -C wiki commit -m 'Publish standalone Multi-Angle Camera user guide'
+          git -c "http.https://github.com/.extraheader=${auth}" -C wiki push origin HEAD

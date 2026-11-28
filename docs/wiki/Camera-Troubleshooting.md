@@ -14,4 +14,4 @@
 | Wrong profile catalog | Check the active file/version displayed in the editor; highest valid numeric version wins. Restart after editing JSON. |
 | VRAM/RAM pressure | Reduce angle count, use appropriate model settings, and check intermediate list accumulation. |
 
-Include ComfyUI/frontend version, camera version, selected profile, and a minimal reproduction when [reporting an issue](https://github.com/darkvalley/Valhalla/issues). Do not attach secrets or private references.
+Include ComfyUI/frontend version, camera version, selected profile, and a minimal reproduction when [reporting an issue](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues). Do not attach secrets or private references.
