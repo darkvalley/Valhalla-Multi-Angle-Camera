@@ -7,6 +7,64 @@ import { repairCameraWorkflowPorts, prepareCameraNodeConfiguration } from "./cam
 
 const NODE="ValhallaMultiAngleCamera";
 const DEFAULT_VIEW={axes:false,grid:false,outline:false,labels:false,frustum:false,mirror:true,backOpacity:.65,orbitZoom:1,lookZoom:1,orbitLocked:false};
+// Width and height are native LiteGraph graph units (not DOM/CSS pixels).
+// Keep a snapshot across async catalog loading and DOM-widget registration,
+// which can recalculate the node's geometry before the editor is available.
+const DEFAULT_NODE_SIZE=Object.freeze([960,680]); // ~1.41:1, screenshot 2
+const MIN_NODE_WIDTH=560;
+const validNodeSize=size=>Number.isFinite(size?.[0])&&size[0]>0&&Number.isFinite(size?.[1])&&size[1]>0?[size[0],size[1]]:null;
+const geometry=node=>node._vmacGeometry??={size:[...DEFAULT_NODE_SIZE],depth:0,ready:false,layoutRaf:0,layoutToken:0};
+function nativeMinimum(node){
+  const widgetHeight=node._vmac?.minHeight?.()??420;
+  return [MIN_NODE_WIDTH,Math.max(520,widgetHeight+110)];
+}
+function writeSize(out,size){
+  if(out&&typeof out==="object"){out[0]=size[0];out[1]=size[1];return out;}
+  return [...size];
+}
+function preserveGeometry(node,desired,operation){
+  const g=geometry(node);
+  if(desired)g.size=[...desired];
+  g.depth++;
+  try{return operation();}
+  finally{
+    try{
+      if(g.depth===1){
+        const current=validNodeSize(node.size);
+        if(!current||current[0]!==g.size[0]||current[1]!==g.size[1])
+          node.setSize?.([...g.size]);
+        node._vmac?.resizeEditor?.();
+        dirty(node);
+      }
+    }finally{g.depth--;}
+  }
+}
+// A native create/configure may finish its own layout AFTER onNodeCreated or
+// after the DOM widget is registered. Restore only during a bounded startup
+// window; once settled, never keep the node in an enforced aspect ratio.
+function settleGeometry(node){
+  const g=geometry(node),token=++g.layoutToken;
+  if(g.layoutRaf)cancelAnimationFrame(g.layoutRaf);
+  g.ready=false;
+  let passes=0;
+  const settle=()=>{
+    if(node._vmacRemoved||g.layoutToken!==token)return;
+    preserveGeometry(node,null,()=>{});
+    if(++passes<3)g.layoutRaf=requestAnimationFrame(settle);
+    else{g.layoutRaf=0;g.ready=Boolean(node._vmac);node._vmac?.resizeEditor?.();}
+  };
+  g.layoutRaf=requestAnimationFrame(settle);
+}
+function resetGeometry(node){
+  const g=geometry(node);
+  ++g.layoutToken;
+  if(g.layoutRaf)cancelAnimationFrame(g.layoutRaf);
+  g.layoutRaf=0;
+  g.ready=false;
+  preserveGeometry(node,DEFAULT_NODE_SIZE,()=>{});
+  settleGeometry(node);
+  node.graph?.incrementVersion?.();
+}
 const INTERNAL_FIELDS=["azimuth","elevation","framing","pivot_x","pivot_y","snap_to_lora","batch_angles","steps_override","subject_description"];
 let profilePromise;
 async function profiles(){
@@ -73,7 +131,7 @@ function style(){
   if(document.getElementById("valhalla-mac-style"))return;
   const s=element("style");s.id="valhalla-mac-style";
   s.textContent=`
-  .vmac { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:stretch; height:100%; min-height:0; --comfy-widget-height:100%; --comfy-widget-min-height:405px; display:flex; flex-direction:column; gap:7px; font:12px system-ui,sans-serif; color:#dce8f4; background:#192331; padding:8px; border:1px solid #3c4d62; border-radius:7px; overflow:hidden; }
+  .vmac { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:stretch; height:100%; max-height:100%; min-height:0; contain:size layout; --comfy-widget-height:100%; --comfy-widget-min-height:405px; display:flex; flex-direction:column; gap:7px; font:12px system-ui,sans-serif; color:#dce8f4; background:#192331; padding:8px; border:1px solid #3c4d62; border-radius:7px; overflow:hidden; }
   .vmac * { box-sizing:border-box; }
   .vmac .vmac-top,.vmac .vmac-tools,.vmac .vmac-opts,.vmac .vmac-readout { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .vmac .vmac-top { justify-content:space-between; }
@@ -560,16 +618,17 @@ function bindEditor(node,catalog){
   }
   // Let the DOM-widget renderer allocate remaining node height. A fixed
   // computeSize override turns this widget into a fixed-height rectangle.
-  // Minimum includes the 10px ComfyUI widget margins, and grows when controls
-  // wrap or the batch/description area is open.
+  // Use an intrinsic minimum independent of the current DOM measurement.
+  // Measuring wrapped controls while the host still has a narrow provisional
+  // width can feed a huge height back into LiteGraph, which is then persisted.
+  // Narrow manual layouts get a small predictable allowance for wrapped rows.
   const minHeight=()=>{
-    const baseline=(state.batchOpen?585:405)+(getProfile().requires_subject_description?34:0)+(getProfile().profile_note?15:0);
-    const fixed=Array.from(root.children).filter(child=>child!==views&&!child.hidden);
-    const controls=fixed.reduce((sum,child)=>sum+(child.offsetHeight||0),0);
-    return Math.max(baseline,Math.ceil(controls+160+7*fixed.length+18+20));
+    const p=getProfile(),g=geometry(node),width=(g.ready?validNodeSize(node.size):g.size)?.[0]??DEFAULT_NODE_SIZE[0];
+    return (state.batchOpen?585:405)+(p.requires_subject_description?34:0)+(p.profile_note?15:0)+(width<700?36:0);
   };
+  state.minHeight=minHeight;
   let editor;
-  const syncWidth=()=>syncCameraWidgetWidth(node,editor);
+  const syncWidth=()=>syncCameraWidgetWidth(geometry(node).ready?node:{size:geometry(node).size},editor);
   // Keep only the horizontal DOM widget bound to node geometry. The native
   // renderer still allocates height and subtracts its own margins. onDraw
   // also repairs any cached width restored after onResize/onConfigure.
@@ -606,13 +665,23 @@ function bindEditor(node,catalog){
     }else if(changed&&!source){setImage(null);status.textContent="Run node once to receive the actual IMAGE";}
   },800);
   state.sync();refreshSource();requestDraw();
-  const size=node.size||[720,605];node.setSize?.([Math.max(560,size[0]),Math.max(520,size[1])]);
   resizeEditor();
 }
 async function attach(node){
   if(node._vmac||node._vmacAttaching||node._vmacRemoved)return;
   node._vmacAttaching=true;
-  try{const all=await profiles();if(!node._vmacRemoved){bindEditor(node,all);if(node._vmacPendingPreview){const data=node._vmacPendingPreview;node._vmacPendingPreview=null;receive(node,data);}}}
+  try{
+    const all=await profiles();
+    if(!node._vmacRemoved){
+      // addDOMWidget and native layout may call setSize/onResize. Keep the
+      // saved (or most recently manually resized) geometry until binding ends.
+      preserveGeometry(node,null,()=>bindEditor(node,all));
+      // Re-apply after native DOM/layout mount as well as synchronous attach.
+      // This is bounded to startup; normal user resize remains unrestricted.
+      if(node._vmac)settleGeometry(node);
+      if(node._vmacPendingPreview){const data=node._vmacPendingPreview;node._vmacPendingPreview=null;receive(node,data);}
+    }
+  }
   catch(e){console.error("[Valhalla Multi-Angle Camera]",e);}
   finally{node._vmacAttaching=false;}
 }
@@ -633,18 +702,67 @@ app.registerExtension({
   async beforeRegisterNodeDef(nodeType,nodeData){
     if(nodeData.name!==NODE)return;
     const proto=nodeType.prototype;
+    // The factory may call computeSize *after* onNodeCreated. Set its type-level
+    // default before any instances exist, and distinguish later minimum-size
+    // queries from initial layout. The static default must not become a permanent
+    // 960x680 lower bound for users resizing the camera.
+    nodeType.size=[...DEFAULT_NODE_SIZE];
+    proto.computeSize=function(out){
+      const g=this._vmacGeometry;
+      return writeSize(out,g?.ready?nativeMinimum(this):(g?.size??DEFAULT_NODE_SIZE));
+    };
+    const menu=proto.getExtraMenuOptions;
+    proto.getExtraMenuOptions=function(canvas,options,...args){
+      const result=menu?.call(this,canvas,options,...args);
+      if(Array.isArray(options))options.push({content:"Reset camera node size",callback:()=>resetGeometry(this)});
+      return result;
+    };
     // Run before the native configure/array merge, not after onConfigure.
     const configure=proto.configure;
     if(typeof configure==="function")proto.configure=function(info,...args){
       const repair=prepareCameraNodeConfiguration(this,info);
       reportPortRepair(repair.report);
-      return configure.call(this,repair.configuration,...args);
+      return preserveGeometry(this,validNodeSize(info?.size),()=>configure.call(this,repair.configuration,...args));
     };
-    const created=proto.onNodeCreated;proto.onNodeCreated=function(...args){const r=created?.apply(this,args);repairStepsWidget(this);void attach(this);return r;};
-    const resized=proto.onResize;proto.onResize=function(...args){const r=resized?.apply(this,args);this._vmac?.resizeEditor?.();return r;};
-    const configured=proto.onConfigure;proto.onConfigure=function(...args){const r=configured?.apply(this,args);repairStepsWidget(this,args[0]);if(this._vmac){this._vmac.sync();this._vmac.resizeEditor?.();this._vmac.refreshSource();}else void attach(this);return r;};
+    const created=proto.onNodeCreated;proto.onNodeCreated=function(...args){
+      const r=preserveGeometry(this,DEFAULT_NODE_SIZE,()=>created?.apply(this,args));
+      repairStepsWidget(this);void attach(this);return r;
+    };
+    const added=proto.onAdded;proto.onAdded=function(...args){
+      const g=geometry(this);
+      const desired=g.ready?validNodeSize(this.size):null;
+      const r=preserveGeometry(this,desired,()=>added?.apply(this,args));
+      settleGeometry(this);return r;
+    };
+    const resized=proto.onResize;proto.onResize=function(...args){
+      const r=resized?.apply(this,args),g=geometry(this);
+      // Initial automatic reflows are not user edits. A native live resize
+      // gesture (legacy canvas), or any resize after settling, takes ownership.
+      const actual=validNodeSize(this.size)??validNodeSize(args[0]);
+      if(!g.depth&&actual&&(g.ready||app.canvas?.resizing_node===this))g.size=actual;
+      this._vmac?.resizeEditor?.();return r;
+    };
+    const configured=proto.onConfigure;proto.onConfigure=function(...args){
+      // Some frontends invoke onConfigure directly. The outer configure guard
+      // is optional; nested guards restore only after native configuration.
+      return preserveGeometry(this,validNodeSize(args[0]?.size),()=>{
+        const r=configured?.apply(this,args);repairStepsWidget(this,args[0]);
+        if(this._vmac){this._vmac.sync();this._vmac.refreshSource();settleGeometry(this);}else void attach(this);
+        return r;
+      });
+    };
+    const serialized=proto.onSerialize;proto.onSerialize=function(info,...args){
+      const r=serialized?.call(this,info,...args),g=geometry(this);
+      // Native workflow size is the portable source of truth. Do not persist
+      // a transient compact size while an editor is being added/configured.
+      if(info&&typeof info==="object"){
+        const actual=g.depth||!g.ready?g.size:(validNodeSize(this.size)??g.size);
+        info.size=[...actual];g.size=[...actual];
+      }
+      return r;
+    };
     const executed=proto.onExecuted;proto.onExecuted=function(message,...args){const r=executed?.call(this,message,...args);receive(this,message);return r;};
     const changed=proto.onConnectionsChange;proto.onConnectionsChange=function(...args){const r=changed?.apply(this,args);if(this._vmac)setTimeout(()=>this._vmac?.refreshSource(),20);return r;};
-    const removed=proto.onRemoved;proto.onRemoved=function(...args){this._vmacRemoved=true;const s=this._vmac;if(s){s.disposed=true;s.closeInfo?.();s.cancelBatchDrag?.(false);s.resizeObserver?.disconnect();clearInterval(s.poll);if(s.raf)cancelAnimationFrame(s.raf);this._vmac=null;}return removed?.apply(this,args);};
+    const removed=proto.onRemoved;proto.onRemoved=function(...args){this._vmacRemoved=true;const g=this._vmacGeometry;if(g){++g.layoutToken;if(g.layoutRaf)cancelAnimationFrame(g.layoutRaf);g.layoutRaf=0;}const s=this._vmac;if(s){s.disposed=true;s.closeInfo?.();s.cancelBatchDrag?.(false);s.resizeObserver?.disconnect();clearInterval(s.poll);if(s.raf)cancelAnimationFrame(s.raf);this._vmac=null;}return removed?.apply(this,args);};
   }
 });

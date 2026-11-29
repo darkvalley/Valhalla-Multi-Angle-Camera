@@ -12,7 +12,7 @@ if ($source -eq $dest) { throw 'Extract the release outside the installed node f
 foreach ($file in @('__init__.py','node.py','camera_profiles.py','web/camera_lora_profiles.json','web/valhalla_multi_angle.js')) {
     if (-not (Test-Path -LiteralPath (Join-Path $source $file))) { throw "Missing release file: $file" }
 }
-if ($PSCmdlet.ShouldProcess($dest, 'Back up existing camera node and install v1.7.7')) {
+if ($PSCmdlet.ShouldProcess($dest, 'Back up existing camera node and install v1.7.9')) {
     if (Test-Path -LiteralPath $dest) {
         $backup = Join-Path $root ('Valhalla_Multi_Angle_Camera-backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
         Copy-Item -LiteralPath $dest -Destination $backup -Recurse

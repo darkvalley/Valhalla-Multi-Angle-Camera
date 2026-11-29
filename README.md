@@ -4,9 +4,9 @@
 
 **Official production repository for Valhalla Multi-Angle Camera.** Free to use under MIT, created by Werner de Jong (Darkvalley / Valhalla's Calling). This repository is the installable node root, production release source and ComfyUI Registry distribution.
 
-[Download v1.7.7](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.7) · [Comfy Registry](https://registry.comfy.org/nodes/valhalla-multi-angle-camera) · [Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki) · [Illustrated guide](docs/README.md) · [Report an issue](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues) · [Valhalla house style](docs/branding/VALHALLA-STYLE-GUIDE.md)
+[Download v1.7.9](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.9) · [Comfy Registry](https://registry.comfy.org/nodes/valhalla-multi-angle-camera) · [Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki) · [Illustrated guide](docs/README.md) · [Report an issue](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues) · [Valhalla house style](docs/branding/VALHALLA-STYLE-GUIDE.md)
 
-Version 1.7.7 — standalone ComfyUI custom node.
+Version 1.7.9 — standalone ComfyUI custom node.
 
 The node provides an image-based, model-independent orbit camera editor.
 It **does not load or apply LoRAs**, nor reconstruct unseen sides of a subject.
@@ -18,7 +18,7 @@ It produces the camera prompt for the selected LoRA protocol.
    ```sh
    git clone https://github.com/darkvalley/Valhalla-Multi-Angle-Camera.git Valhalla_Multi_Angle_Camera
    ```
-   Alternatively, extract the [official v1.7.7 release ZIP](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.7) so that `ComfyUI/custom_nodes/Valhalla_Multi_Angle_Camera/__init__.py` exists. Install only one copy; remove any duplicate camera installation before restarting.
+   Alternatively, extract the [official v1.7.9 release ZIP](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.9) so that `ComfyUI/custom_nodes/Valhalla_Multi_Angle_Camera/__init__.py` exists. Install only one copy; remove any duplicate camera installation before restarting.
 2. Restart the ComfyUI backend and refresh its browser/desktop frontend.
 3. Search for **Valhalla Multi-Angle Camera** (category `Valhalla/Camera`).
 4. Connect an IMAGE (e.g. Valhalla Load Image (Local Folder) or Load Image).
@@ -49,6 +49,14 @@ Click **ⓘ Info** in the toolbar for the in-node help dialog, controls, output 
 - The mouse wheel zooms the respective viewport independently. Orbit zoom
   gives a close-up of the camera editor; camera-look zoom only magnifies the
   preview. Neither changes the prompt, camera rotation, framing or batch.
+- New nodes start at **960 × 680 graph units** (approximately 1.4:1).
+  Factory and initial DOM layout use the intended geometry instead of a narrow
+  provisional node size; startup reflows are corrected for three animation
+  frames. Resize freely after startup: the native workflow `size` stores both
+  dimensions. Reloading, duplication and import preserve saved geometry
+  (within the frontend's minimum layout constraints). Right-click the node
+  and use **Reset camera node size** to repair a previously stretched node
+  without changing the camera, profile, batch, connections or workflow values.
 - The framing dropdown changes the prompt only. The two canvases consume the
   remaining node height; their side-by-side width ratio remains 1.3:1.
   In v1.7.7 the DOM widget width tracks the rendered node width during resize,
@@ -173,7 +181,7 @@ route, so the native LoRA selector, prompt editor, steps, batch selections,
 and execution share one catalog. The editor displays the active filename,
 version and number of profiles; hover for warnings. The backend logs the
 selection; internal execution metadata includes the selected file and version.
-The bundled catalog is version 1.3.0; node code is version 1.7.7.
+The bundled catalog is version 1.3.0; node code is version 1.7.9.
 Restart ComfyUI and refresh the frontend after adding or editing catalogs.
 Do not install just the JavaScript or just the JSON: upgrade the Python
 and web files together. Versioned custom catalogs may stay in the directory.
@@ -303,6 +311,7 @@ node Valhalla_Multi_Angle_Camera/tests/test_batch_range.mjs
 node Valhalla_Multi_Angle_Camera/tests/test_camera_info.mjs
 node Valhalla_Multi_Angle_Camera/tests/test_workflow_ports.mjs
 node Valhalla_Multi_Angle_Camera/tests/test_widget_width.mjs
+node Valhalla_Multi_Angle_Camera/tests/test_node_size.mjs
 ```
 
 The Python tests use a test tensor substitute (NumPy/Pillow) and validate

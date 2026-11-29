@@ -16,9 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TAG: v1.7.7
+      TAG: v1.7.9
       NODE_DIR: Valhalla_Multi_Angle_Camera
-      ASSET: Valhalla_Multi_Angle_Camera_v1.7.7.zip
+      ASSET: Valhalla_Multi_Angle_Camera_v1.7.9.zip
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,4 +63,4 @@ jobs:
             echo '::error::Tag already exists without a release; inspect before publishing.'
             exit 1
           fi
-          gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Valhalla Multi-Angle Camera v1.7.7' --notes-file "$NODE_DIR/RELEASE_NOTES_v1.7.7.md" --latest
+          gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Valhalla Multi-Angle Camera v1.7.9' --notes-file "$NODE_DIR/RELEASE_NOTES_v1.7.9.md" --latest

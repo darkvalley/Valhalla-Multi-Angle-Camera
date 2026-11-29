@@ -1,6 +1,6 @@
 [project]
 name = "valhalla-multi-angle-camera"
-version = "1.7.7"
+version = "1.7.9"
 description = "Interactive reference-image orbit camera, LoRA prompt profiles, batch angle selections and suggested sampling steps for ComfyUI."
 readme = "README.md"
 license = { file = "LICENSE" }

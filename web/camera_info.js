@@ -1,6 +1,6 @@
 // Valhalla's Calling — conceived and created by Werner de Jong.
 // Copyright (c) 2026 Werner de Jong. MIT License.
-const VERSION="1.7.7";
+const VERSION="1.7.9";
 const REQUEST_URL="https://ko-fi.com/darkvalley/commissions?commissionAlias=c667d6fbec#buyShopCommissionModal";
 const STYLE_ID="valhalla-multi-angle-camera-info-styles";
 let activeDialog=null;

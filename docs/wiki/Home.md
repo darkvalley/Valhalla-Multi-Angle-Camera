@@ -1,4 +1,4 @@
-# Valhalla Multi-Angle Camera v1.7.7
+# Valhalla Multi-Angle Camera v1.7.9
 
 **ComfyUI custom node · Created by Werner de Jong · MIT License**
 
@@ -6,7 +6,7 @@
 
 Position a camera around an input image, choose the correct LoRA prompt profile, and generate a single prompt or an ordered batch of camera prompts with suggested sampling steps. The visual editor uses a 2D reference plane; it does not perform inference or reconstruct unseen sides.
 
-**[Stable release v1.7.7](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.7)** · [Download installable ZIP](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/download/v1.7.7/Valhalla_Multi_Angle_Camera_v1.7.7.zip) · [Comfy Registry](https://registry.comfy.org/nodes/valhalla-multi-angle-camera) · [Source and README](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera)
+**[Stable release v1.7.9](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.9)** · [Download installable ZIP](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/download/v1.7.9/Valhalla_Multi_Angle_Camera_v1.7.9.zip) · [Comfy Registry](https://registry.comfy.org/nodes/valhalla-multi-angle-camera) · [Source and README](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera)
 
 ## User guide
 
