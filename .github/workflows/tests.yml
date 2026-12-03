@@ -24,6 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install numpy Pillow
+      - run: python -m pip install numpy Pillow aiohttp
       - run: python .github/scripts/verify-release.py
       - run: bash .github/scripts/test.sh

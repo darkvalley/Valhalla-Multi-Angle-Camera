@@ -26,7 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          pages=(Home.md _Sidebar.md About-Valhalla.md Multi-Angle-Camera.md Camera-Installation-and-Quick-Start.md Camera-Controls.md Camera-Batch-Angles.md Camera-LoRA-Profiles.md Camera-Workflow-Examples.md Camera-Troubleshooting.md)
+          pages=(About-Valhalla.md Camera-Advanced-Pose-Composer.md Camera-Batch-Angles.md Camera-Controls.md Camera-Inputs-Outputs-and-Data-Formats.md Camera-Installation-and-Quick-Start.md Camera-LoRA-Profiles.md Camera-Local-Orbit-and-Coordinate-System.md Camera-Pose-Catalog-Index.md Camera-Pose-Editing.md Camera-Pose-Library.md Camera-Reference-Images-and-Character-Views.md Camera-Troubleshooting.md Camera-Workflow-Examples.md Home.md Multi-Angle-Camera.md _Sidebar.md)
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w 0)"
           if ! git -c "http.https://github.com/.extraheader=${auth}" clone --quiet "https://github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
             echo '::error::Cannot clone Wiki. If not initialized, create the first Home page in the repository Wiki tab, then rerun.'

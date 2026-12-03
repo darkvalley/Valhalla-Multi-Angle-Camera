@@ -1,26 +1,27 @@
-# Valhalla Multi-Angle Camera v1.7.9
+# Valhalla Multi-Angle Camera — User Manual v2.15.11
 
-**ComfyUI custom node · Created by Werner de Jong · MIT License**
+![Valhalla Multi-Angle Camera](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/branding/multi-angle-camera-banner.jpg)
 
-![Valhalla Multi-Angle Camera — Mara](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/branding/multi-angle-camera-banner.jpg)
+**A camera director, reference-view selector and editable spatial pose composer for ComfyUI.** © 2026 Werner de Jong · MIT.
 
-Position a camera around an input image, choose the correct LoRA prompt profile, and generate a single prompt or an ordered batch of camera prompts with suggested sampling steps. The visual editor uses a 2D reference plane; it does not perform inference or reconstruct unseen sides.
+This manual describes the approved v2.15.11 release, not older screenshots or hypothetical animation features. Choose a learning path:
 
-**[Stable release v1.7.9](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.9)** · [Download installable ZIP](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/download/v1.7.9/Valhalla_Multi_Angle_Camera_v1.7.9.zip) · [Comfy Registry](https://registry.comfy.org/nodes/valhalla-multi-angle-camera) · [Source and README](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera)
+- **New user:** [Install and Quick Start](Camera-Installation-and-Quick-Start) → [Camera Controls](Camera-Controls) → [Workflow Examples](Camera-Workflow-Examples).
+- **Character artist:** [Reference Images and Character Views](Camera-Reference-Images-and-Character-Views) → [Pose Editing](Camera-Pose-Editing) → [Advanced Pose Composer](Camera-Advanced-Pose-Composer).
+- **Pose animator or storyboard artist:** [Pose Library](Camera-Pose-Library) → [Local Orbit and Coordinate System](Camera-Local-Orbit-and-Coordinate-System) → [Batch Angles](Camera-Batch-Angles). Batch angles here are independent camera views, **not motion interpolation**.
+- **Workflow developer:** [LoRA Profiles](Camera-LoRA-Profiles) → [Inputs, Outputs and Data Formats](Camera-Inputs-Outputs-and-Data-Formats) → [Troubleshooting](Camera-Troubleshooting).
 
-## User guide
+## What can I make?
 
-- [Overview](Multi-Angle-Camera)
-- [Installation and quick start](Camera-Installation-and-Quick-Start)
-- [Camera controls](Camera-Controls)
-- [Batch angles](Camera-Batch-Angles)
-- [LoRA profiles and suggested steps](Camera-LoRA-Profiles)
-- [Workflow examples](Camera-Workflow-Examples)
-- [Troubleshooting](Camera-Troubleshooting)
-- [About Valhalla](About-Valhalla)
+| Goal | Use |
+|---|---|
+| Produce several camera angles of one image | 2D reference mode + matching image-edit LoRA |
+| Use real front, side, rear and three-quarter references | Character sheet masks or four/six separate character views |
+| Move a character's limbs, hands, feet and face | 3D reference mode, Current and Desired |
+| Compose multiple people | Advanced Pose Composer |
+| Store reusable personalized poses | Shared Pose library, variants and Favorites |
+| Generate matching guide images for different viewpoints | Batch angles with aligned reference, prompt and pose image outputs |
 
-For Batch Text, use its [separate repository](https://github.com/darkvalley/Valhalla).
+The node creates **instructions and conditioning**, not generated artwork. Load the generation model/LoRA and sampler separately. Its 3D editor represents a spatial skeleton, not a fully rigged mesh or physics simulator.
 
-## Support the creator
-
-[Read why I created this node](Multi-Angle-Camera#why-i-created-it). If you like it, [buy me a coffee on Ko-fi](https://ko-fi.com/darkvalley) — coffee tips are always welcome. :)
+[Download/source](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera) · [Releases](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases) · [Issues](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues) · [Support](https://ko-fi.com/darkvalley)

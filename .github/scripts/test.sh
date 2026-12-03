@@ -2,5 +2,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 python -m unittest discover -s tests -p 'test_*.py' -v
-for js in web/*.js; do node --check "$js"; done
-for test in tests/*.mjs; do node "$test"; done
+while IFS= read -r -d '' js; do node --check "$js"; done < <(find frontend_21511 -type f -name '*.js' -print0)
+for test in tests/test_*.mjs; do node "$test"; done

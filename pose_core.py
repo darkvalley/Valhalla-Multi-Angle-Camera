@@ -1,0 +1,303 @@
+"""Portable OpenPose COCO-18 pose data and orthographic camera projection.
+
+OpenPose topology/color convention and POSE_KEYPOINT contract informed by
+andreszs/ComfyUI-OpenPose-Studio (MIT; see LICENSE.OpenPoseStudio).
+No dependency on OpenPose Studio or OpenCV.
+"""
+import json
+import math
+
+EDGES = ((0,1),(1,2),(2,3),(3,4),(1,5),(5,6),(6,7),(1,8),(8,9),(9,10),
+         (1,11),(11,12),(12,13),(14,0),(14,16),(15,0),(15,17))
+COLORS = ((255,0,0),(255,85,0),(255,170,0),(255,255,0),(170,255,0),(85,255,0),
+          (0,255,0),(0,255,85),(0,255,170),(0,255,255),(0,170,255),(0,85,255),
+          (0,0,255),(85,0,255),(170,0,255),(255,0,255),(255,0,170),(255,0,85))
+LIMB_COLORS = (COLORS[12], COLORS[0], COLORS[2], COLORS[3], COLORS[1], COLORS[4],
+               COLORS[5], COLORS[6], COLORS[7], COLORS[8], COLORS[9], COLORS[10],
+               COLORS[11], COLORS[13], COLORS[14], COLORS[15], COLORS[16])
+EXTRAS = (("face_keypoints_2d", 0), ("hand_left_keypoints_2d", 7), ("hand_right_keypoints_2d", 4),
+          ("foot_left_keypoints_2d", 13), ("foot_right_keypoints_2d", 10))
+COCO17_MAP = (0,15,14,17,16,5,2,6,3,7,4,11,8,12,9,13,10)
+
+
+def _number(value):
+    if isinstance(value, bool):
+        raise ValueError("Invalid pose coordinate")
+    value = float(value)
+    if not math.isfinite(value):
+        raise ValueError("Non-finite pose coordinate")
+    return value
+
+
+def _triples(raw, w, h, pixel=False):
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or len(raw) % 3 or len(raw) > 3000:
+        raise ValueError("Invalid OpenPose keypoint array")
+    pts = [tuple(_number(x) for x in raw[i:i+3]) for i in range(0,len(raw),3)]
+    # DWPose may emit normalized coordinates. Detect the whole array, never
+    # individual pixels close to the origin.
+    active = [p for p in pts if p[2] > 0]
+    normalized = not pixel and bool(active) and all(0 <= p[0] <= 1 and 0 <= p[1] <= 1 for p in active)
+    return [(x*w if normalized else x, y*h if normalized else y, min(1,c))
+            if c > 0 else (0.,0.,0.) for x,y,c in pts]
+
+
+def _flatten(points):
+    return [v for p in points for v in p]
+
+
+def parse_pose(raw):
+    """Validate standardized OpenPose JSON; keep optional Valhalla depth."""
+    data = json.loads(raw) if isinstance(raw, str) else raw
+    if isinstance(data, list):
+        if len(data) != 1:
+            raise ValueError("Import one pose frame at a time")
+        data = data[0]
+    if not isinstance(data, dict):
+        raise ValueError("Expected an OpenPose JSON object")
+    w = _number(data.get("canvas_width", 768))
+    h = _number(data.get("canvas_height", 768))
+    if not (w.is_integer() and h.is_integer() and 64 <= w <= 2048 and 64 <= h <= 2048):
+        raise ValueError("Pose canvas dimensions must be integers between 64 and 2048")
+    w,h = int(w),int(h)
+    people = data.get("people")
+    if not isinstance(people,list) or not 1 <= len(people) <= 16:
+        raise ValueError("Pose must contain 1–16 people")
+    meta = data.get("valhalla_pose", {})
+    if not isinstance(meta,dict):
+        raise ValueError("Invalid Valhalla pose metadata")
+    depths = meta.get("depths", [])
+    if not isinstance(depths,list):
+        raise ValueError("Invalid Valhalla depth array")
+    result = []
+    custom_rows = meta.get("custom_graph", [])
+    if not isinstance(custom_rows, list) or len(custom_rows)>len(people):
+        raise ValueError("Invalid custom graph")
+    for i,person in enumerate(people):
+        if not isinstance(person,dict):
+            raise ValueError("Invalid OpenPose person")
+        body = _triples(person.get("pose_keypoints_2d"),w,h,pixel=bool(meta.get("version")))
+        mapped_feet = {}
+        if len(body) == 25:
+            if person.get("foot_left_keypoints_2d") is None:mapped_feet["foot_left_keypoints_2d"]=body[19:22]
+            if person.get("foot_right_keypoints_2d") is None:mapped_feet["foot_right_keypoints_2d"]=body[22:25]
+            body = body[:8]+body[9:19]
+        if len(body) == 17:
+            converted = [(0.,0.,0.)]*18
+            for src,dst in enumerate(COCO17_MAP):
+                converted[dst] = body[src]
+            a,b = converted[2],converted[5]
+            if a[2] and b[2]:
+                converted[1] = ((a[0]+b[0])/2,(a[1]+b[1])/2,min(a[2],b[2]))
+            body = converted
+        if len(body) != 18:
+            raise ValueError("Expected 18 COCO-18 (or 17 COCO-17) body joints")
+        z = depths[i] if i < len(depths) else [0]*18
+        if not isinstance(z,list) or len(z)!=18:
+            raise ValueError("Expected 18 joint depths")
+        z = [max(-max(w,h),min(max(w,h),_number(v))) for v in z]
+        extras = {key:_triples(person.get(key),w,h,pixel=bool(meta.get("version"))) for key,_ in EXTRAS}
+        extras.update(mapped_feet)
+        detail_rows = meta.get("detail_depths", [])
+        if not isinstance(detail_rows,list):
+            raise ValueError("Invalid detail depth array")
+        detail = detail_rows[i] if i < len(detail_rows) else {}
+        if not isinstance(detail,dict):
+            raise ValueError("Invalid detail depths")
+        offsets = {}
+        for key,_ in EXTRAS:
+            vals = detail.get(key, [])
+            if not isinstance(vals,list) or len(vals)>len(extras[key]):
+                raise ValueError("Invalid detail point depth array")
+            offsets[key] = [max(-2*max(w,h),min(2*max(w,h),_number(v))) for v in vals] + [0]*(len(extras[key])-len(vals))
+        row=custom_rows[i] if i<len(custom_rows) else {"points":[],"links":[]}
+        if not isinstance(row,dict) or not isinstance(row.get("points"),list) or not isinstance(row.get("links"),list) or len(row["points"])>256 or len(row["links"])>1024:
+            raise ValueError("Invalid custom graph")
+        custom=[]; ids=set()
+        for q in row["points"]:
+            if not isinstance(q,dict) or type(q.get("id")) is not int or not 0<=q["id"]<=1000000 or q["id"] in ids:
+                raise ValueError("Invalid custom landmark")
+            ids.add(q["id"])
+            custom.append({"id":q["id"],"x":max(0,min(w-1,_number(q["x"]))),"y":max(0,min(h-1,_number(q["y"]))),"z":max(-max(w,h),min(max(w,h),_number(q["z"])))})
+        points_by_key={"pose_keypoints_2d":body,**extras}
+        valid={"custom:"+str(j) for j in ids}
+        valid.update(key+":"+str(j) for key,points in points_by_key.items() for j,p in enumerate(points) if p[2]>0)
+        links=[]; seen=set()
+        for edge in row["links"]:
+            if not isinstance(edge,list) or len(edge)!=2 or not all(isinstance(v,str) and v in valid for v in edge) or edge[0]==edge[1]:
+                continue
+            pair=tuple(sorted(edge))
+            if pair not in seen:
+                links.append(edge);seen.add(pair)
+        result.append((body,z,extras,offsets,{"points":custom,"links":links}))
+    rotation=meta.get("rotation")
+    if rotation is not None:
+        if not isinstance(rotation,list) or len(rotation)!=9:
+            raise ValueError("Invalid pose rotation")
+        rotation=[_number(v) for v in rotation]
+        identity=[1,0,0,0,1,0,0,0,1]
+        m=rotation
+        det=m[0]*(m[4]*m[8]-m[5]*m[7])-m[1]*(m[3]*m[8]-m[5]*m[6])+m[2]*(m[3]*m[7]-m[4]*m[6])
+        if abs(det-1)>1e-5 or any(abs(sum(m[3*r+k]*m[3*c+k] for k in range(3))-identity[3*r+c])>1e-5 for r in range(3) for c in range(3)):
+            raise ValueError("Invalid pose rotation")
+        if all(abs(a-b)<1e-8 for a,b in zip(m,identity)):
+            rotation=None
+    if meta.get("fit_rotation") is True:
+        return w,h,result,rotation,True
+    return (w,h,result,rotation) if rotation is not None else (w,h,result)
+
+
+def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5):
+    """Project the canonical 3D landmarks, including rigid target rotation."""
+    w,h,people,*tail = pose
+    rotation=tail[0] if tail else None
+    fit_rotation=len(tail)>1 and tail[1] is True
+    a,e = math.radians(azimuth),math.radians(elevation)
+    ca,sa,ce,se = math.cos(a),math.sin(a),math.cos(e),math.sin(e)
+    cx,cy=w*pivot_x,h*pivot_y
+    basis=[ca,0,-sa,sa*se,ce,ca*se,sa*ce,-se,ca*ce]
+    scale=1
+    if rotation is not None:
+        basis=[sum(basis[3*r+k]*rotation[3*k+c] for k in range(3)) for r in range(3) for c in range(3)]
+    if rotation is not None or fit_rotation:
+        radius=0
+        for body,depths,extras,offsets,custom in people:
+            points=[(p,z) for p,z in zip(body,depths)]
+            for key,anchor in EXTRAS:
+                points.extend((p,depths[anchor]+dz) for p,dz in zip(extras[key],offsets[key]))
+            points.extend(((q["x"],q["y"],1),q["z"]) for q in custom["points"])
+            for (x,y,c),z in points:
+                if c>0: radius=max(radius,math.hypot(x-cx,y-cy,z))
+        w=h=min(2048,max(w,h,math.ceil(2*radius+16)))
+        scale=min(1,(w-16)/max(1,2*radius))
+    def point(p,z):
+        x,y,c=p
+        if c<=0:
+            return (0.,0.,0.)
+        x,y=x-cx,y-cy
+        u=w/2+scale*(basis[0]*x+basis[1]*y+basis[2]*z)
+        v=h/2+scale*(basis[3]*x+basis[4]*y+basis[5]*z)
+        if not (0<=u<w and 0<=v<h):
+            return (0.,0.,0.)
+        return (round(u,5),round(v,5),c)
+    output=[]
+    for body,depths,extras,offsets,custom in people:
+        person={"pose_keypoints_2d":_flatten([point(p,z) for p,z in zip(body,depths)])}
+        for key,anchor in EXTRAS:
+            person[key]=_flatten([point(p,depths[anchor]+dz) for p,dz in zip(extras[key],offsets[key])]) or None
+        if custom["points"] or custom["links"]:
+            person["valhalla_custom"]={"points":[{"id":q["id"],"point":point((q["x"],q["y"],1),q["z"])} for q in custom["points"]],"links":custom["links"]}
+        output.append(person)
+    return {"canvas_width":w,"canvas_height":h,"people":output}
+
+
+def render_pose_image(payload):
+    """Return a CPU float32 BHWC ComfyUI IMAGE. Draw standard RGB skeleton."""
+    import numpy as np
+    import torch
+    from PIL import Image, ImageDraw
+    w,h = payload["canvas_width"],payload["canvas_height"]
+    im=Image.new("RGB",(w,h),(0,0,0))
+    draw=ImageDraw.Draw(im)
+    def points(raw):
+        return [tuple(raw[i:i+2]) if raw[i+2]>0 else None for i in range(0,len(raw or []),3)]
+    def dot(p,r,color):
+        if p is not None:
+            x,y=p
+            draw.ellipse((x-r,y-r,x+r,y+r),fill=color)
+    for person in payload["people"]:
+        body=points(person["pose_keypoints_2d"])
+        graph=person.get("valhalla_custom",{})
+        links=graph.get("links",[])
+        def split(a,b):
+            return any(all(any("custom:"+str(q["id"]) in edge and endpoint in edge for edge in links) for endpoint in (a,b)) for q in graph.get("points",[]))
+        for (i,j),color in zip(EDGES,LIMB_COLORS):
+            if split("pose_keypoints_2d:"+str(i),"pose_keypoints_2d:"+str(j)):
+                continue
+            p,q=body[i],body[j]
+            if p is None or q is None:
+                continue
+            dx,dy=q[0]-p[0],q[1]-p[1]
+            length=math.hypot(dx,dy)
+            if length<1e-6:
+                continue
+            nx,ny=-dy/length*4,dx/length*4
+            # OpenPose-style tapered ellipse along each colored limb.
+            m=((p[0]+q[0])/2,(p[1]+q[1])/2)
+            polygon=[(m[0]+dx/2*math.cos(t)+nx*math.sin(t),
+                      m[1]+dy/2*math.cos(t)+ny*math.sin(t))
+                     for t in (k*math.tau/32 for k in range(32))]
+            draw.polygon(polygon,fill=tuple(int(c*.6) for c in color))
+        for p,color in zip(body,COLORS):
+            dot(p,4,color)
+        for p in points(person.get("face_keypoints_2d")):
+            dot(p,2,(255,255,255))
+        for key in ("hand_left_keypoints_2d","hand_right_keypoints_2d"):
+            hand=points(person.get(key))
+            for finger in range(5):
+                chain=[0]+list(range(1+finger*4,5+finger*4))
+                color=COLORS[(finger*3)%len(COLORS)]
+                for i,j in zip(chain,chain[1:]):
+                    if j<len(hand) and hand[i] is not None and hand[j] is not None and not split(key+":"+str(i),key+":"+str(j)):
+                        draw.line([hand[i],hand[j]],fill=color,width=2)
+            for p in hand:
+                dot(p,2,(0,0,255))
+        for key,anchor in EXTRAS[-2:]:
+            toes=points(person.get(key))
+            for j,p in enumerate(toes):
+                if p is not None and body[anchor] is not None and not split("pose_keypoints_2d:"+str(anchor),key+":"+str(j)):
+                    draw.line([body[anchor],p],fill=(90,210,210),width=2)
+                dot(p,2,(90,210,210))
+        # Free points stay invisible in conditioning until connected.
+        coords={}
+        for key in ["pose_keypoints_2d"]+[key for key,_ in EXTRAS]:
+            for j,p in enumerate(points(person.get(key))):
+                if p is not None:coords[key+":"+str(j)]=p
+        for q in graph.get("points",[]):
+            if q["point"][2]>0:coords["custom:"+str(q["id"])]=tuple(q["point"][:2])
+        for a,b in links:
+            if a in coords and b in coords:
+                def color_for(ref):
+                    if ref.startswith("pose_keypoints_2d:"):return COLORS[int(ref.split(":")[1])]
+                    return (170,205,225)
+                color=color_for(a if a.startswith("pose_keypoints_2d:") else b)
+                draw.line([coords[a],coords[b]],fill=color,width=5)
+                for endpoint in (a,b):
+                    if endpoint.startswith("custom:"):dot(coords[endpoint],3,color)
+    return torch.from_numpy(np.asarray(im,dtype=np.float32)/255).unsqueeze(0)
+
+
+def pose_outputs(raw, enabled, current, batch, pivot_x, pivot_y):
+    if not enabled or not raw or not raw.strip():
+        empty={"canvas_width":512,"canvas_height":512,"people":[]}
+        image=render_pose_image(empty)
+        return image,json.dumps(empty),empty,[image for _ in batch]
+    pose=parse_pose(raw)
+    # A locked Front keeps the reference and prompt at the generation angle.
+    # The independent Desired camera may view the fixed world pose from another
+    # angle. Legacy metadata without the orbit marker already has a baked matrix.
+    target=None
+    data=json.loads(raw)
+    if isinstance(data,list) and len(data)==1:data=data[0]
+    camera=data.get("valhalla_pose",{}).get("target_camera") if isinstance(data,dict) else None
+    if isinstance(camera,dict) and camera.get("view")=="orbit":
+        try:
+            a,e=float(camera["azimuth"]),float(camera["elevation"])
+            if math.isfinite(a) and math.isfinite(e):
+                target={"azimuth":a%360,"elevation":max(-90,min(90,e))}
+        except (KeyError,TypeError,ValueError,OverflowError):
+            pass
+    cache={}
+    def view(entry):
+        # The Desired title alone shows inverse angles. Project from the
+        # actual Orbit camera, exactly as the frontend does.
+        key = (entry["azimuth"] % 360, entry["elevation"])
+        if key not in cache:
+            payload = project_pose(pose,*key,pivot_x,pivot_y)
+            cache[key] = (render_pose_image(payload),payload)
+        return cache[key]
+    image,payload=view(target or current)
+    # With no selected batch angles, node.py passes the exact current object
+    # as the one-element fallback. Explicit batch views remain world angles.
+    return image,json.dumps(payload,separators=(",",":")),payload,[view(target if target and entry is current else entry)[0] for entry in batch]

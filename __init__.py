@@ -1,9 +1,31 @@
 """Valhalla Multi-Angle Camera for ComfyUI."""
-from .node import ValhallaMultiAngleCamera
+from .node import ValhallaMultiAngleCamera, ValhallaCameraV2Compatibility
 
-NODE_CLASS_MAPPINGS = {"ValhallaMultiAngleCamera": ValhallaMultiAngleCamera}
-NODE_DISPLAY_NAME_MAPPINGS = {"ValhallaMultiAngleCamera": "Valhalla Multi-Angle Camera"}
-WEB_DIRECTORY = "./web"
+VERSION = "2.15.11"
+NODE_ID = "ValhallaCameraNativeV3"
+LEGACY_NODE_ID = "ValhallaMultiAngleCamera"
+
+# The old frontend registered only for LEGACY_NODE_ID. New visible nodes use
+# an isolated, stable identity so a cached/duplicate legacy script cannot
+# claim their widgets or sizing callbacks. Keep the old API type executable.
+class LegacyValhallaMultiAngleCamera(ValhallaCameraV2Compatibility):
+    DEPRECATED = True
+    DESCRIPTION = "Legacy workflow/API compatibility. Reopen the workflow with the current Valhalla frontend to migrate to the supported camera editor."
+
+NODE_CLASS_MAPPINGS = {
+    NODE_ID: ValhallaMultiAngleCamera,
+    "ValhallaCameraNativeV2": ValhallaCameraV2Compatibility,
+    LEGACY_NODE_ID: LegacyValhallaMultiAngleCamera,
+}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    NODE_ID: f"Valhalla Multi-Angle Camera · v{VERSION}",
+    "ValhallaCameraNativeV2": "Valhalla Multi-Angle Camera (v2 compatibility)",
+    LEGACY_NODE_ID: "Valhalla Multi-Angle Camera (Legacy compatibility)",
+}
+# Only this release's asset tree is exported. Older web/*.js files left by
+# in-place upgrades are deliberately outside the mounted extension directory.
+# The additional v21511 URL component cache-busts every frontend module.
+WEB_DIRECTORY = "./frontend_21511"
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
 
 # ComfyUI's native profile selector and the custom editor must use the same
@@ -18,6 +40,40 @@ except ImportError:
 if PromptServer is not None and getattr(PromptServer, "instance", None) is not None:
     from aiohttp import web
 
-    @PromptServer.instance.routes.get("/valhalla/multi-angle-camera/profiles")
+    @PromptServer.instance.routes.get("/valhalla/multi-angle-camera/v21511/profiles")
     async def camera_profile_catalog(request):
-        return web.json_response(PROFILE_CATALOG, headers={"Cache-Control": "no-store"})
+        return web.json_response({**PROFILE_CATALOG, "node_version": VERSION, "node_type": NODE_ID, "frontend_entry": "v21511/valhalla_multi_angle.js"}, headers={"Cache-Control": "no-store"})
+
+    from .pose_library import get_library, append_pose, update_pose, delete_pose, set_favorite
+    import asyncio
+    import logging
+
+    @PromptServer.instance.routes.get("/valhalla/multi-angle-camera/v21511/pose-library")
+    async def get_pose_library(request):
+        try:
+            data = await asyncio.to_thread(get_library)
+            return web.json_response(data, headers={"Cache-Control": "no-store"})
+        except Exception as exc:
+            logging.getLogger(__name__).exception("Valhalla pose library read failed")
+            return web.json_response({"error": str(exc)}, status=500)
+
+    @PromptServer.instance.routes.post("/valhalla/multi-angle-camera/v21511/pose-library")
+    async def store_pose_library(request):
+        try:
+            payload = await request.json()
+            if not isinstance(payload, dict):
+                raise ValueError("Expected a pose library record")
+            action = payload.get("action", "append")
+            if action == "append":
+                record = await asyncio.to_thread(append_pose, payload, legacy=payload.get("legacy") is True)
+            elif action in ("update", "delete", "favorite"):
+                handler = {"update": update_pose, "delete": delete_pose, "favorite": set_favorite}[action]
+                record = await asyncio.to_thread(handler, payload)
+            else:
+                raise ValueError("Unknown pose library action")
+            return web.json_response(record, headers={"Cache-Control": "no-store"})
+        except (ValueError, TypeError, KeyError) as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        except Exception as exc:
+            logging.getLogger(__name__).exception("Valhalla pose library write failed")
+            return web.json_response({"error": str(exc)}, status=500)

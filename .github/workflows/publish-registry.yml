@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install numpy Pillow
+      - run: python -m pip install numpy Pillow aiohttp
       - run: python .github/scripts/verify-release.py
       - run: bash .github/scripts/test.sh
       - name: Check publishing credentials
@@ -51,7 +51,7 @@ jobs:
           assert len(archives) == 1, archives
           with ZipFile(archives[0]) as z:
               names = set(z.namelist())
-          required = {"__init__.py", "node.py", "camera_profiles.py", "web/valhalla_multi_angle.js", "web/camera_core.js", "web/camera_renderer.js", "web/camera_info.js", "web/camera_workflow.js", "web/camera_lora_profiles.json", "README.md", "LICENSE", "pyproject.toml"}
+          required = {"__init__.py", "node.py", "camera_profiles.py", "frontend_21511/v21511/valhalla_multi_angle.js", "frontend_21511/v21511/camera_core.js", "frontend_21511/v21511/camera_renderer.js", "frontend_21511/v21511/camera_info.js", "frontend_21511/v21511/camera_workflow.js", "web/camera_lora_profiles.json", "pose_library_presets.json", "README.md", "LICENSE", "pyproject.toml"}
           assert required <= names, sorted(required - names)
           assert not any(n.startswith(("tests/", "ComfyUI/", ".github/")) for n in names)
           assert not any("__pycache__/" in n or n.endswith(".pyc") for n in names)
@@ -59,4 +59,4 @@ jobs:
       - name: Publish approved stable camera version
         env:
           REGISTRY_ACCESS_TOKEN: ${{ secrets.COMFYUICUSTOMNODES }}
-        run: comfy node publish --token "$REGISTRY_ACCESS_TOKEN" --changelog-file RELEASE_NOTES_v1.7.9.md
+        run: comfy node publish --token "$REGISTRY_ACCESS_TOKEN" --changelog-file RELEASE_NOTES_v2.15.11.md

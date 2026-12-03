@@ -1,7 +1,7 @@
 [project]
 name = "valhalla-multi-angle-camera"
-version = "1.7.9"
-description = "Interactive reference-image orbit camera, LoRA prompt profiles, batch angle selections and suggested sampling steps for ComfyUI."
+version = "2.15.11"
+description = "Interactive reference-image orbit camera, LoRA prompt profiles, batch angle selections, pose composer, and suggested sampling steps for ComfyUI."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -11,7 +11,7 @@ classifiers = ["Operating System :: OS Independent"]
 
 [project.urls]
 Repository = "https://github.com/darkvalley/Valhalla-Multi-Angle-Camera"
-Documentation = "https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/blob/main/README.md"
+Documentation = "https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki"
 "Bug Tracker" = "https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues"
 
 [tool.comfy]

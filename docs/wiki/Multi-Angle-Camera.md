@@ -1,31 +1,52 @@
-# Valhalla Multi-Angle Camera
+# Understanding the Multi-Angle Camera
 
-**Stable v1.7.9** — image-based camera editor for ComfyUI. Created by Werner de Jong, free to use under MIT.
+## The four independent concepts
 
-![Schematic of the camera editor](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/images/camera-editor.svg)
+1. **Reference:** identity, appearance and source material. A flat image, a mapped contact sheet or a set of real viewpoints.
+2. **Generation camera:** azimuth (AZ), elevation (EL), framing and selected LoRA vocabulary. This produces the text prompt and selects a real reference view where available.
+3. **Pose geometry:** editable body, face, hand and foot landmarks in a fixed spatial coordinate system. Current represents the reference; Desired is the target to generate.
+4. **Inspection:** move or zoom a viewport to examine your scene. Some inspection modes deliberately do not change the generation camera.
 
-*Illustration of the controls, not a screenshot or generated result.*
+Confusing these leads to unnecessary editing. For example, wheel zoom is not a close-up generation request; a 180° Local orbit is not a camera orbit. A displayed rear image may be mirrored, not a newly generated rear view. An actual rear reference selected from a character sheet is a real crop.
 
-## Why I created it
+## Mode comparison
 
-I was kinda fed up that I had to remember what prompt to use and which trigger etc. + that I could only generate one image at a time, from a certain camera angle. So I combined the two in a camera angle editor that is able to create the prompts needed, from the supported camera angles and feed all desired angle shots into the comfyUI engine to create the images. 
+| Feature | 2D reference | 3D reference |
+|---|---|---|
+| Orbit and camera look | Yes | Yes |
+| Current source pose overlay | No | Yes |
+| Desired pose editing | No | Yes |
+| Pose library / Advanced | No | Yes |
+| Camera elevation | Profile-based | Physical −90° to +90°; prompts still use profile vocabulary |
+| Pose conditioning outputs | Empty | Projected desired pose |
+| Batch matrix | Yes | Yes |
 
-As I am very bad in imagining text to the effect I added an omni directional viewer for the flat object and in batch mode create the camera angles "in space" around the object so you know what is generated.
+Use 2D for identity-preserving camera angles where body posture should not change. Use 3D when you need explicit body positioning or pose conditioning. Switch modes using the small 2D/3D button in the editor title. Turning off 3D retains authored poses, but disables their generated conditioning until re-enabled.
 
-Position a camera around a flat reference image, select a LoRA profile, and obtain the matching prompt and suggested sampling steps. Select multiple positions for batch list processing. The node never modifies the input image, reconstructs the subject in 3D, loads LoRA weights or performs inference.
+## The pipeline
 
-Happy camera snapping!
+```mermaid
+flowchart LR
+  A[Single image or mapped reference views] --> B[Valhalla Camera]
+  D[Optional external pose detector] --> B
+  B --> C[Reference IMAGE]
+  B --> P[Camera prompt]
+  B --> S[Desired pose guide]
+  C --> E[Image edit or pose-conditioned model]
+  P --> E
+  S --> E
+  E --> F[Sampler and decoded image]
+```
 
-And if you like it... https://ko-fi.com/darkvalley coffee tips are always welcome. :)
+The node is model-independent at the image-routing and skeleton level, but text prompts are model-specific. Select the corresponding LoRA profile; do not assume one LoRA understands all others' tokens.
 
-P.S. If you want more profiles for another LoRA or engine, you can add them to the node's JSON catalog. See [Custom catalogs](Camera-LoRA-Profiles#custom-catalogs) for how to create a higher-versioned copy and keep your existing profiles.
+## v2.15.11 highlights
 
-## Start
-- [Installation and quick start](Camera-Installation-and-Quick-Start)
-- [Camera controls](Camera-Controls)
-- [Batch angles](Camera-Batch-Angles)
-- [LoRA profiles and steps](Camera-LoRA-Profiles)
-- [Workflow examples](Camera-Workflow-Examples)
-- [Troubleshooting](Camera-Troubleshooting)
+- Adjustable Orbit sensitivity from direct cursor tracking to the original fast camera drag.
+- Fixed-world Desired and Composer: camera orbit never changes stored model orientation; the blue +Z arrow remains world-forward during Local orbit edits.
+- Continuous full-character Local orbit, including 360° yaw and explicit axis rings.
+- Current/Desired/Composer coordinate guides, adjustable underside-grid opacity, 29 head postures and contextual Quick Poses.
+- 371 full-body and scene templates, searchable detail presets, user variants, shared library and multi-person editing.
+- Four/six individual character images, or four/six crops from a sheet, as sources; consistent ordered batch outputs.
 
-[Full source guide](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera) · [Download v1.7.9](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases/tag/v1.7.9)
+See [Camera Controls](Camera-Controls) and [Local Orbit and Coordinate System](Camera-Local-Orbit-and-Coordinate-System) for the distinction between camera and model movement.

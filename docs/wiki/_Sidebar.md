@@ -1,10 +1,17 @@
-**[Multi-Angle Camera Home](Home)**
-
+**Valhalla Multi-Angle Camera v2.15.11**
+- [Home](Home)
 - [Overview](Multi-Angle-Camera)
-- [Installation and quick start](Camera-Installation-and-Quick-Start)
+- [Installation & quick start](Camera-Installation-and-Quick-Start)
 - [Camera controls](Camera-Controls)
+- [Reference images & character views](Camera-Reference-Images-and-Character-Views)
+- [Pose editing](Camera-Pose-Editing)
+- [Local orbit & coordinate system](Camera-Local-Orbit-and-Coordinate-System)
+- [Advanced Pose Composer](Camera-Advanced-Pose-Composer)
+- [Pose library](Camera-Pose-Library)
+- [Complete pose catalog](Camera-Pose-Catalog-Index)
 - [Batch angles](Camera-Batch-Angles)
-- [LoRA profiles and steps](Camera-LoRA-Profiles)
+- [LoRA profiles](Camera-LoRA-Profiles)
+- [Inputs, outputs & data formats](Camera-Inputs-Outputs-and-Data-Formats)
 - [Workflow examples](Camera-Workflow-Examples)
 - [Troubleshooting](Camera-Troubleshooting)
 - [About Valhalla](About-Valhalla)

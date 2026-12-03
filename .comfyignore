@@ -8,3 +8,5 @@ RELEASE_NOTES_*.md
 .github/
 DISTRIBUTION.md
 .git/
+scripts/
+docs/wiki/

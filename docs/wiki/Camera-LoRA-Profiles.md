@@ -1,25 +1,53 @@
-# LoRA profiles and suggested steps
+# LoRA Profiles and Prompt Vocabulary
 
-The bundled catalog is v1.3.0. Choose the actual LoRA separately. The profile supplies the prompt grammar and an editable steps recommendation (Auto by default). Source model cards and provenance are recorded in the JSON.
+The profile selector controls legal angles, framing, exact prompt grammar, optional descriptions, and sampling-step recommendations. It does **not** load weights. Choose a matching base model/LoRA yourself.
 
-| Profile / source model card | Addressable commands | Default steps |
-|---|---:|---:|
-| [Qwen 2.1 — Akhaliq MVA](https://huggingface.co/akhaliq/Qwen-Image-2.1-Multiple-Angles-LoRA) | 96 | 40 |
-| [Qwen 2.1 — Gribbliest QMA](https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles) | 96 | 30 |
-| [Qwen Edit 2511 — FAL SKS](https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA) | 96 | 40 |
-| [Qwen Edit 2509 — DX8152 Multi-Angles](https://huggingface.co/dx8152/Qwen-Edit-2509-Multiple-angles) | 60 | 4 |
-| [Qwen Edit 2509 — RunningHub Camera Scheduling](https://huggingface.co/RunningHubAI/rh-camera-scheduling-lora) | 36 | 40 |
-| [Qwen 2.1 — ML-Intern RGBA Orbit](https://huggingface.co/ML-Intern-lab/Qwen-Image-2.1-viewpoint-orbit-LoRA) | 23 | 40 |
-| [FLUX.2 Dev — Lovis93 Multi-Angles v2](https://huggingface.co/lovis93/Flux-2-Multi-Angles-LoRA-v2) | 216 | 50 |
-| [FLUX.3 Klein Base — Akhaliq MVA](https://huggingface.co/akhaliq/flux-3-image-klein-angles-lora) | 80 | 50 |
-| [FLUX.3 Klein — Sint Angle (experimental)](https://civitai.com/models/3055122) | 6 | 16 |
+## Included profiles (catalog 1.3.0)
 
-709 addressable combinations are **not verified training coverage**. Some model cards state different training counts; qualitative angles are schematic proxies. DX8152’s 4 steps apply to its Rapid-AIO / matching accelerated configuration, not the unaccelerated base. FLUX.2 and RunningHub recommendations include base-model fallbacks. ML-Intern requires transparent RGBA and is marked non-commercial by its author. Sint Angle is experimental; use the subject-description field when appropriate. See the complete README for adapter-specific caveats.
+| Profile | Trigger | Addressable commands | Suggested steps |
+|---|---|---:|---:|
+| Qwen 2.1 — Akhaliq MVA | `<mva>` | 96 | 40 |
+| Qwen 2.1 — Gribbliest QMA | `<qma>` | 96 | 30 |
+| Qwen Edit 2511 — FAL SKS | `<sks>` | 96 | 40 |
+| Qwen Edit 2509 — DX8152 Multi-Angles | None | 60 | 4 |
+| Qwen Edit 2509 — RunningHub Camera Scheduling | None | 36 independent | 40 |
+| Qwen 2.1 — ML-Intern RGBA Orbit | `<orbit>` | 23 | 40 |
+| FLUX.2 Dev — Lovis93 Multi-Angles v2 | `<sks>` | 216 | 50 |
+| FLUX.3 Klein Base — Akhaliq MVA | `<mva>` | 80 | 50 |
+| FLUX.3 Klein — Sint Angle (experimental) | `<ref_image_1>` | 6 independent | 16 |
 
-## Custom catalogs
+These are 709 addressable syntactic commands, **not verified training coverage or recommended inference settings for every derivative checkpoint**. Consult the bundled catalog's source model cards for weight licensing, compatible base model and provenance. Akhaliq Qwen v1/v2 share one grammar; v2 recommended in catalog. Lovis93 lists combinations and advertises 72 poses; the 216 shown by the syntax is not a claim of training coverage. Qualitative elevation labels may have schematic degree mappings.
 
-Use `web/camera_lora_profiles.json` or a versioned sidecar such as `camera_lora_profiles_v1.3.0.json`. Versions are compared numerically, not by date or alphabetically. The highest valid version wins; a same-version named sidecar takes priority over the default. Invalid files are skipped with warnings; the backend serves its validated catalog to the editor. The active filename and version appear in the UI. Restart backend and refresh frontend after modifications.
+## Special cases
 
-Duplicate a profile with a unique ID and name; define supported angles, framings, trigger, template, integer suggested_steps and sources. Sparse command profiles may define exact pose_prompts keys. Related models that require a rendered 3D viewpoint or spatial conditioning are documented but not selectable.
+- DX8152: relative yaw 0°, ±45°, ±90° with bilingual instruction grammar; four steps assumes Rapid-AIO / matching 4-step Lightning, not a generic unaccelerated model.
+- RunningHub: 36 independent documented commands, not arbitrary mixing of AZ/EL/framing. Disabled matrix cells are intentional; vertical proxies are approximate.
+- ML-Intern RGBA Orbit: provide transparent RGBA source, not a plain RGB photograph; relative yaw and absolute elevation; model-card noncommercial restriction.
+- FLUX.2 Lovis93: use FLUX.2 Dev, not Klein. Historical model-card degree/label map.
+- FLUX.3 Klein Base Akhaliq MVA: undistilled Base, raw MVA prompt, disable prompt upsampling. Distilled and base are not interchangeable.
+- Sint Angle: six independent commands; enter a one-sentence Subject description when requested (the UI shows it only for eligible profiles). Catalog notes portrait/square, distilled Klein, CFG 1.
+- AnyAngle (lilylilith) and Krea 2 Anygles are documented external-control profiles, **not selectable**. AnyAngle requires a separate coarse 3D target view; a rotated flat reference is unsuitable. Krea 2 Anygles requires aligned human normal, SAM 3D Body and custom model handling.
 
-[Complete catalog and profile schema](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/blob/main/README.md#profiles)
+## Steps and framing
+
+The Suggested steps field displays the profile recommendation. Enter positive integer override (1–10000), or click Reset/Auto to return to profile recommendation. Changing profile resets override. The output is one INT for the sampler, including batch list mapping. It doesn't load checkpoints, change CFG, sampler or scheduler. A recommended base-model step count may not suit your distilled/accelerated variant.
+
+Framing options are defined per profile, e.g. normal/close-up or medium shot; choosing them changes the generated string only. Zooming an editor is independent. Sparse profiles allow only documented combinations.
+
+## Custom catalog sidecars
+
+The backend scans `web/camera_lora_profiles.json` and versioned files like `web/camera_lora_profiles_v1.4.0.json` (two-part numeric versions supported). Highest valid numeric version wins, not newest modtime. Named sidecars outrank the default at equal versions; tie among equal sidecars uses modification time then filename. Invalid files are skipped with warning; if none are valid, import fails explicitly. Backend and frontend use the same validated snapshot. Status/warning shows catalog or version mismatch.
+
+Use a copy of the bundled JSON as schema example. Define a unique profile ID/name, source model, supported azimuth/elevation/framing keys and labels, defaults, trigger/template, steps and provenance. For independently trained commands use explicit preset command definitions; do not fabricate combinations. Save as new numeric sidecar. Restart backend and refresh frontend. Test the exact prompts and legal matrix cells before running costly generations. Keep your sidecars when upgrading; avoid legacy JS. The source of truth is [web/camera_lora_profiles.json](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/blob/main/web/camera_lora_profiles.json).
+
+## Model-card links recorded by the bundled catalog
+
+- [Qwen 2.1 — Akhaliq MVA](https://huggingface.co/akhaliq/Qwen-Image-2.1-Multiple-Angles-LoRA)
+- [Qwen 2.1 — Gribbliest QMA](https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles)
+- [Qwen Edit 2511 — FAL SKS](https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA)
+- [Qwen Edit 2509 — DX8152 Multi-Angles](https://huggingface.co/dx8152/Qwen-Edit-2509-Multiple-angles)
+- [Qwen Edit 2509 — RunningHub Camera Scheduling](https://huggingface.co/RunningHubAI/rh-camera-scheduling-lora)
+- [Qwen 2.1 — ML-Intern RGBA Orbit](https://huggingface.co/ML-Intern-lab/Qwen-Image-2.1-viewpoint-orbit-LoRA)
+- [FLUX.2 Dev — Lovis93 Multi-Angles v2](https://huggingface.co/lovis93/Flux-2-Multi-Angles-LoRA-v2)
+- [FLUX.3 Klein Base — Akhaliq MVA](https://huggingface.co/akhaliq/flux-3-image-klein-angles-lora)
+- [FLUX.3 Klein — Sint Angle (experimental)](https://civitai.com/models/3055122)

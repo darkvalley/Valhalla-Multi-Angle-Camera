@@ -1,8 +1,8 @@
 // Dependency-free renderer regression: record Canvas draw calls and projection data.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {renderCameraViews} from "../web/camera_renderer.js";
-import {camera,availablePoses,ORBIT_HOME} from "../web/camera_core.js";
+import {renderCameraViews} from "../frontend_21511/v21511/camera_renderer.js";
+import {camera,availablePoses,ORBIT_HOME} from "../frontend_21511/v21511/camera_core.js";
 
 const profiles=JSON.parse(readFileSync(new URL("../web/camera_lora_profiles.json",import.meta.url))).profiles;
 globalThis.window={devicePixelRatio:1};
@@ -16,9 +16,9 @@ function canvas(w,h){
     stroke(){events.push(["stroke",this.strokeStyle,this.globalAlpha]);},
     fillText(text){events.push(["text",text,this.globalAlpha]);},
     strokeText(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},
-    arc(){},setLineDash(){},setTransform(){},fillRect(){events.length=0;}
+    arc(){},setLineDash(){},setTransform(){},fillRect(){events.length=0;},getTransform(){return {};},clearRect(){events.length=0;},clip(){},transform(...m){events.push(["transform",...m]);},drawImage(img){events.push(["image",img]);}
   };
-  return {clientWidth:w,clientHeight:h,getBoundingClientRect:()=>({width:w,height:h}),getContext:()=>ctx,events,stack};
+  const cv={clientWidth:w,clientHeight:h,getBoundingClientRect:()=>({width:w,height:h}),getContext:()=>ctx,events,stack};ctx.canvas=cv;return cv;
 }
 const overview=canvas(620,440),preview=canvas(475,440);
 const state={profile:profiles[0],image:null,azimuth:30,elevation:60,pivotX:.5,pivotY:.5,
@@ -92,3 +92,53 @@ const all=renderCameraViews(overview,preview,{...state,profile:largest,batch:ful
 assert.equal(all.batchCameras.reduce((n,x)=>n+x.count,0),full.length);
 assert(all.batchCameras.every(x=>x.screen.every(Number.isFinite)));
 console.log("PASS: translucent batch glyphs, hidden single-camera selectors, fixed 3D positions, repeated framing counts, linked inspection, fixed orbit lock, final deselection retention and clearing, full catalog");
+
+// Front Lock adds one ghost marker and retains ordinary camera handles AND
+// batch markers. The marker is fixed in world coordinates through movement.
+const frontLocked={...state,batch,inlineSource:true,frontLocked:true,lockedCamera:{azimuth:45,elevation:-30}};
+const f1=renderCameraViews(overview,preview,frontLocked);
+assert(f1.handles.az&&f1.handles.el);
+assert.equal(f1.batchCameras.length,3);
+assert.deepEqual(f1.frontLockCamera.position,camera(45,-30,2.6).position);
+assert(overview.events.some(e=>e[0]==="text"&&e[1]==="LOCK"));
+assert.equal(overview.events.filter(e=>e[0]==="fill"&&e[1]==="#2b6d85"&&e[2]===.52).length,4);
+assert(overview.events.some(e=>e[0]==="fill"&&e[1]==="#2b6d85"&&e[2]===1));
+const f2=renderCameraViews(overview,preview,{...frontLocked,azimuth:185,elevation:-90});
+assert.deepEqual(f1.frontLockCamera,f2.frontLockCamera);
+assert.notDeepEqual(f1.cam.position,f2.cam.position);
+assert.notDeepEqual(f1.handles.camera,f2.handles.camera);
+assert.deepEqual(f1.batchCameras,f2.batchCameras);
+assert.deepEqual(f1.plane,f2.plane);
+const f3=renderCameraViews(overview,preview,{...frontLocked,azimuth:185,elevation:-90,overviewAz:140,overviewEl:55});
+assert.deepEqual(f3.frontLockCamera.position,f2.frontLockCamera.position);
+assert.notDeepEqual(f3.frontLockCamera.screen,f2.frontLockCamera.screen);
+const overlap=renderCameraViews(overview,preview,{...frontLocked,batch:[],azimuth:45,elevation:-30});
+assert.deepEqual(overlap.handles.camera,overlap.frontLockCamera.screen);
+assert(overview.events.some(e=>e[0]==="text"&&e[1]==="LOCK"));
+assert.equal(overview.stack.length,0);
+console.log("PASS: fixed Front Lock ghost, live active camera and handles, bottom orbit, batch markers, inspection and overlapping marker");
+
+// Verify the actual texture draws the selected crop (not merely the label)
+// and preserves its own aspect ratio, while the world geometry is anchored
+// to the canonical front image including a non-central pivot.
+{
+  const paintedLayers=[];
+  globalThis.document={createElement(){const layer=canvas(620,440);paintedLayers.push(layer);return layer;}};
+  const front={naturalWidth:360,naturalHeight:800},side={naturalWidth:135,naturalHeight:700},back={naturalWidth:480,naturalHeight:640};
+  const s={...state,image:front,pivotX:.31,pivotY:.67,batch,hidePreview:true};
+  const frontInfo=renderCameraViews(overview,preview,{...s,sheetView:{view:"front",label:"Front",image:front}});
+  const canonical={plane:frontInfo.plane,target:frontInfo.target,cam:frontInfo.cam,batch:frontInfo.batchCameras};
+  for(const [view,image] of [["side",side],["back",back]]){
+    const info=renderCameraViews(overview,preview,{...s,sheetView:{view,label:view,image}});
+    const layer=paintedLayers[0];
+    const draws=layer.events.filter(e=>e[0]==="image");
+    assert(draws.length>0&&draws.every(e=>e[1]===image),"the Orbit texture must draw the selected real crop");
+    const matrix=layer.events.find(e=>e[0]==="transform");
+    const [,a,b,c,d]=matrix;
+    assert(Math.abs(Math.hypot(a,b)-Math.hypot(c,d))<1e-8,"sheet card must preserve crop aspect ratio");
+    assert.deepEqual({plane:info.plane,target:info.target,cam:info.cam,batch:info.batchCameras},canonical);
+    assert.equal(info.sheetOrbitView,view);
+  }
+  delete globalThis.document;
+}
+console.log("PASS: actual Orbit texture source and aspect ratio, canonical front scene plane and non-central pivot unchanged");

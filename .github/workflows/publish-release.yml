@@ -16,9 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TAG: v1.7.9
+      TAG: v2.15.11
       NODE_DIR: Valhalla_Multi_Angle_Camera
-      ASSET: Valhalla_Multi_Angle_Camera_v1.7.9.zip
+      ASSET: Valhalla_Multi_Angle_Camera_v2.15.11.zip
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install numpy Pillow
+      - run: python -m pip install numpy Pillow aiohttp
       - name: Verify approved runtime and regressions
         working-directory: Valhalla_Multi_Angle_Camera
         run: |
@@ -38,7 +38,7 @@ jobs:
           bash .github/scripts/test.sh
       - name: Build independent camera archive
         run: |
-          zip -q -r "$ASSET" "$NODE_DIR" -x '*/__pycache__/*' '*.pyc' '*/.git/*' '*/.github/*' '*.zip'
+          zip -q -r "$ASSET" "$NODE_DIR" -x '*/__pycache__/*' '*.pyc' '*/.git/*' '*/.github/*' '*/tests/*' '*/scripts/*' '*.zip'
           python - <<'PY'
           import os
           from zipfile import ZipFile
@@ -47,7 +47,7 @@ jobs:
               names = set(z.namelist())
               prefix = os.environ['NODE_DIR'] + '/'
               assert all(n.startswith(prefix) for n in names)
-              assert {prefix+x for x in ('__init__.py','pyproject.toml','web/camera_workflow.js','docs/branding/multi-angle-camera-banner.jpg')} <= names
+              assert {prefix+x for x in ('__init__.py','pyproject.toml','frontend_21511/v21511/camera_workflow.js','pose_library_presets.json','docs/branding/multi-angle-camera-banner.jpg')} <= names
               assert not any('/.git/' in n or '/.github/' in n or '__pycache__/' in n for n in names)
           PY
       - name: Create production GitHub release
@@ -63,4 +63,4 @@ jobs:
             echo '::error::Tag already exists without a release; inspect before publishing.'
             exit 1
           fi
-          gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Valhalla Multi-Angle Camera v1.7.9' --notes-file "$NODE_DIR/RELEASE_NOTES_v1.7.9.md" --latest
+          gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Valhalla Multi-Angle Camera v2.15.11' --notes-file "$NODE_DIR/RELEASE_NOTES_v2.15.11.md" --latest

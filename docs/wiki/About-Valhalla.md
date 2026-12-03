@@ -1,12 +1,11 @@
 # About Valhalla
 
-Conceived and created by **Werner de Jong** (Valhalla's Calling / Darkvalley).
+Valhalla Multi-Angle Camera is an independently developed ComfyUI custom node by Werner de Jong, released under the MIT license. It uses an editable spatial landmark representation and includes attribution for OpenPose Studio in LICENSE.OpenPoseStudio. Generation models and other dependencies remain governed by their own licenses.
 
-The Multi-Angle Camera node is free to use under the [MIT License](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/blob/main/LICENSE). Separately downloaded models and LoRAs retain their own licenses.
+- [Source and issues](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera)
+- [GitHub releases](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases)
+- [Valhalla Batch Text](https://github.com/darkvalley/Valhalla)
+- [Support on Ko-fi](https://ko-fi.com/darkvalley)
+- [Request custom work](https://ko-fi.com/darkvalley/commissions?commissionAlias=c667d6fbec#buyShopCommissionModal)
 
-- [Darkvalley](https://www.darkvalley.nl/)
-- [Valhalla visual identity and Mara banner](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/blob/main/docs/branding/VALHALLA-STYLE-GUIDE.md)
-- [Report an issue](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues)
-- [Buy me a coffee on Ko-fi](https://ko-fi.com/darkvalley) — optional coffee tips are always welcome. :)
-- [Optional feature or custom-node requests on Ko-fi](https://ko-fi.com/darkvalley/commissions?commissionAlias=c667d6fbec#buyShopCommissionModal)
-- [Valhalla Batch Text](https://github.com/darkvalley/Valhalla) — a separate custom node and repository.
+The camera and pose editor are free; support is optional. No external model weights are bundled. The documented physical camera and artistic poses are tools for creativity, not simulation guarantees.
