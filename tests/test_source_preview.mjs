@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {localPreviewSource,cropPreview} from "../frontend_21511/v21511/source_preview.js";
+import {localPreviewSource,cropPreview} from "../frontend_21519/v21519/source_preview.js";
 const upstream={_valhallaLocal:{preview:{src:"original.jpg",complete:true,naturalWidth:640}},widgets:Object.entries({directory:"C:/refs",image:"Jasmin.png",crop_box:JSON.stringify({rect:[48,4,366,1034]}),rotation:0,max_dimension:2000}).map(([name,value])=>({name,value}))};
 const read=(node,k,f)=>node.widgets.find(w=>w.name===k)?.value??f;
 const api=url=>"/api"+url;

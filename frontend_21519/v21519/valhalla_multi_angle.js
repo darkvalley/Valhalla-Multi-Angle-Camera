@@ -21,7 +21,7 @@ import { CAMERA_NODE_ID, LEGACY_CAMERA_NODE_ID, PREVIOUS_CAMERA_NODE_ID, migrate
 
 const NODE=CAMERA_NODE_ID;
 configurePoseLibrary((path,options)=>api.fetchApi(path,options));
-const FRONTEND_VERSION="2.15.11";
+const FRONTEND_VERSION="2.15.19";
 const DEFAULT_VIEW={axes:false,grid:false,poseSnap:true,posePointScale:1,labels:false,frustum:false,mirror:true,backOpacity:.65,orbitSensitivity:100,orbitZoom:1,lookZoom:1,orbitLocked:false,sketch:false,sketchCharacter:0,hiddenOrbit:false,hiddenFront:false,hiddenDesired:false};
 // Width and height are native LiteGraph graph units (not DOM/CSS pixels).
 // Keep a snapshot across async catalog loading and DOM-widget registration,
@@ -62,7 +62,7 @@ function trackResizeGesture(node){
   for(const name of ["pointerup","pointercancel","blur"])window.addEventListener(name,end);
   return ()=>{canvas.removeEventListener("pointerdown",start,true);window.removeEventListener("pointerdown",start,true);for(const name of ["pointerup","pointercancel","blur"])window.removeEventListener(name,end);g.resizePointer=null;};
 }
-// The node has eight output slots, three image/keypoint inputs, one visible
+// The node has ten output slots, three image/keypoint inputs, one visible
 // profile row, padding and DOM margin. Derive a budget from graph geometry,
 // never from the CSS height or image/canvas intrinsic dimensions.
 function nativeOverhead(node){
@@ -211,7 +211,7 @@ function hideInternalWidgets(node){
 let profilePromise;
 async function profiles(){
   if(!profilePromise){
-    profilePromise=api.fetchApi("/valhalla/multi-angle-camera/v21511/profiles",{cache:"no-store"})
+    profilePromise=api.fetchApi("/valhalla/multi-angle-camera/v21519/profiles",{cache:"no-store"})
       .then(r=>{if(!r.ok)throw new Error("Cannot load LoRA profiles: "+r.status);return r.json();})
       .then(data=>{if(data.schema_version!==1||!data.profiles?.length)throw new Error("Invalid camera profiles");
         if(data.node_version!==FRONTEND_VERSION||data.node_type!==NODE)throw new Error("Camera backend/frontend identity mismatch: expected "+FRONTEND_VERSION+" / "+NODE+". Restart ComfyUI and install the full package.");
@@ -295,14 +295,19 @@ function sourcePort(node){
   return idx>=0?idx:0;
 }
 function sourceNode(node){
+  // LiteGraph can calculate layout or initialize widgets before attaching
+  // a new node to a graph (and after detaching it). Optional chaining the
+  // methods does not help: getInputNode/getInputLink throw NullGraphError.
+  const graph=node.graph;
+  if(!graph)return null;
   const port=sourcePort(node);
   const direct=node.getInputNode?.(port);
   if(direct)return direct;
   // Some frontend versions restore an input link before populating the
   // getInputNode helper; resolve via the actual graph rather than guessing.
-  const id=node.inputs?.[port]?.link,links=node.graph?.links;
+  const id=node.inputs?.[port]?.link,links=graph.links;
   const link=node.getInputLink?.(port)??(id!=null?(links?.get?.(id)??links?.[id]):null);
-  return link?.origin_id!=null?node.graph?.getNodeById?.(link.origin_id):null;
+  return link?.origin_id!=null?graph.getNodeById?.(link.origin_id):null;
 }
 function referenceConnected(node){
   const slots=node.inputs?.filter(slot=>slot.name==="image"||slot.name==="character_sheet"||slot.name==="character_views");
@@ -335,179 +340,176 @@ function inputSource(node){
   return null;
 }
 function style(){
-  if(document.getElementById("valhalla-mac-style-v21511"))return;
-  const s=element("style");s.id="valhalla-mac-style-v21511";
+  if(document.getElementById("valhalla-mac-style-v21519"))return;
+  const s=element("style");s.id="valhalla-mac-style-v21519";
   s.textContent=`
-  .vmac-native-v21511 { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:stretch; height:var(--vmac-display-height,112px); max-height:none; min-height:0; flex:0 0 auto; contain:size layout; --comfy-widget-height:132px; --comfy-widget-min-height:132px; display:flex; flex-direction:column; gap:5px; font:12px system-ui,sans-serif; color:#dce8f4; background:#192331; padding:6px; border:1px solid #3c4d62; border-radius:7px; overflow:auto; overflow-x:hidden; scrollbar-width:thin; }
-  .vmac-native-v21511 * { box-sizing:border-box; }
-  .vmac-native-v21511[data-layout="static"] { height:112px !important; max-height:112px !important; }
-  .vmac-native-v21511 .vmac-top,.vmac-native-v21511 .vmac-tools,.vmac-native-v21511 .vmac-opts,.vmac-native-v21511 .vmac-readout { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-  .vmac-native-v21511 .vmac-top { justify-content:space-between; flex-wrap:nowrap; }
-  .vmac-native-v21511 .vmac-top .vmac-status { margin-left:auto; flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .vmac-native-v21511 .vmac-full-info { flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:50%;font-size:17px;line-height:1; }
-  .vmac-native-v21511 .vmac-full-pose-format { flex:0 0 auto;white-space:nowrap;font-size:12px; }
-  .vmac-native-v21511[data-presentation="normal"] .vmac-toolbar { gap:4px 6px; }
-  .vmac-native-v21511[data-presentation="normal"] .vmac-toolbar button,.vmac-native-v21511[data-presentation="normal"] .vmac-toolbar select { padding:4px 6px; }
-  .vmac-native-v21511 .vmac-top .vmac-title-group { flex:1 1 auto; min-width:0; }
-  .vmac-native-v21511 .vmac-top .vmac-title { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .vmac-native-v21511 .vmac-max-toggle { position:relative; flex:0 0 26px; width:26px; height:24px; padding:0; color:#d5e5f5; }
-  .vmac-native-v21511 .vmac-max-toggle::before,.vmac-native-v21511 .vmac-max-toggle::after { content:""; position:absolute; box-sizing:border-box; border:1.5px solid currentColor; border-radius:1px; }
-  .vmac-native-v21511 .vmac-max-toggle::before { width:13px; height:11px; left:6px; top:5px; }
-  .vmac-native-v21511 .vmac-max-toggle::after { display:none; }
-  .vmac-native-v21511 .vmac-max-toggle[aria-pressed=true]::before { width:10px; height:9px; top:4px; left:10px; }
-  .vmac-native-v21511 .vmac-max-toggle[aria-pressed=true]::after { display:block; width:10px; height:9px; top:8px; left:5px; background:#283a4f; }
+  .vmac-native-v21519 { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:stretch; height:var(--vmac-display-height,112px); max-height:none; min-height:0; flex:0 0 auto; contain:size layout; --comfy-widget-height:132px; --comfy-widget-min-height:132px; display:flex; flex-direction:column; gap:5px; font:12px system-ui,sans-serif; color:#dce8f4; background:#192331; padding:6px; border:1px solid #3c4d62; border-radius:7px; overflow:auto; overflow-x:hidden; scrollbar-width:thin; }
+  .vmac-native-v21519 * { box-sizing:border-box; }
+  .vmac-native-v21519[data-layout="static"] { height:112px !important; max-height:112px !important; }
+  .vmac-native-v21519 .vmac-top,.vmac-native-v21519 .vmac-tools,.vmac-native-v21519 .vmac-opts,.vmac-native-v21519 .vmac-readout { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .vmac-native-v21519 .vmac-top { justify-content:space-between; flex-wrap:nowrap; }
+  .vmac-native-v21519 .vmac-top .vmac-status { margin-left:auto; flex:0 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vmac-native-v21519 .vmac-full-info { flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:50%;font-size:17px;line-height:1; }
+  .vmac-native-v21519 .vmac-full-pose-format { flex:0 0 auto;white-space:nowrap;font-size:12px; }
+  .vmac-native-v21519[data-presentation="normal"] .vmac-toolbar { gap:4px 6px; }
+  .vmac-native-v21519[data-presentation="normal"] .vmac-toolbar button,.vmac-native-v21519[data-presentation="normal"] .vmac-toolbar select { padding:4px 6px; }
+  .vmac-native-v21519 .vmac-top .vmac-title-group { flex:1 1 auto; min-width:0; }
+  .vmac-native-v21519 .vmac-top .vmac-title { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vmac-native-v21519 .vmac-max-toggle { position:relative; flex:0 0 26px; width:26px; height:24px; padding:0; color:#d5e5f5; }
+  .vmac-native-v21519 .vmac-max-toggle::before,.vmac-native-v21519 .vmac-max-toggle::after { content:""; position:absolute; box-sizing:border-box; border:1.5px solid currentColor; border-radius:1px; }
+  .vmac-native-v21519 .vmac-max-toggle::before { width:13px; height:11px; left:6px; top:5px; }
+  .vmac-native-v21519 .vmac-max-toggle::after { display:none; }
+  .vmac-native-v21519 .vmac-max-toggle[aria-pressed=true]::before { width:10px; height:9px; top:4px; left:10px; }
+  .vmac-native-v21519 .vmac-max-toggle[aria-pressed=true]::after { display:block; width:10px; height:9px; top:8px; left:5px; background:#283a4f; }
   dialog.vmac-maximized-dialog { position:fixed; inset:0; margin:auto; box-sizing:border-box; width:calc(100vw - 12px); height:calc(100vh - 12px); width:calc(100dvw - 12px); height:calc(100dvh - 12px); max-width:none; max-height:none; padding:0; overflow:hidden; background:#192331; border:1px solid #53677e; border-radius:8px; color:#dce8f4; }
   dialog.vmac-maximized-dialog::backdrop { background:#09111cbd; }
-  .vmac-native-v21511.vmac-maximized-stage { width:100%; min-width:0; height:100%!important; max-height:100%!important; contain:layout; box-sizing:border-box; padding:12px; gap:9px; font-size:14px; border:none; border-radius:7px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-top { flex-wrap:nowrap; min-height:32px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-title-group { flex:1 1 auto; flex-wrap:wrap; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-status { text-align:right; font-size:12px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-max-toggle { flex-basis:32px; width:32px; height:30px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-max-toggle::before { top:7px; left:13px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-max-toggle::after { top:12px; left:8px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-pane-head { height:36px; flex-basis:36px; grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr); }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-pane-title,.vmac-native-v21511.vmac-maximized-stage .vmac-pane-label,.vmac-native-v21511.vmac-maximized-stage .vmac-pose-header button { font-size:12px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-pose-controls { top:38px; max-height:calc(100% - 65px); padding:10px; gap:7px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-pose-controls input,.vmac-native-v21511.vmac-maximized-stage .vmac-pose-controls select,.vmac-native-v21511.vmac-maximized-stage .vmac-pose-controls button { font-size:14px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-opts,.vmac-native-v21511.vmac-maximized-stage .vmac-catalog,.vmac-native-v21511.vmac-maximized-stage .vmac-hint,.vmac-native-v21511.vmac-maximized-stage .vmac-profile-note { font-size:12px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-text { font-size:14px; }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-batch-scroll { max-height:min(200px,24vh); }
-  .vmac-native-v21511.vmac-maximized-stage .vmac-orbit-lock { top:42px; }
-  .vmac-native-v21511 .vmac-max-profile { display:flex; gap:7px; align-items:center; min-width:0; }
-  .vmac-native-v21511 .vmac-max-profile select { max-width:min(420px,65vw); }
-  .vmac-native-v21511 .vmac-maximized-placeholder { display:flex; flex:1 1 auto; align-items:center; justify-content:center; color:#9cb0c3; }
+  .vmac-native-v21519.vmac-maximized-stage { width:100%; min-width:0; height:100%!important; max-height:100%!important; contain:layout; box-sizing:border-box; padding:12px; gap:9px; font-size:14px; border:none; border-radius:7px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-top { flex-wrap:nowrap; min-height:32px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-title-group { flex:1 1 auto; flex-wrap:wrap; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-status { text-align:right; font-size:12px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-max-toggle { flex-basis:32px; width:32px; height:30px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-max-toggle::before { top:7px; left:13px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-max-toggle::after { top:12px; left:8px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-pane-head { height:36px; flex-basis:36px; grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr); }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-pane-title,.vmac-native-v21519.vmac-maximized-stage .vmac-pane-label,.vmac-native-v21519.vmac-maximized-stage .vmac-pose-header button { font-size:12px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-pose-controls { top:38px; max-height:calc(100% - 65px); padding:10px; gap:7px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-pose-controls input,.vmac-native-v21519.vmac-maximized-stage .vmac-pose-controls select,.vmac-native-v21519.vmac-maximized-stage .vmac-pose-controls button { font-size:14px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-opts,.vmac-native-v21519.vmac-maximized-stage .vmac-catalog,.vmac-native-v21519.vmac-maximized-stage .vmac-hint,.vmac-native-v21519.vmac-maximized-stage .vmac-profile-note { font-size:12px; }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-batch-scroll { max-height:min(200px,24vh); }
+  .vmac-native-v21519.vmac-maximized-stage .vmac-orbit-lock { top:42px; }
+  .vmac-native-v21519 .vmac-max-profile { display:flex; gap:7px; align-items:center; min-width:0; }
+  .vmac-native-v21519 .vmac-max-profile select { max-width:min(420px,65vw); }
+  .vmac-native-v21519 .vmac-maximized-placeholder { display:flex; flex:1 1 auto; align-items:center; justify-content:center; color:#9cb0c3; }
 
-  .vmac-native-v21511 .vmac-toolbar { flex:0 0 auto; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; }
-  .vmac-native-v21511 .vmac-tools,.vmac-native-v21511 .vmac-readout { flex:0 0 auto; max-width:100%; }
-  .vmac-native-v21511 .vmac-toolbar button,.vmac-native-v21511 .vmac-readout span,.vmac-native-v21511 .vmac-steps { white-space:nowrap; }
-  .vmac-native-v21511 .vmac-catalog { flex:0 0 auto; font-size:10px; color:#9cb0c3; overflow-wrap:anywhere; }
-  .vmac-native-v21511 .vmac-catalog[data-warning=true] { color:#f4c57a; }
-  .vmac-native-v21511 .vmac-title { font-weight:700; letter-spacing:.045em; color:#a7c7e5; }
-  .vmac-native-v21511 button,.vmac-native-v21511 select { color:#e2ecf8; background:#283a4f; border:1px solid #53677e; padding:5px 8px; border-radius:4px; font:inherit; cursor:pointer; }
-  .vmac-native-v21511 button:hover,.vmac-native-v21511 button[aria-pressed=true] { background:#385c72; border-color:#72cde3; }
-  .vmac-native-v21511 .vmac-empty-source { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:5px; padding:7px; color:#b8cce1; font-size:11px; border:1px dashed #46556a; border-radius:4px; background:#101723; }
-  .vmac-native-v21511 .vmac-empty-source button { font-size:10px; padding:3px 6px; flex:none; }
-  .vmac-native-v21511 .vmac-sheet-host { flex:1 1 0; min-height:0; min-width:0; display:flex; flex-direction:column; }
-  .vmac-native-v21511 .vmac-sheet-editor { display:flex; flex:1 1 0; flex-direction:column; gap:5px; min-height:0; min-width:0; }
-  .vmac-native-v21511 .vmac-sheet-title,.vmac-native-v21511 .vmac-sheet-options,.vmac-native-v21511 .vmac-sheet-actions,.vmac-native-v21511 .vmac-sheet-tabs { display:flex; flex:0 0 auto; align-items:center; flex-wrap:wrap; gap:5px; }
-  .vmac-native-v21511 .vmac-sheet-progress { margin-left:auto; color:#addbcf; font-size:11px; }
-  .vmac-native-v21511 .vmac-sheet-tabs button { flex:1 1 auto; padding:4px 5px; font-size:11px; }
-  .vmac-native-v21511 .vmac-sheet-stage { flex:1 1 0; position:relative; min-height:160px; min-width:0; overflow:hidden; background:#101723; border:1px solid #46556a; border-radius:4px; container-type:size; }
-  .vmac-native-v21511 .vmac-sheet-canvas { position:absolute; inset:0; margin:auto; display:block; min-height:0; max-width:100%; max-height:100%; touch-action:none; cursor:crosshair; }
-  .vmac-native-v21511 .vmac-sheet-options { font-size:11px; }
-  .vmac-native-v21511 .vmac-sheet-actions { justify-content:flex-end; }
-  .vmac-native-v21511 .vmac-sheet-apply { background:#245c4e; border-color:#4be4bd; }
-  .vmac-native-v21511 .vmac-sheet-editor button:disabled { opacity:.45; cursor:not-allowed; }
-  .vmac-native-v21511 .vmac-view-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:7px; flex:1 1 0; min-height:0; overflow:auto; align-content:start; }
-  .vmac-native-v21511 .vmac-view-card { display:flex; flex-direction:column; gap:5px; background:#101723; padding:6px; border:1px solid #46556a; border-radius:5px; min-width:0; }
-  .vmac-native-v21511 .vmac-view-card[data-assigned=true] { border-color:#4bcaa8; }
-  .vmac-native-v21511 .vmac-view-thumb { display:block; object-fit:contain; width:100%; height:clamp(90px,18vh,210px); }
-  .vmac-native-v21511 .vmac-view-card select { width:100%; padding:4px; min-width:0; }
-  .vmac-native-v21511 .vmac-views { display:grid; flex:1 1 0; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); width:100%; min-width:0; gap:6px; min-height:126px; }
-  .vmac-native-v21511[data-mode="3d"] .vmac-views { grid-template-columns:repeat(3,minmax(0,1fr)); min-height:180px; }
-  .vmac-native-v21511 .vmac-pane { min-width:0; min-height:0; position:relative; display:flex; flex-direction:column; background:#101723; border:1px solid #46556a; border-radius:5px; overflow:hidden; }
-  .vmac-native-v21511 .vmac-pane[hidden],.vmac-native-v21511 .vmac-pose-controls[hidden] { display:none!important; }
-  .vmac-native-v21511[data-mode="3d"] .vmac-pose-canvas { cursor:grab; }
+  .vmac-native-v21519 .vmac-toolbar { flex:0 0 auto; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; }
+  .vmac-native-v21519 .vmac-tools,.vmac-native-v21519 .vmac-readout { flex:0 0 auto; max-width:100%; }
+  .vmac-native-v21519 .vmac-toolbar button,.vmac-native-v21519 .vmac-readout span,.vmac-native-v21519 .vmac-steps { white-space:nowrap; }
+  .vmac-native-v21519 .vmac-catalog { flex:0 0 auto; font-size:10px; color:#9cb0c3; overflow-wrap:anywhere; }
+  .vmac-native-v21519 .vmac-catalog[data-warning=true] { color:#f4c57a; }
+  .vmac-native-v21519 .vmac-title { font-weight:700; letter-spacing:.045em; color:#a7c7e5; }
+  .vmac-native-v21519 button,.vmac-native-v21519 select { color:#e2ecf8; background:#283a4f; border:1px solid #53677e; padding:5px 8px; border-radius:4px; font:inherit; cursor:pointer; }
+  .vmac-native-v21519 button:hover,.vmac-native-v21519 button[aria-pressed=true] { background:#385c72; border-color:#72cde3; }
+  .vmac-native-v21519 .vmac-empty-source { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:5px; padding:7px; color:#b8cce1; font-size:11px; border:1px dashed #46556a; border-radius:4px; background:#101723; }
+  .vmac-native-v21519 .vmac-empty-source button { font-size:10px; padding:3px 6px; flex:none; }
+  .vmac-native-v21519 .vmac-sheet-host { flex:1 1 0; min-height:0; min-width:0; display:flex; flex-direction:column; }
+  .vmac-native-v21519 .vmac-sheet-editor { display:flex; flex:1 1 0; flex-direction:column; gap:5px; min-height:0; min-width:0; }
+  .vmac-native-v21519 .vmac-sheet-title,.vmac-native-v21519 .vmac-sheet-options,.vmac-native-v21519 .vmac-sheet-actions,.vmac-native-v21519 .vmac-sheet-tabs { display:flex; flex:0 0 auto; align-items:center; flex-wrap:wrap; gap:5px; }
+  .vmac-native-v21519 .vmac-sheet-progress { margin-left:auto; color:#addbcf; font-size:11px; }
+  .vmac-native-v21519 .vmac-sheet-tabs button { flex:1 1 auto; padding:4px 5px; font-size:11px; }
+  .vmac-native-v21519 .vmac-sheet-stage { flex:1 1 0; position:relative; min-height:160px; min-width:0; overflow:hidden; background:#101723; border:1px solid #46556a; border-radius:4px; container-type:size; }
+  .vmac-native-v21519 .vmac-sheet-canvas { position:absolute; inset:0; margin:auto; display:block; min-height:0; max-width:100%; max-height:100%; touch-action:none; cursor:crosshair; }
+  .vmac-native-v21519 .vmac-sheet-options { font-size:11px; }
+  .vmac-native-v21519 .vmac-sheet-actions { justify-content:flex-end; }
+  .vmac-native-v21519 .vmac-sheet-apply { background:#245c4e; border-color:#4be4bd; }
+  .vmac-native-v21519 .vmac-sheet-editor button:disabled { opacity:.45; cursor:not-allowed; }
+  .vmac-native-v21519 .vmac-view-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:7px; flex:1 1 0; min-height:0; overflow:auto; align-content:start; }
+  .vmac-native-v21519 .vmac-view-card { display:flex; flex-direction:column; gap:5px; background:#101723; padding:6px; border:1px solid #46556a; border-radius:5px; min-width:0; }
+  .vmac-native-v21519 .vmac-view-card[data-assigned=true] { border-color:#4bcaa8; }
+  .vmac-native-v21519 .vmac-view-thumb { display:block; object-fit:contain; width:100%; height:clamp(90px,18vh,210px); }
+  .vmac-native-v21519 .vmac-view-card select { width:100%; padding:4px; min-width:0; }
+  .vmac-native-v21519 .vmac-views { display:grid; flex:1 1 0; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); width:100%; min-width:0; gap:6px; min-height:126px; }
+  .vmac-native-v21519[data-mode="3d"] .vmac-views { grid-template-columns:repeat(3,minmax(0,1fr)); min-height:180px; }
+  .vmac-native-v21519 .vmac-pane { min-width:0; min-height:0; position:relative; display:flex; flex-direction:column; background:#101723; border:1px solid #46556a; border-radius:5px; overflow:hidden; }
+  .vmac-native-v21519 .vmac-pane[hidden],.vmac-native-v21519 .vmac-pose-controls[hidden] { display:none!important; }
+  .vmac-native-v21519[data-mode="3d"] .vmac-pose-canvas { cursor:grab; }
 
-    .vmac-native-v21511 .vmac-local-orbit{position:absolute;z-index:6;display:flex;align-items:center;touch-action:none}
-    .vmac-native-v21511 .vmac-local-orbit[hidden]{display:none!important}
-    .vmac-native-v21511 .vmac-orbit-toggle{font:600 11px system-ui!important;line-height:1.15;padding:5px 8px!important;color:#d7e5f0;background:#1a2939ee;border:1px solid #53677e;border-radius:5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px #0006}
-    .vmac-native-v21511 .vmac-orbit-toggle[aria-pressed="true"]{color:#fff3cb!important;background:#574923!important;border-color:#e5c46e!important;box-shadow:0 0 0 1px #e5c46e55}
-  .vmac-native-v21511 .vmac-pose-controls { position:absolute; z-index:5; left:3px; right:3px; top:31px; max-height:calc(100% - 57px); overflow:auto; display:flex; flex-direction:column; gap:4px; padding:6px; background:#192536; border:1px solid #53677e; border-radius:4px; box-shadow:0 3px 12px #0008; }
-  .vmac-native-v21511 .vmac-pane-head { display:grid; grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr); align-items:center; flex:0 0 29px; height:29px; gap:3px; padding:3px 5px; border-bottom:1px solid #3c4d62; min-width:0; background:#151e2b; }
-  .vmac-native-v21511 .vmac-pane-head .vmac-pane-title { grid-column:1; grid-row:1; }
-  .vmac-native-v21511 .vmac-pane-actions { grid-column:3; grid-row:1; display:flex; justify-content:flex-end; align-items:center; gap:3px; min-width:0; }
-  .vmac-native-v21511 .vmac-pane-eye { grid-column:2; grid-row:1; justify-self:center; display:grid; place-items:center; width:22px; height:22px; padding:0; color:#b5c8dc; background:transparent; border:1px solid transparent; }
-  .vmac-native-v21511 .vmac-pane-eye::before { content:""; display:block; width:15px; height:15px; background:currentColor; mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
-  .vmac-native-v21511 .vmac-pane-eye[aria-expanded=false]::before { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9 5.5A11 11 0 0 1 12 5c6.3 0 10 7 10 7a15 15 0 0 1-3 3.8M6.2 6.2A17 17 0 0 0 2 12s3.7 7 10 7a10 10 0 0 0 4.1-.9'/%3E%3C/svg%3E"); }
-  .vmac-native-v21511 .vmac-pane-eye:hover,.vmac-native-v21511 .vmac-pane-eye:focus-visible { color:#e4faff; border-color:#72cde3; background:#283a4f; }
-  .vmac-native-v21511 .vmac-pane[data-collapsed=true] > :not(.vmac-pane-head),.vmac-native-v21511 .vmac-pane[data-collapsed=true] .vmac-pane-title,.vmac-native-v21511 .vmac-pane[data-collapsed=true] .vmac-pane-actions { display:none!important; }
-  .vmac-native-v21511 .vmac-pane[data-collapsed=true] .vmac-pane-head { display:flex; justify-content:center; padding:2px; }
-  .vmac-native-v21511 .vmac-pane[data-collapsed=true]::after { content:attr(data-short-label); writing-mode:vertical-rl; align-self:center; padding-top:9px; color:#92a9bd; text-transform:uppercase; font:10px system-ui,sans-serif; letter-spacing:.08em; pointer-events:none; }
-  .vmac-native-v21511 .vmac-pane-title { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#f0d093; font-size:11px; font-weight:650; }
-  .vmac-native-v21511 .vmac-orbit-title { color:#a4b9cd; }
-  .vmac-native-v21511 .vmac-pose-header { display:flex; flex:1 1 0; gap:3px; align-items:center; min-width:0; justify-content:flex-end; }
-  .vmac-native-v21511 .vmac-pose-header .vmac-pose-library { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:#283a4f; font-size:12px; }
-  .vmac-native-v21511 .vmac-pose-header button { flex:0 0 auto; padding:1px 5px; min-width:22px; height:22px; font-size:12px; }
-  .vmac-native-v21511 .vmac-connection-popup { position:absolute; z-index:6; display:flex; flex-direction:column; gap:3px; padding:4px; background:#1b2b3aee; border:1px solid #6b8ca6; border-radius:5px; box-shadow:0 2px 6px #0007; font:10px system-ui; min-width:0; }
-  .vmac-native-v21511 .vmac-connection-popup select { padding:2px 4px; font:10px system-ui; width:100%; min-width:0; background:#101723; }
-    .vmac-native-v21511 .vmac-quick-popup { padding:7px; gap:4px; font-size:12px; box-sizing:border-box; overflow:auto; }
-    .vmac-native-v21511 .vmac-quick-popup select { display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; font:12px system-ui; padding:4px 5px; background:#101723; color:#e2ecf8; border:1px solid #53677e; border-radius:4px; }
-    .vmac-native-v21511 .vmac-quick-label { display:block; color:#badce7; font:600 11px system-ui; white-space:normal; }
-    .vmac-native-v21511 .vmac-quick-alternates { display:flex; flex-direction:column; gap:6px; min-width:0; }
-    .vmac-native-v21511 .vmac-quick-row { display:flex; flex-direction:column; gap:3px; min-width:0; }
-  .vmac-native-v21511 .vmac-connection-head { display:flex; align-items:center; gap:4px; }
-  .vmac-native-v21511 .vmac-connection-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#bcd8ec; }
-  .vmac-native-v21511 .vmac-connection-head button { flex:0 0 auto; padding:0 4px; font:12px system-ui; }
-  .vmac-native-v21511 .vmac-pose-header .vmac-pose-trash { color:#ffc0bf; background:#612f35; border-color:#bc7070; }
-  .vmac-native-v21511 .vmac-detail-gallery { display:flex; flex-direction:column; gap:5px; background:#142331; border:1px solid #547f90; border-radius:6px; padding:6px; min-width:0; }
-  .vmac-native-v21511 .vmac-detail-scope { font-size:11px; color:#f1ca79; }
-  .vmac-native-v21511 .vmac-detail-tabs { display:flex; flex-wrap:wrap; gap:4px; }
-  .vmac-native-v21511 .vmac-detail-tabs button[aria-pressed=true] { border-color:#65cbbb; background:#285e63; }
-  .vmac-native-v21511 .vmac-detail-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr)); gap:5px; max-height:218px; overflow:auto; align-content:start; }
-  .vmac-native-v21511 .vmac-detail-cards button.vmac-detail-card { padding:3px; display:flex; flex-direction:column; align-items:stretch; min-width:0; gap:3px; text-align:center; font-size:11px; line-height:1.2; white-space:normal; }
-  .vmac-native-v21511 .vmac-detail-cards canvas.vmac-detail-preview { width:100%; height:auto; flex:none; aspect-ratio:116/78; cursor:pointer; min-height:0; border-radius:4px; }
-  .vmac-native-v21511 .vmac-detail-card span { overflow-wrap:anywhere; min-height:2.4em; }
-  .vmac-native-v21511 .vmac-face-filters { display:flex; flex-direction:column; gap:4px; min-width:0; }
-  .vmac-native-v21511 .vmac-face-filters input,.vmac-native-v21511 .vmac-face-filters select { flex:0 0 auto; width:100%; min-width:0; }
-  .vmac-native-v21511 .vmac-detail-gallery small { font-size:11px; color:#b4c7d9; }
-  .vmac-native-v21511 .vmac-pose-row { display:flex; flex-wrap:wrap; gap:4px; align-items:center; min-width:0; }
-  .vmac-native-v21511 .vmac-pose-controls input,.vmac-native-v21511 .vmac-pose-controls select { flex:1 1 90px; min-width:0; max-width:100%; background:#101723; color:#e2ecf8; border:1px solid #53677e; border-radius:4px; padding:4px 5px; font:13px system-ui; }
-  .vmac-native-v21511 .vmac-pose-controls button { padding:5px 8px; font:13px system-ui; white-space:nowrap; }
-  .vmac-native-v21511 .vmac-pose-controls input[type=number] { flex:0 1 74px; width:74px; }
-  .vmac-native-v21511 .vmac-pose-controls input[type=file] { display:none!important; }
-  .vmac-native-v21511 .vmac-pose-message { min-height:16px; font:12px system-ui; color:#b8cce1; white-space:normal; overflow-wrap:anywhere; }
-  .vmac-native-v21511 .vmac-title-group { display:flex; align-items:center; gap:6px; min-width:0; }
-  .vmac-native-v21511 .vmac-front-lock { flex:0 0 auto; padding:2px 6px; font-size:10px; white-space:nowrap; border-color:#4c657e; }
-  .vmac-native-v21511 .vmac-front-lock[aria-pressed=true] { color:#e4ffef; background:#27694f; border-color:#81cfb1; }
-  .vmac-native-v21511 .vmac-mode-switch { flex:0 0 auto; position:relative; width:39px; height:17px; padding:0; border-radius:10px; background:#253749; border:1px solid #62809c; font-size:0; }
-  .vmac-native-v21511 .vmac-mode-switch::before { content:""; position:absolute; top:2px; left:2px; width:11px; height:11px; border-radius:50%; background:#b8cce1; transition:transform .15s ease; }
-  .vmac-native-v21511 .vmac-mode-switch[aria-pressed=true] { background:#27694f; border-color:#81cfb1; }
-  .vmac-native-v21511 .vmac-mode-switch[aria-pressed=true]::before { transform:translateX(21px); background:#e4ffef; }
-  .vmac-native-v21511[data-mode="2d"] .vmac-toolbar button,.vmac-native-v21511[data-mode="2d"] .vmac-toolbar select { padding:4px 6px; }
-  .vmac-native-v21511 .vmac-pane canvas { width:100%; height:0; min-height:0; flex:1 1 0; display:block; cursor:grab; touch-action:none; }
-  .vmac-native-v21511 .vmac-pane canvas:active { cursor:grabbing; }
-  .vmac-native-v21511 .vmac-pane[data-orbit-locked=true] canvas { cursor:default; }
-  .vmac-native-v21511 .vmac-orbit-lock { position:absolute; top:34px; right:5px; z-index:1; display:flex; align-items:center; gap:4px; padding:3px 5px; border:1px solid #46556a; border-radius:4px; background:#182333e8; color:#dce8f4; font-size:10px; white-space:nowrap; cursor:pointer; user-select:none; }
-  .vmac-native-v21511 .vmac-orbit-lock input { margin:0; accent-color:#52d1ec; cursor:pointer; }
-  .vmac-native-v21511 .vmac-pane-label { flex:0 0 22px; width:100%; height:22px; color:#bacbe0; padding:4px 6px; font-size:10px; background:#233044; overflow:hidden; white-space:nowrap; }
-  .vmac-native-v21511 .vmac-readout { font-weight:600; color:#e0edf7; font-variant-numeric:tabular-nums; }
-  .vmac-native-v21511 .vmac-readout span { padding:3px 6px; border:1px solid #4e6075; border-radius:4px; }
-  .vmac-native-v21511 .vmac-prompt { display:flex; align-items:center; gap:6px; background:#0c1520; padding:7px; border-radius:4px; }
-  .vmac-native-v21511 .vmac-text { flex:1; min-width:0; overflow-wrap:anywhere; color:#b6e5d2; font:12px ui-monospace,monospace; user-select:text; }
-  .vmac-native-v21511 .vmac-hint,.vmac-native-v21511 .vmac-status { font-size:10px; color:#9cb0c3; line-height:1.35; }
-  .vmac-native-v21511 .vmac-opts { gap:4px 8px; font-size:10px; color:#c6d3e1; }
-  .vmac-native-v21511 .vmac-opts label { display:flex; gap:3px; align-items:center; white-space:nowrap; }
-  .vmac-native-v21511 .vmac-sketch-options { display:flex; flex-wrap:wrap; align-items:center; gap:5px 7px; }
-  .vmac-native-v21511 .vmac-sketch-options select { font:inherit; min-width:90px; padding:3px 5px; }
-  .vmac-native-v21511 .vmac-sketch-options input[type=color] { box-sizing:border-box; width:32px; height:24px; padding:2px; border:1px solid #53677e; background:#283a4f; border-radius:4px; cursor:pointer; }
-  .vmac-native-v21511 .vmac-sketch-options input[type=range] { width:110px; }
-  .vmac-native-v21511 .vmac-sketch-endpoint { color:#b8cce1; }
-  .vmac-native-v21511 .vmac-sketch-options[hidden],.vmac-native-v21511 .vmac-snap-options[hidden] { display:none; }
-  .vmac-native-v21511 .vmac-opts input[type=checkbox] { accent-color:#52d1ec; margin:0; }
-  .vmac-native-v21511 .vmac-steps { flex:0 0 auto; display:flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#e0edf7; font-variant-numeric:tabular-nums; }
-  .vmac-native-v21511 .vmac-pose-toggle { display:flex;align-items:center;gap:4px;white-space:nowrap; }
-  .vmac-native-v21511 .vmac-pose-toggle input { margin:0;accent-color:#52d1ec; }
-  .vmac-native-v21511 .vmac-steps input { width:58px; background:#101723; border:1px solid #53677e; color:#dce8f4; padding:4px; border-radius:4px; font:inherit; }
-  .vmac-native-v21511 .vmac-steps button { padding:3px 6px; font-size:10px; }
-  .vmac-native-v21511 .vmac-opts input[type=range] { width:82px; accent-color:#82cfe3; margin:0; cursor:ew-resize; }
-  .vmac-native-v21511 .vmac-batch { flex:0 0 auto; padding:6px; background:#111b29; border:1px solid #45566d; border-radius:5px; }
-  .vmac-native-v21511 .vmac-batch[hidden] { display:none; }
-  .vmac-native-v21511 .vmac-batch-controls { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-bottom:5px; }
-  .vmac-native-v21511 .vmac-batch-scroll { overflow:auto; max-height:155px; scrollbar-width:thin; }
-  .vmac-native-v21511 .vmac-matrix { user-select:none; -webkit-user-select:none; touch-action:none; border-collapse:separate; border-spacing:2px; width:100%; font-size:10px; color:#b4c8dd; text-align:center; }
-  .vmac-native-v21511 .vmac-matrix th { font-weight:500; padding:2px; white-space:nowrap; }
-  .vmac-native-v21511 .vmac-matrix button { touch-action:none; user-select:none; width:100%; min-width:22px; min-height:22px; padding:1px 3px; font:11px system-ui; background:#1e2d40; }
-  .vmac-native-v21511 .vmac-matrix button[aria-pressed=true] { color:#071b18; font-weight:700; background:#6ccfb3; border-color:#b1e5cc; }
-  .vmac-native-v21511 .vmac-batch-count { color:#b6e5d2; font-weight:600; font-size:11px; }
-  .vmac-native-v21511 .vmac-tools,.vmac-native-v21511 .vmac-readout,.vmac-native-v21511 .vmac-prompt,.vmac-native-v21511 .vmac-opts,.vmac-native-v21511 .vmac-hint,.vmac-native-v21511 .vmac-top { flex:0 0 auto; }
-  .vmac-native-v21511 .vmac-batch-controls button { padding:3px 6px; }
-  .vmac-native-v21511 .vmac-matrix button:disabled { opacity:.24; cursor:not-allowed; }
-  .vmac-native-v21511 .vmac-profile-note { flex:0 0 auto; color:#a7bfd5; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .vmac-native-v21511 .vmac-description { flex:0 0 auto; display:flex; align-items:center; gap:6px; font-size:11px; }
-  .vmac-native-v21511 .vmac-description input { min-width:0; flex:1; color:#dce8f4; background:#101723; border:1px solid #53677e; padding:5px; border-radius:4px; font:inherit; }
-  .vmac-native-v21511 .vmac-sheet-button { flex:0 0 auto; padding:2px 6px; font-size:10px; white-space:nowrap; }
-  .vmac-native-v21511 [hidden] { display:none!important; }
+    .vmac-native-v21519 .vmac-local-orbit{position:absolute;z-index:6;display:flex;align-items:center;touch-action:none}
+    .vmac-native-v21519 .vmac-local-orbit[hidden]{display:none!important}
+    .vmac-native-v21519 .vmac-orbit-toggle{font:600 11px system-ui!important;line-height:1.15;padding:5px 8px!important;color:#d7e5f0;background:#1a2939ee;border:1px solid #53677e;border-radius:5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px #0006}
+    .vmac-native-v21519 .vmac-orbit-toggle[aria-pressed="true"]{color:#fff3cb!important;background:#574923!important;border-color:#e5c46e!important;box-shadow:0 0 0 1px #e5c46e55}
+  .vmac-native-v21519 .vmac-pose-controls { position:absolute; z-index:5; left:3px; right:3px; top:31px; max-height:calc(100% - 57px); overflow:auto; display:flex; flex-direction:column; gap:4px; padding:6px; background:#192536; border:1px solid #53677e; border-radius:4px; box-shadow:0 3px 12px #0008; }
+  .vmac-native-v21519 .vmac-pane-head { display:grid; grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr); align-items:center; flex:0 0 29px; height:29px; gap:3px; padding:3px 5px; border-bottom:1px solid #3c4d62; min-width:0; background:#151e2b; }
+  .vmac-native-v21519 .vmac-pane-head .vmac-pane-title { grid-column:1; grid-row:1; }
+  .vmac-native-v21519 .vmac-pane-actions { grid-column:3; grid-row:1; display:flex; justify-content:flex-end; align-items:center; gap:3px; min-width:0; }
+  .vmac-native-v21519 .vmac-pane-eye { grid-column:2; grid-row:1; justify-self:center; display:grid; place-items:center; width:22px; height:22px; padding:0; color:#b5c8dc; background:transparent; border:1px solid transparent; }
+  .vmac-native-v21519 .vmac-pane-eye::before { content:""; display:block; width:15px; height:15px; background:currentColor; mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+  .vmac-native-v21519 .vmac-pane-eye[aria-expanded=false]::before { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9 5.5A11 11 0 0 1 12 5c6.3 0 10 7 10 7a15 15 0 0 1-3 3.8M6.2 6.2A17 17 0 0 0 2 12s3.7 7 10 7a10 10 0 0 0 4.1-.9'/%3E%3C/svg%3E"); }
+  .vmac-native-v21519 .vmac-pane-eye:hover,.vmac-native-v21519 .vmac-pane-eye:focus-visible { color:#e4faff; border-color:#72cde3; background:#283a4f; }
+  .vmac-native-v21519 .vmac-pane[data-collapsed=true] > :not(.vmac-pane-head),.vmac-native-v21519 .vmac-pane[data-collapsed=true] .vmac-pane-title,.vmac-native-v21519 .vmac-pane[data-collapsed=true] .vmac-pane-actions { display:none!important; }
+  .vmac-native-v21519 .vmac-pane[data-collapsed=true] .vmac-pane-head { display:flex; justify-content:center; padding:2px; }
+  .vmac-native-v21519 .vmac-pane[data-collapsed=true]::after { content:attr(data-short-label); writing-mode:vertical-rl; align-self:center; padding-top:9px; color:#92a9bd; text-transform:uppercase; font:10px system-ui,sans-serif; letter-spacing:.08em; pointer-events:none; }
+  .vmac-native-v21519 .vmac-pane-title { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#f0d093; font-size:11px; font-weight:650; }
+  .vmac-native-v21519 .vmac-orbit-title { color:#a4b9cd; }
+  .vmac-native-v21519 .vmac-pose-header { display:flex; flex:1 1 0; gap:3px; align-items:center; min-width:0; justify-content:flex-end; }
+  .vmac-native-v21519 .vmac-pose-header .vmac-pose-library { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:#283a4f; font-size:12px; }
+  .vmac-native-v21519 .vmac-pose-header button { flex:0 0 auto; padding:1px 5px; min-width:22px; height:22px; font-size:12px; }
+  .vmac-native-v21519 .vmac-connection-popup { position:absolute; z-index:6; display:flex; flex-direction:column; gap:3px; padding:4px; background:#1b2b3aee; border:1px solid #6b8ca6; border-radius:5px; box-shadow:0 2px 6px #0007; font:10px system-ui; min-width:0; }
+  .vmac-native-v21519 .vmac-connection-popup select { padding:2px 4px; font:10px system-ui; width:100%; min-width:0; background:#101723; }
+    .vmac-native-v21519 .vmac-quick-popup { padding:7px; gap:4px; font-size:12px; box-sizing:border-box; overflow:auto; }
+    .vmac-native-v21519 .vmac-quick-popup select { display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; font:12px system-ui; padding:4px 5px; background:#101723; color:#e2ecf8; border:1px solid #53677e; border-radius:4px; }
+    .vmac-native-v21519 .vmac-quick-label { display:block; color:#badce7; font:600 11px system-ui; white-space:normal; }
+    .vmac-native-v21519 .vmac-quick-alternates { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .vmac-native-v21519 .vmac-quick-row { display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .vmac-native-v21519 .vmac-connection-head { display:flex; align-items:center; gap:4px; }
+  .vmac-native-v21519 .vmac-connection-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#bcd8ec; }
+  .vmac-native-v21519 .vmac-connection-head button { flex:0 0 auto; padding:0 4px; font:12px system-ui; }
+  .vmac-native-v21519 .vmac-pose-header .vmac-pose-trash { color:#ffc0bf; background:#612f35; border-color:#bc7070; }
+  .vmac-native-v21519 .vmac-detail-gallery { display:flex; flex-direction:column; gap:5px; background:#142331; border:1px solid #547f90; border-radius:6px; padding:6px; min-width:0; }
+  .vmac-native-v21519 .vmac-detail-scope { font-size:11px; color:#f1ca79; }
+  .vmac-native-v21519 .vmac-detail-tabs { display:flex; flex-wrap:wrap; gap:4px; }
+  .vmac-native-v21519 .vmac-detail-tabs button[aria-pressed=true] { border-color:#65cbbb; background:#285e63; }
+  .vmac-native-v21519 .vmac-detail-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr)); gap:5px; max-height:218px; overflow:auto; align-content:start; }
+  .vmac-native-v21519 .vmac-detail-cards button.vmac-detail-card { padding:3px; display:flex; flex-direction:column; align-items:stretch; min-width:0; gap:3px; text-align:center; font-size:11px; line-height:1.2; white-space:normal; }
+  .vmac-native-v21519 .vmac-detail-cards canvas.vmac-detail-preview { width:100%; height:auto; flex:none; aspect-ratio:116/78; cursor:pointer; min-height:0; border-radius:4px; }
+  .vmac-native-v21519 .vmac-detail-card span { overflow-wrap:anywhere; min-height:2.4em; }
+  .vmac-native-v21519 .vmac-face-filters { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .vmac-native-v21519 .vmac-face-filters input,.vmac-native-v21519 .vmac-face-filters select { flex:0 0 auto; width:100%; min-width:0; }
+  .vmac-native-v21519 .vmac-detail-gallery small { font-size:11px; color:#b4c7d9; }
+  .vmac-native-v21519 .vmac-pose-row { display:flex; flex-wrap:wrap; gap:4px; align-items:center; min-width:0; }
+  .vmac-native-v21519 .vmac-pose-controls input,.vmac-native-v21519 .vmac-pose-controls select { flex:1 1 90px; min-width:0; max-width:100%; background:#101723; color:#e2ecf8; border:1px solid #53677e; border-radius:4px; padding:4px 5px; font:13px system-ui; }
+  .vmac-native-v21519 .vmac-pose-controls button { padding:5px 8px; font:13px system-ui; white-space:nowrap; }
+  .vmac-native-v21519 .vmac-pose-controls input[type=number] { flex:0 1 74px; width:74px; }
+  .vmac-native-v21519 .vmac-pose-controls input[type=file] { display:none!important; }
+  .vmac-native-v21519 .vmac-pose-message { min-height:16px; font:12px system-ui; color:#b8cce1; white-space:normal; overflow-wrap:anywhere; }
+  .vmac-native-v21519 .vmac-title-group { display:flex; align-items:center; gap:6px; min-width:0; }
+  .vmac-native-v21519 .vmac-front-lock { flex:0 0 auto; padding:2px 6px; font-size:10px; white-space:nowrap; border-color:#4c657e; }
+  .vmac-native-v21519 .vmac-front-lock[aria-pressed=true] { color:#e4ffef; background:#27694f; border-color:#81cfb1; }
+  .vmac-native-v21519 .vmac-mode-switch { flex:0 0 auto; position:relative; width:39px; height:17px; padding:0; border-radius:10px; background:#253749; border:1px solid #62809c; font-size:0; }
+  .vmac-native-v21519 .vmac-mode-switch::before { content:""; position:absolute; top:2px; left:2px; width:11px; height:11px; border-radius:50%; background:#b8cce1; transition:transform .15s ease; }
+  .vmac-native-v21519 .vmac-mode-switch[aria-pressed=true] { background:#27694f; border-color:#81cfb1; }
+  .vmac-native-v21519 .vmac-mode-switch[aria-pressed=true]::before { transform:translateX(21px); background:#e4ffef; }
+  .vmac-native-v21519[data-mode="2d"] .vmac-toolbar button,.vmac-native-v21519[data-mode="2d"] .vmac-toolbar select { padding:4px 6px; }
+  .vmac-native-v21519 .vmac-pane canvas { width:100%; height:0; min-height:0; flex:1 1 0; display:block; cursor:grab; touch-action:none; }
+  .vmac-native-v21519 .vmac-pane canvas:active { cursor:grabbing; }
+  .vmac-native-v21519 .vmac-pane[data-orbit-locked=true] canvas { cursor:default; }
+  .vmac-native-v21519 .vmac-orbit-lock { position:absolute; top:34px; right:5px; z-index:1; display:flex; align-items:center; gap:4px; padding:3px 5px; border:1px solid #46556a; border-radius:4px; background:#182333e8; color:#dce8f4; font-size:10px; white-space:nowrap; cursor:pointer; user-select:none; }
+  .vmac-native-v21519 .vmac-orbit-lock input { margin:0; accent-color:#52d1ec; cursor:pointer; }
+  .vmac-native-v21519 .vmac-pane-label { flex:0 0 22px; width:100%; height:22px; color:#bacbe0; padding:4px 6px; font-size:10px; background:#233044; overflow:hidden; white-space:nowrap; }
+  .vmac-native-v21519 .vmac-readout { font-weight:600; color:#e0edf7; font-variant-numeric:tabular-nums; }
+  .vmac-native-v21519 .vmac-readout span { padding:3px 6px; border:1px solid #4e6075; border-radius:4px; }
+  .vmac-native-v21519 .vmac-hint,.vmac-native-v21519 .vmac-status { font-size:10px; color:#9cb0c3; line-height:1.35; }
+  .vmac-native-v21519 .vmac-opts { gap:4px 8px; font-size:10px; color:#c6d3e1; }
+  .vmac-native-v21519 .vmac-opts label { display:flex; gap:3px; align-items:center; white-space:nowrap; }
+  .vmac-native-v21519 .vmac-sketch-options { display:flex; flex-wrap:wrap; align-items:center; gap:5px 7px; }
+  .vmac-native-v21519 .vmac-sketch-options select { font:inherit; min-width:90px; padding:3px 5px; }
+  .vmac-native-v21519 .vmac-sketch-options input[type=color] { box-sizing:border-box; width:32px; height:24px; padding:2px; border:1px solid #53677e; background:#283a4f; border-radius:4px; cursor:pointer; }
+  .vmac-native-v21519 .vmac-sketch-options input[type=range] { width:110px; }
+  .vmac-native-v21519 .vmac-sketch-endpoint { color:#b8cce1; }
+  .vmac-native-v21519 .vmac-sketch-options[hidden],.vmac-native-v21519 .vmac-snap-options[hidden] { display:none; }
+  .vmac-native-v21519 .vmac-opts input[type=checkbox] { accent-color:#52d1ec; margin:0; }
+  .vmac-native-v21519 .vmac-steps { flex:0 0 auto; display:flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#e0edf7; font-variant-numeric:tabular-nums; }
+  .vmac-native-v21519 .vmac-pose-toggle { display:flex;align-items:center;gap:4px;white-space:nowrap; }
+  .vmac-native-v21519 .vmac-pose-toggle input { margin:0;accent-color:#52d1ec; }
+  .vmac-native-v21519 .vmac-steps input { width:58px; background:#101723; border:1px solid #53677e; color:#dce8f4; padding:4px; border-radius:4px; font:inherit; }
+  .vmac-native-v21519 .vmac-steps button { padding:3px 6px; font-size:10px; }
+  .vmac-native-v21519 .vmac-opts input[type=range] { width:82px; accent-color:#82cfe3; margin:0; cursor:ew-resize; }
+  .vmac-native-v21519 .vmac-batch { flex:0 0 auto; padding:6px; background:#111b29; border:1px solid #45566d; border-radius:5px; }
+  .vmac-native-v21519 .vmac-batch[hidden] { display:none; }
+  .vmac-native-v21519 .vmac-batch-controls { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-bottom:5px; }
+  .vmac-native-v21519 .vmac-batch-scroll { overflow:auto; max-height:155px; scrollbar-width:thin; }
+  .vmac-native-v21519 .vmac-matrix { user-select:none; -webkit-user-select:none; touch-action:none; border-collapse:separate; border-spacing:2px; width:100%; font-size:10px; color:#b4c8dd; text-align:center; }
+  .vmac-native-v21519 .vmac-matrix th { font-weight:500; padding:2px; white-space:nowrap; }
+  .vmac-native-v21519 .vmac-matrix button { touch-action:none; user-select:none; width:100%; min-width:22px; min-height:22px; padding:1px 3px; font:11px system-ui; background:#1e2d40; }
+  .vmac-native-v21519 .vmac-matrix button[aria-pressed=true] { color:#071b18; font-weight:700; background:#6ccfb3; border-color:#b1e5cc; }
+  .vmac-native-v21519 .vmac-batch-count { color:#b6e5d2; font-weight:600; font-size:11px; }
+  .vmac-native-v21519 .vmac-tools,.vmac-native-v21519 .vmac-readout,.vmac-native-v21519 .vmac-opts,.vmac-native-v21519 .vmac-hint,.vmac-native-v21519 .vmac-top { flex:0 0 auto; }
+  .vmac-native-v21519 .vmac-batch-controls button { padding:3px 6px; }
+  .vmac-native-v21519 .vmac-matrix button:disabled { opacity:.24; cursor:not-allowed; }
+  .vmac-native-v21519 .vmac-profile-note { flex:0 0 auto; color:#a7bfd5; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vmac-native-v21519 .vmac-description { flex:0 0 auto; display:flex; align-items:center; gap:6px; font-size:11px; }
+  .vmac-native-v21519 .vmac-description input { min-width:0; flex:1; color:#dce8f4; background:#101723; border:1px solid #53677e; padding:5px; border-radius:4px; font:inherit; }
+  .vmac-native-v21519 .vmac-sheet-button { flex:0 0 auto; padding:2px 6px; font-size:10px; white-space:nowrap; }
+  .vmac-native-v21519 [hidden] { display:none!important; }
 
   `;document.head.append(s);
 }
@@ -517,7 +519,7 @@ function bindEditor(node,catalog){
   style();node.properties??={};
   const settings=()=>{node.properties.vmac_view=migrateSketchSettings({...DEFAULT_VIEW,...(node.properties.vmac_view||{})});delete node.properties.vmac_view.outline;node.properties.vmac_view.orbitSensitivity=orbitSensitivity(node.properties.vmac_view.orbitSensitivity);return node.properties.vmac_view;};
   settings();
-  const root=element("div","vmac-native-v21511");root.dataset.release=FRONTEND_VERSION;root.dataset.layout="static";root.dataset.presentation="normal";
+  const root=element("div","vmac-native-v21519");root.dataset.release=FRONTEND_VERSION;root.dataset.layout="static";root.dataset.presentation="normal";
   const header=element("div","vmac-top"),titleGroup=element("div","vmac-title-group"),headerTitle=element("span","vmac-title","MULTI-ANGLE CAMERA • 2D REFERENCE");titleGroup.append(headerTitle);header.append(titleGroup);
   const status=element("span","vmac-status","Connect an IMAGE"),maxButton=element("button","vmac-max-toggle");
   const infoButton=element("button","vmac-full-info","ⓘ");
@@ -634,8 +636,6 @@ function bindEditor(node,catalog){
     w.value=maxProfile.value;w.callback?.(w.value,app.canvas,node);
   });
   readout.append(az,el,frame);toolbar.append(readout,stepsLabel,maxProfileWrap);root.append(toolbar);
-  const promptBox=element("div","vmac-prompt"),promptText=element("span","vmac-text"),copy=element("button",null,"Copy");
-  copy.type="button";promptBox.append(promptText,copy);root.append(promptBox);
   const descriptionRow=element("label","vmac-description"),descriptionInput=element("input");
   descriptionRow.append(document.createTextNode("Subject description"));descriptionInput.type="text";descriptionInput.placeholder="One sentence describing the source image";descriptionInput.setAttribute("aria-label","Subject description");descriptionRow.append(descriptionInput);descriptionRow.hidden=true;root.append(descriptionRow);
   const profileNote=element("div","vmac-profile-note");profileNote.hidden=true;root.append(profileNote);
@@ -859,7 +859,7 @@ function bindEditor(node,catalog){
       :"Connect image, character_sheet or character_views to open the camera views.";
     // All camera controls are hidden along with their views, leaving the
     // actual native node small before a source is available.
-    for(const el of [toolbar,promptBox])el.hidden=!ready;
+    toolbar.hidden=!ready;
     syncPresentation();
     modeButton.hidden=!ready;sheetButton.hidden=!ready||!state.sheetMode;
 
@@ -1335,7 +1335,7 @@ function bindEditor(node,catalog){
     const curFrame=resolved.framing;
     if(frame.dataset.profile!==p.id){frame.replaceChildren(...Object.entries(p.framing).map(([k,f])=>{const o=element("option",null,f.label);o.value=k;return o;}));frame.dataset.profile=p.id;}
     frame.value=curFrame;az.textContent="AZ "+resolved.azimuth+"°"+(Math.round(draft.azimuth)!==resolved.azimuth?" (snap)":"");el.textContent="EL "+resolved.elevation+"°"+(Math.round(draft.elevation)!==resolved.elevation?" (snap)":"");
-    promptText.textContent=resolved.prompt;syncSteps();syncDescription();
+    syncSteps();syncDescription();
     const batch=batchEntries(p),batchMode=batch.length>0;
     const prefs=settings(),locked=batchMode&&prefs.orbitLocked===true;
     orbitLockLabel.hidden=!batchMode;orbitLock.checked=prefs.orbitLocked===true;
@@ -1637,7 +1637,6 @@ function bindEditor(node,catalog){
   }
   clearBatch.addEventListener("click",()=>{writeBatch(getProfile(),[]);resetCamera();});
   reset.addEventListener("click",resetCamera);
-  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(promptText.textContent);copy.textContent="Copied";setTimeout(()=>{if(!state.disposed)copy.textContent="Copy";},1000);}catch{const range=document.createRange();range.selectNodeContents(promptText);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);copy.textContent="Select + Ctrl+C";}});
   // Repeat after attachment in case the host has rebuilt its widgets.
   hideInternalWidgets(node);
   if(typeof val(node,"batch_angles",null)!=="string")set(node,"batch_angles","{}");
@@ -1830,10 +1829,10 @@ function reportPortRepair(report){
 }
 // An older extension registers under Valhalla.MultiAngleCamera and may be
 // loaded first. Do not share that registration name or its node type.
-const registrationKey=Symbol.for("darkvalley.Valhalla.MultiAngleCamera.NativeV3.v21511");
+const registrationKey=Symbol.for("darkvalley.Valhalla.MultiAngleCamera.NativeV3.v21519");
 if(!globalThis[registrationKey]){
 app.registerExtension({
-  name:"Valhalla.MultiAngleCamera.NativeV3.v21511",
+  name:"Valhalla.MultiAngleCamera.NativeV3.v21519",
   beforeConfigureGraph(graphData){
     reportPortRepair(repairCameraWorkflowPorts(graphData));
     const migrated=migrateCameraWorkflowIdentity(graphData,FRONTEND_VERSION);
@@ -1852,8 +1851,12 @@ app.registerExtension({
       const g=this._vmacGeometry;
       // Even if the native factory calls computeSize after attachment, a
       // new, untouched empty node must report its intended screenshot size.
-      const untouchedEmpty=g?.fresh&&!referenceConnected(this)&&!userResizing(this);
-      return writeSize(out,g?.ready&&!untouchedEmpty?nativeMinimum(this):(g?.size??DEFAULT_NODE_SIZE));
+      // During native addInput/expandToFitContent construction, geometry may
+      // already exist but the node is not yet attached to a graph. No input
+      // lookup is needed to return the initial size.
+      if(!g?.ready||!this.graph)return writeSize(out,g?.size??DEFAULT_NODE_SIZE);
+      const untouchedEmpty=g.fresh&&!referenceConnected(this)&&!userResizing(this);
+      return writeSize(out,!untouchedEmpty?nativeMinimum(this):g.size);
     };
     const menu=proto.getExtraMenuOptions;
     proto.getExtraMenuOptions=function(canvas,options,...args){

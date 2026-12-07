@@ -8,6 +8,7 @@ from .camera_profiles import PROFILES, FRAMINGS, resolve_camera, resolve_batch
 from .character_sheet import normalize_masks, select_view, crop_reference, explicit_masks_complete, resolve_sheet_facing
 from .character_views import normalize_view_map, view_map_complete, select_batch_view, batch_frame
 from .pose_core import pose_outputs
+from .pose_description import pose_prompts
 from .pose_input import normalize_input, desired_from_source, input_signature
 
 LOGGER = logging.getLogger(__name__)
@@ -44,12 +45,12 @@ class ValhallaMultiAngleCamera:
             },
         }
 
-    RETURN_TYPES = ("IMAGE", "STRING", "IMAGE", "STRING", "INT", "IMAGE", "STRING,POSE_KEYPOINT", "IMAGE")
-    RETURN_NAMES = ("image", "prompt", "batch_image", "batch_prompt", "suggested_steps", "pose_image", "pose_data", "batch_pose_image")
-    OUTPUT_IS_LIST = (False, False, True, True, False, False, False, True)
+    RETURN_TYPES = ("IMAGE", "STRING", "IMAGE", "STRING", "INT", "IMAGE", "STRING,POSE_KEYPOINT", "IMAGE", "STRING", "STRING")
+    RETURN_NAMES = ("image", "prompt", "batch_image", "batch_prompt", "suggested_steps", "pose_image", "pose_data", "batch_pose_image", "desired_pose_prompt", "batch_desired_pose_prompt")
+    OUTPUT_IS_LIST = (False, False, True, True, False, False, False, True, False, True)
     FUNCTION = "compose"
     CATEGORY = "Valhalla/Camera"
-    DESCRIPTION = "Orbit a reference image, select a LoRA prompt profile and output the supported view. Accept external Anima or DWPose keypoints; edit and project optional full OpenPose guidance. Use a four-to-six-view character sheet or a four/six frame IMAGE batch as an alternative image source; assign views and image output follows the selected camera."
+    DESCRIPTION = "Orbit a reference image, select a LoRA prompt profile and output the supported view. Accept external Anima or DWPose keypoints; edit and project optional full OpenPose guidance. For 3D Qwen pose prompts connect pose_image to image_1 and image to image_2. Use a four-to-six-view character sheet or a four/six frame IMAGE batch as an alternative image source; assign views and image output follows the selected camera."
     OUTPUT_NODE = True
 
     @staticmethod
@@ -184,16 +185,33 @@ class ValhallaMultiAngleCamera:
         # A physical pose angle may be outside the LoRA vocabulary. Keep
         # prompt resolution separate from the actual pose projection.
         pose_camera = {**config, "azimuth": float(azimuth) % 360, "elevation": max(-90, min(90, float(elevation)))} if pose_enabled else config
-        pose_batch = [pose_camera] if pose_enabled and config["batch_uses_current_angle"] else batch
-        pose_result = pose_outputs(pose_json, pose_enabled and "character_sheet_pending" not in ui and "character_views_pending" not in ui, pose_camera, pose_batch, config["pivot"]["x"], config["pivot"]["y"])
+        if pose_enabled and config["batch_uses_current_angle"]:
+            # An empty batch means a virtual Reset camera for the batch pose
+            # branch only. Do not mutate the editor, locked Front, Desired
+            # camera metadata, target XYZ rotation or single pose outputs.
+            profile = PROFILES[lora_profile]
+            home = profile.get("default_pose") or {
+                "azimuth": 0, "elevation": 0, "framing": profile["default_framing"],
+            }
+            pose_batch = [{**home, "pivot": {"x": .5, "y": .5}}]
+        else:
+            pose_batch = batch
+        active_pose = pose_enabled and "character_sheet_pending" not in ui and "character_views_pending" not in ui
+        pose_result = pose_outputs(pose_json, active_pose, pose_camera, pose_batch, config["pivot"]["x"], config["pivot"]["y"])
+        desired_prompt, batch_desired_prompts = pose_prompts(pose_json, active_pose, pose_camera, pose_batch)
         pose_image, pose_json_output, pose_kps, batch_pose_image = pose_result
+        # 2D retains the selected LoRA profile; 3D uses the geometry-based
+        # edit instruction, never a camera LoRA instruction as fallback.
+        # If pose data are not yet ready, the 3D prompts are empty.
+        output_prompt = desired_prompt if pose_enabled else config["prompt"]
+        output_batch_prompts = batch_desired_prompts if pose_enabled else [entry["prompt"] for entry in batch]
         # The frontend exposes the selected concrete socket type; the server
         # advertises the two supported types using ComfyUI's union validation.
         return {"ui": ui, "result": (
-            image, config["prompt"], batch_images,
-            [entry["prompt"] for entry in batch], config["suggested_steps"],
+            image, output_prompt, batch_images,
+            output_batch_prompts, config["suggested_steps"],
             pose_image, pose_json_output if pose_data_format == "JSON" else pose_kps,
-            batch_pose_image,
+            batch_pose_image, desired_prompt, batch_desired_prompts,
         )}
 
 
@@ -214,6 +232,6 @@ class ValhallaCameraV2Compatibility(ValhallaMultiAngleCamera):
         # Keep the old types and port indices without rerendering the pose.
         kwargs["pose_data_format"] = "JSON"
         output = super().compose(*args, **kwargs)
-        image, prompt, _, prompts, steps, pose_image, pose_json, pose_batch = output["result"]
+        image, prompt, _, prompts, steps, pose_image, pose_json, pose_batch = output["result"][:8]
         output["result"] = (image, prompt, prompts, steps, pose_image, pose_json, json.loads(pose_json), pose_batch)
         return output

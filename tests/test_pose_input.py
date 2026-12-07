@@ -108,7 +108,7 @@ class InputTests(unittest.TestCase):
         packet=json.loads(auto["ui"]["pose_detection"][0])
         self.assertEqual(packet["label"],"Anima WholeBody-133")
         self.assertEqual(auto["result"][6]["canvas_width"],507)
-        self.assertEqual(len(auto["result"]),8)
+        self.assertEqual(len(auto["result"]),10)
         self.assertIs(auto["result"][0],img)
         manual=camera.compose(*args,pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(source),pose_input=anima())
         self.assertEqual(manual["result"][6]["canvas_width"],768)

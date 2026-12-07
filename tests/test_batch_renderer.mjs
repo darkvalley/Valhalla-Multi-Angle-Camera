@@ -1,8 +1,8 @@
 // Dependency-free renderer regression: record Canvas draw calls and projection data.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {renderCameraViews} from "../frontend_21511/v21511/camera_renderer.js";
-import {camera,availablePoses,ORBIT_HOME} from "../frontend_21511/v21511/camera_core.js";
+import {renderCameraViews} from "../frontend_21519/v21519/camera_renderer.js";
+import {camera,availablePoses,ORBIT_HOME} from "../frontend_21519/v21519/camera_core.js";
 
 const profiles=JSON.parse(readFileSync(new URL("../web/camera_lora_profiles.json",import.meta.url))).profiles;
 globalThis.window={devicePixelRatio:1};

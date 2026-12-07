@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { CAMERA_NODE_ID, LEGACY_CAMERA_NODE_ID, migrateCameraWorkflowIdentity, CAMERA_OUTPUTS, PREVIOUS_OUTPUTS, PREVIOUS_CAMERA_NODE_ID, repairCameraWorkflowPorts, prepareCameraNodeConfiguration } from "../frontend_21511/v21511/camera_workflow.js";
+import { CAMERA_NODE_ID, LEGACY_CAMERA_NODE_ID, migrateCameraWorkflowIdentity, CAMERA_OUTPUTS, PREVIOUS_OUTPUTS, PREVIOUS_CAMERA_NODE_ID, repairCameraWorkflowPorts, prepareCameraNodeConfiguration } from "../frontend_21519/v21519/camera_workflow.js";
 const prePose=PREVIOUS_OUTPUTS.slice(0,4);
 const old=[
   ["prompt","STRING"],["image","IMAGE"],["azimuth","INT"],["elevation","INT"],
@@ -37,7 +37,7 @@ for(const modern of [false,true])for(const seven of [false,true]){
   assert.deepEqual(graph.nodes.slice(1),before.nodes.slice(1));
   assert.deepEqual(node.widgets_values,before.nodes[0].widgets_values);
   assert.deepEqual(graph.links.slice(1,3),before.links.slice(1,3));
-  assert.deepEqual(node.outputs.map(x=>x.slot_index),seven?[0,1,undefined,3,4,undefined,undefined,undefined]:[0,1,undefined,3,undefined,undefined,undefined,undefined]);
+  assert.deepEqual(node.outputs.map(x=>x.slot_index),seven?[0,1,undefined,3,4,undefined,undefined,undefined,undefined,undefined]:[0,1,undefined,3,undefined,undefined,undefined,undefined,undefined,undefined]);
   const repaired=structuredClone(graph);
   assert.deepEqual(repairCameraWorkflowPorts(graph),{nodes:0,links:0,skipped:[]});
   assert.deepEqual(graph,repaired);
@@ -53,7 +53,7 @@ const full=fixture();
 full.links.push([8000,"5",0,900,0,"STRING"],[8001,5,1,901,0,"IMAGE"],[8002,5,5,902,0,"STRING"]);
 full.nodes[0].outputs[0].links=[8000];full.nodes[0].outputs[1].links=[8001];full.nodes[0].outputs[5].links.push(8002);
 repairCameraWorkflowPorts(full);
-assert.deepEqual(full.nodes[0].outputs.map(s=>s.links),[[8001],[8000],null,[7032,8002],[7235],null,null,null]);
+assert.deepEqual(full.nodes[0].outputs.map(s=>s.links),[[8001],[8000],null,[7032,8002],[7235],null,null,null,null,null]);
 assert.deepEqual(full.links.slice(-3).map(x=>x[2]),[1,0,3]);
 // Refuse to silently delete retired or conflicting links.
 const retired=fixture();retired.links.push([8003,5,2,900,0,"INT"]);retired.nodes[0].outputs[2].links=[8003];
@@ -95,7 +95,7 @@ for(const modern of [false,true])for(const tailConnected of [false,true])for(con
   assert.equal(report.links,2);
   assert.deepEqual(report.skipped,[]);
   assert.deepEqual(graph.nodes[0].outputs.map(x=>[x.name,x.type]),CAMERA_OUTPUTS);
-  assert.deepEqual(graph.nodes[0].outputs.map(x=>x.links),[[8100],[8101],null,[7032],[7235],null,null,null]);
+  assert.deepEqual(graph.nodes[0].outputs.map(x=>x.links),[[8100],[8101],null,[7032],[7235],null,null,null,null,null]);
   assert.deepEqual(graph.nodes.slice(1),oldGraph.nodes.slice(1));
   assert.deepEqual(graph.nodes[0].widgets_values,oldGraph.nodes[0].widgets_values);
   for(const l of graph.links){
@@ -111,7 +111,7 @@ for(const modern of [false,true])for(const tailConnected of [false,true])for(con
 const nested=hybridFixture({modern:true});
 const parent={nodes:[],links:[],definitions:{subgraphs:[nested]}};
 assert.equal(repairCameraWorkflowPorts(parent).nodes,1);
-assert.equal(nested.nodes[0].outputs.length,8);
+assert.equal(nested.nodes[0].outputs.length,10);
 // Simulate direct native node configuration on a frontend that merges arrays.
 // Object.assign leaves trailing elements unless the live array is trimmed first.
 // Use real link-storage shapes from both the current Map and older object map.
@@ -128,7 +128,7 @@ for(const storage of ["Map","object"]) {
   assert.equal(live.outputs.length,7);
   Object.assign(live.outputs,structuredClone(repaired.configuration.outputs));
   assert.deepEqual(live.outputs.map(x=>[x.name,x.type]),CAMERA_OUTPUTS);
-  assert.deepEqual(live.outputs.map(x=>x.links),[[8100],[8101],null,[7032],[7235],null,null,null]);
+  assert.deepEqual(live.outputs.map(x=>x.links),[[8100],[8101],null,[7032],[7235],null,null,null,null,null]);
   assert.deepEqual(source.widgets_values,originalWidgets);
   assert.equal(graph.links.find(l=>l.id===7032).origin_slot,3);
   assert.equal(graph.links.find(l=>l.id===7235).origin_slot,4);
@@ -137,7 +137,7 @@ for(const storage of ["Map","object"]) {
   live.outputs.push(...slots(old.slice(4)));
   const next=prepareCameraNodeConfiguration(live,saved);
   Object.assign(live.outputs,next.configuration.outputs);
-  assert.equal(live.outputs.length,8);
+  assert.equal(live.outputs.length,10);
   assert.deepEqual(live.outputs.map(x=>[x.name,x.type]),CAMERA_OUTPUTS);
 }
 // Do not drop real links when native graph configuration has not hydrated them.
@@ -161,8 +161,8 @@ try {
   await writeFile(join(tmp,"scripts","app.js"),'export const app={registerExtension(ext){globalThis.__vmacRestoreTest=ext}};');
   await writeFile(join(tmp,"scripts","api.js"),'export const api={};');
   await mkdir(join(tmp,"extensions"),{recursive:true});
-  await cp(new URL("../frontend_21511/",import.meta.url),join(tmp,"extensions","camera"),{recursive:true});
-  await import(pathToFileURL(join(tmp,"extensions","camera","v21511","valhalla_multi_angle.js")).href);
+  await cp(new URL("../frontend_21519/",import.meta.url),join(tmp,"extensions","camera"),{recursive:true});
+  await import(pathToFileURL(join(tmp,"extensions","camera","v21519","valhalla_multi_angle.js")).href);
   const ext=globalThis.__vmacRestoreTest;
   class NativeNode {
     constructor(graph){
@@ -180,7 +180,7 @@ try {
   assert.equal(raw.links.find(l=>l.id===7235).origin_slot,4);
   const rawHook=hybridFixture();
   ext.beforeConfigureGraph(rawHook);
-  assert.equal(rawHook.nodes[0].outputs.length,8);
+  assert.equal(rawHook.nodes[0].outputs.length,10);
   assert.equal(rawHook.nodes[0].type,CAMERA_NODE_ID);
   // Current and old scripts may run in either order. The old hook only
   // sees the legacy ID, and the new UI must never patch the old class.
@@ -188,7 +188,7 @@ try {
   const originalProto=Object.getOwnPropertyNames(OldNode.prototype);
   await ext.beforeRegisterNodeDef(OldNode,{name:LEGACY_CAMERA_NODE_ID});
   assert.deepEqual(Object.getOwnPropertyNames(OldNode.prototype),originalProto);
-  assert.equal(ext.name,"Valhalla.MultiAngleCamera.NativeV3.v21511");
+  assert.equal(ext.name,"Valhalla.MultiAngleCamera.NativeV3.v21519");
   // Saved workflows retain all metadata, links and geometry in subgraphs.
   const legacy={id:77,type:LEGACY_CAMERA_NODE_ID,title:"Valhalla Multi-Angle Camera · v2.8.6",size:[560,490],pos:[30,50],
     properties:{"Node name for S&R":LEGACY_CAMERA_NODE_ID,vmac_source_pose:"pose",vmac_view:{hiddenOrbit:true}},
@@ -196,9 +196,9 @@ try {
   const custom={...structuredClone(legacy),id:78,title:"My custom camera"};
   const wf={nodes:[legacy,{type:"Unrelated",title:"Valhalla Multi-Angle Camera"}],links:[],definitions:{subgraphs:[{nodes:[custom],links:[]}]}};
   const before=structuredClone(wf);
-  assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.11"),2);
+  assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.19"),2);
   assert.equal(legacy.type,CAMERA_NODE_ID);assert.equal(custom.type,CAMERA_NODE_ID);
-  assert.equal(legacy.title,"Valhalla Multi-Angle Camera · v2.15.11");
+  assert.equal(legacy.title,"Valhalla Multi-Angle Camera · v2.15.19");
   assert.equal(custom.title,"My custom camera");
   assert.equal(legacy.properties["Node name for S&R"],CAMERA_NODE_ID);
   assert.deepEqual(legacy.size,before.nodes[0].size);
@@ -207,7 +207,7 @@ try {
   assert.deepEqual(legacy.inputs,before.nodes[0].inputs);
   assert.deepEqual(legacy.outputs,before.nodes[0].outputs);
   assert.deepEqual(wf.nodes[1],before.nodes[1]);
-  assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.11"),0);
+  assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.19"),0);
   // Modern ComfyUI input slots are live class instances. Their enumerable
   // owner pointer leads to the ComfyNode and ComboWidget._node points back.
   // Native configure clones saved input data through JSON, so passing a live
@@ -291,12 +291,12 @@ for(const modern of [false,true])for(const format of ["STRING","POSE_KEYPOINT",n
   const report=repairCameraWorkflowPorts(wf);
   if(format==="both"){
     assert.equal(report.skipped.length,1);
-    assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.11"),0);
+    assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.19"),0);
     assert.deepEqual(wf,before);
     continue;
   }
   assert.equal(report.nodes,1);
-  assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.11"),1);
+  assert.equal(migrateCameraWorkflowIdentity(wf,"2.15.19"),1);
   assert.equal(node.type,CAMERA_NODE_ID);
   assert.equal(node.outputs[6].type,format??"STRING");
   assert.equal(node.outputs[6].name,"pose_data");
@@ -308,3 +308,20 @@ for(const modern of [false,true])for(const format of ["STRING","POSE_KEYPOINT",n
   const once=structuredClone(wf);assert.equal(repairCameraWorkflowPorts(wf).nodes,0);assert.deepEqual(wf,once);
 }
 console.log("PASS: v2 eight-output migration, JSON/KPS type inference and link indices, dual-format compatibility preserved");
+for(const modern of [false,true]){
+  const outputs=slots(CAMERA_OUTPUTS.slice(0,8));
+  outputs[6].type="POSE_KEYPOINT";
+  const raw=[[9901,21,5,50,0,"IMAGE"],[9902,21,6,51,0,"POSE_KEYPOINT"],[9903,21,7,52,0,"IMAGE"]];
+  raw.forEach(([id,,slot])=>outputs[slot].links=[id]);
+  const node={id:21,type:CAMERA_NODE_ID,outputs,properties:{vmac_source_pose:"saved"}};
+  const graph={nodes:[node],links:modern?raw.map(([id,origin_id,origin_slot,target_id,target_slot,type])=>({id,origin_id,origin_slot,target_id,target_slot,type})):raw};
+  const old=structuredClone(graph.links);
+  assert.deepEqual(repairCameraWorkflowPorts(graph),{nodes:1,links:0,skipped:[]});
+  assert.equal(node.outputs.length,10);
+  assert.equal(node.outputs[6].type,"POSE_KEYPOINT");
+  assert.deepEqual(graph.links,old);
+  assert.equal(node.outputs[8].name,"desired_pose_prompt");
+  assert.equal(node.outputs[9].name,"batch_desired_pose_prompt");
+  assert.deepEqual(repairCameraWorkflowPorts(graph),{nodes:0,links:0,skipped:[]});
+}
+console.log("PASS: v2.15.11 native eight-port workflow upgrades with all existing link indices retained");

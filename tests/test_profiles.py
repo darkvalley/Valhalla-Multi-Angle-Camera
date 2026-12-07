@@ -155,7 +155,7 @@ class ProfileTests(unittest.TestCase):
             result = ValhallaMultiAngleCamera().compose(img, p, 44, 19, "normal", .6, .4, False)
             value = result["result"]
             self.assertIs(value[0], img)
-            self.assertEqual(len(value), 8)
+            self.assertEqual(len(value), 10)
             data = json.loads(result["ui"]["camera_config"][0])
             self.assertEqual((data["azimuth"], data["elevation"]), (30, 30))
             self.assertEqual(value[1], data["prompt"])
@@ -190,12 +190,12 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(resolve_batch(name, "{}", current)[0]["prompt"], current["prompt"])
         self.assertEqual(ValhallaMultiAngleCamera.RETURN_NAMES[:5], ("image", "prompt", "batch_image", "batch_prompt", "suggested_steps"))
         self.assertEqual(ValhallaMultiAngleCamera.RETURN_TYPES[:5], ("IMAGE", "STRING", "IMAGE", "STRING", "INT"))
-        self.assertEqual(ValhallaMultiAngleCamera.OUTPUT_IS_LIST, (False, False, True, True, False, False, False, True))
+        self.assertEqual(ValhallaMultiAngleCamera.OUTPUT_IS_LIST, (False, False, True, True, False, False, False, True, False, True))
         # Zero-image stand-in avoids I/O; only the new port is a string list.
         image = SimpleNamespace(shape=(0, 0, 0, 3))
         result = ValhallaMultiAngleCamera().compose(image, name, 90, 0, "normal", batch_angles=raw)
         out = result["result"]
-        self.assertEqual(len(out), 8)
+        self.assertEqual(len(out), 10)
         self.assertIs(out[0], image)
         self.assertEqual(out[1], current["prompt"])
         self.assertEqual(out[3], expected)

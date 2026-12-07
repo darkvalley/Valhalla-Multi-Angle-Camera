@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {normalizePose,presetPose,projectPose,moveJoint,posePoint} from "../frontend_21511/v21511/pose_core.js";
+import {normalizePose,presetPose,projectPose,moveJoint,posePoint} from "../frontend_21519/v21519/pose_core.js";
 
 const pose=presetPose("seated");
 pose.valhalla_pose.name="My pose";
@@ -43,7 +43,7 @@ console.log("PASS: named JSON round-trip, front/side depth editing, front/side/b
 // Detail depth offsets must match in the front end and output renderer,
 // across azimuth, elevation and anchor changes.
 {
-  const {addDetailGuide,moveProjectedPoint,pointDepth,moveJoint}=await import("../frontend_21511/v21511/pose_core.js");
+  const {addDetailGuide,moveProjectedPoint,pointDepth,moveJoint}=await import("../frontend_21519/v21519/pose_core.js");
   const p=presetPose("standing"),face="face_keypoints_2d",hand="hand_right_keypoints_2d",foot="foot_left_keypoints_2d";
   for(const key of [face,hand,foot])addDetailGuide(p,0,key);
   moveProjectedPoint(p,0,face,8,42,-5,90,0);
@@ -68,8 +68,8 @@ console.log("PASS: named JSON round-trip, front/side depth editing, front/side/b
 // Additional nonstandard points and links survive the canonical editor
 // format and project identically in JS and Python without altering COCO-18.
 {
-  const {CUSTOM,ref,addFreePoint,connectPoints,graphRow,isSplit}=await import("../frontend_21511/v21511/pose_graph.js");
-  const {BODY,removePoint,fitPoseToImage,desiredFromReference}=await import("../frontend_21511/v21511/pose_core.js");
+  const {CUSTOM,ref,addFreePoint,connectPoints,graphRow,isSplit}=await import("../frontend_21519/v21519/pose_graph.js");
+  const {BODY,removePoint,fitPoseToImage,desiredFromReference}=await import("../frontend_21519/v21519/pose_core.js");
   const p=presetPose("standing"),body=structuredClone(p.people[0][BODY]);
   const j=addFreePoint(p,0,350,380,90,0,.5,.5);
   connectPoints(p,0,ref(CUSTOM,j),ref(BODY,2));connectPoints(p,0,ref(CUSTOM,j),ref(BODY,3));

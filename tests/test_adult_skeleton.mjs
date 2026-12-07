@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {ADULT,ADULT_SEGMENTS,MASTER,normalizeAdultPose} from "../frontend_21511/v21511/adult_skeleton.js";
-import {PRESET_CATALOG,poseWithRecord} from "../frontend_21511/v21511/pose_catalog.js";
-import {BODY,GROUPS,normalizePose,pointDepth,desiredFromReference,projectPose} from "../frontend_21511/v21511/pose_core.js";
-import {sourcePoseFromLibrary,fitPoseToReference,referenceHeading} from "../frontend_21511/v21511/pose_orientation.js";
-import {addFreePoint,connectPoints,graphRow} from "../frontend_21511/v21511/pose_graph.js";
+import {ADULT,ADULT_SEGMENTS,MASTER,normalizeAdultPose} from "../frontend_21519/v21519/adult_skeleton.js";
+import {PRESET_CATALOG,poseWithRecord} from "../frontend_21519/v21519/pose_catalog.js";
+import {BODY,GROUPS,normalizePose,pointDepth,desiredFromReference,projectPose} from "../frontend_21519/v21519/pose_core.js";
+import {sourcePoseFromLibrary,fitPoseToReference,referenceHeading} from "../frontend_21519/v21519/pose_orientation.js";
+import {addFreePoint,connectPoints,graphRow} from "../frontend_21519/v21519/pose_graph.js";
 const seed=JSON.parse(fs.readFileSync(new URL("../pose_library_presets.json",import.meta.url)));
 const img={naturalWidth:250,naturalHeight:1000};
 const xyz=(p,pi,j,key=BODY)=>{const a=p.people[pi][key];return a[j*3+2]>0?[a[j*3],a[j*3+1],pointDepth(p,pi,key,j)]:null;};

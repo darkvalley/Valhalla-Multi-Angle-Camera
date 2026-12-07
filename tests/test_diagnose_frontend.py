@@ -11,8 +11,8 @@ spec.loader.exec_module(diagnose)
 
 class FrontendDiagnosticTests(unittest.TestCase):
     def test_isolated_entry_and_old_header_detected(self):
-        entry = (path.parent / "frontend_21511/v21511/valhalla_multi_angle.js").read_text()
-        self.assertEqual(diagnose.classify(entry), "CURRENT 2.15.11")
+        entry = (path.parent / "frontend_21519/v21519/valhalla_multi_angle.js").read_text()
+        self.assertEqual(diagnose.classify(entry), "CURRENT 2.15.19")
         old_script = 'const NODE="ValhallaMultiAngleCamera"; app.registerExtension({name:"Valhalla.MultiAngleCamera"});'
         self.assertIn("LEGACY", diagnose.classify(old_script))
         self.assertIn("LEGACY", diagnose.classify("Connect IMAGE, then execute node once"))

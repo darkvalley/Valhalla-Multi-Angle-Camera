@@ -8,7 +8,7 @@ const path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const html=`<!doctype html><meta charset="utf-8"><style>body{background:#0d141e;color:#fff;margin:20px;font-family:system-ui}#node{position:relative;width:640px;height:640px;box-shadow:0 0 0 1px #74818e;background:#383838;border-radius:8px}.native-chrome{position:absolute;inset:0 0 auto;height:146px;padding:8px;box-sizing:border-box}.dom-widget{position:absolute;overflow:hidden}</style>
 <div id="node"><div class="native-chrome">Native sockets and LoRA profile</div></div><script type="module">
-import "/extensions/camera/v21511/valhalla_multi_angle.js";
+import "/extensions/camera/v21519/valhalla_multi_angle.js";
 const names={lora_profile:"Qwen 2.1 — Akhaliq MVA",azimuth:0,elevation:0,framing:"normal",pivot_x:.5,pivot_y:.5,snap_to_lora:true,batch_angles:"{}",steps_override:0,subject_description:"",pose_enabled:false,pose_json:"",pose_auto:false,character_masks:"",character_view_map:""};
 const sheet={comfyClass:"LoadImage",widgets:[{name:"image",value:"sheet.webp"}]};
 const batch={id:42,comfyClass:"BatchImagesNode"};
@@ -52,7 +52,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.url==="/"){res.setHeader("Content-Type","text/html");return res.end(html);}
     if(req.url==="/scripts/app.js"){res.setHeader("Content-Type","text/javascript");return res.end("export const app=window.cameraApp={canvas:{},registerExtension(ext){window.cameraExtension=ext}};");}
     if(req.url==="/scripts/api.js"){res.setHeader("Content-Type","text/javascript");return res.end("export const api={fetchApi:()=>fetch('/profiles')};");}
-    if(req.url==="/profiles"){res.setHeader("Content-Type","application/json");const p=JSON.parse(await fs.readFile(path.join(root,"web","camera_lora_profiles.json"),"utf8"));return res.end(JSON.stringify({...p,filename:"camera_lora_profiles.json",node_version:"2.15.11",node_type:"ValhallaCameraNativeV3"}));}
+    if(req.url==="/profiles"){res.setHeader("Content-Type","application/json");const p=JSON.parse(await fs.readFile(path.join(root,"web","camera_lora_profiles.json"),"utf8"));return res.end(JSON.stringify({...p,filename:"camera_lora_profiles.json",node_version:"2.15.19",node_type:"ValhallaCameraNativeV3"}));}
     if(req.url.startsWith("/view?")){
       const match=req.url.match(/frame-(?:4|6)-(\d)\.svg/);
       if(match){
@@ -63,7 +63,7 @@ const server=http.createServer(async(req,res)=>{
       if(req.url.includes("sheet.webp")&&process.env.SHEET_IMAGE){res.setHeader("Content-Type","image/webp");return res.end(await fs.readFile(process.env.SHEET_IMAGE));}
       res.setHeader("Content-Type","image/svg+xml");return res.end(req.url.includes("sheet.webp")?synthetic:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="600"><rect width="200" height="600" fill="grey"/></svg>');
     }
-    if(req.url.startsWith("/extensions/camera/")){res.setHeader("Content-Type","text/javascript");return res.end(await fs.readFile(path.join(root,"frontend_21511","v21511",path.basename(req.url))));}
+    if(req.url.startsWith("/extensions/camera/")){res.setHeader("Content-Type","text/javascript");return res.end(await fs.readFile(path.join(root,"frontend_21519","v21519",path.basename(req.url))));}
     res.statusCode=404;res.end();
   }catch(e){res.statusCode=500;res.end(String(e));}
 });
@@ -77,7 +77,7 @@ const server=http.createServer(async(req,res)=>{
     await page.goto("http://127.0.0.1:"+server.address().port);
     const assertFit=async()=>{
       await page.waitForFunction(()=>{
-        const n=document.querySelector("#node").getBoundingClientRect(),r=document.querySelector(".vmac-native-v21511").getBoundingClientRect(),w=document.querySelector(".dom-widget").getBoundingClientRect();
+        const n=document.querySelector("#node").getBoundingClientRect(),r=document.querySelector(".vmac-native-v21519").getBoundingClientRect(),w=document.querySelector(".dom-widget").getBoundingClientRect();
         // Compare real browser rectangles, not style strings. Native
         // chrome keeps its space; only inter-widget margins remain.
         return Math.abs(n.right-r.right-10)<1&&Math.abs(n.bottom-r.bottom-14)<1&&Math.abs(r.left-n.left-10)<1&&Math.abs(w.bottom-r.bottom)<1;
@@ -85,7 +85,7 @@ const server=http.createServer(async(req,res)=>{
     };
     const button=page.getByRole("button",{name:"Edit character sheet masks"});
     await page.waitForFunction(()=>{
-      const r=document.querySelector(".vmac-native-v21511");if(!r)return false;
+      const r=document.querySelector(".vmac-native-v21519");if(!r)return false;
       const n=document.querySelector("#node").getBoundingClientRect();
       return r.dataset.layout==="static"&&Math.abs(n.width-560)<1&&Math.abs(n.height-490)<1&&Math.abs(r.getBoundingClientRect().height-112)<1;
     });
@@ -95,7 +95,7 @@ const server=http.createServer(async(req,res)=>{
       w.options.onDraw();w.options.afterResize();
     });
     assert.deepEqual(await page.evaluate(()=>node.size),[560,490]);
-    assert.equal(await page.locator(".vmac-native-v21511").evaluate(e=>e.getBoundingClientRect().height),112);
+    assert.equal(await page.locator(".vmac-native-v21519").evaluate(e=>e.getBoundingClientRect().height),112);
     await page.evaluate(()=>connectNormal());
     await page.waitForFunction(()=>window.node?._vmac?.image?.naturalWidth===200);
     assert.equal(await button.isVisible(),false);

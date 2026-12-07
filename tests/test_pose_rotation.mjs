@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {normalizePose,presetPose,desiredFromReference,projectPose,moveProjectedPoint,pointDepth,addDetailGuide,posePoint} from "../frontend_21511/v21511/pose_core.js";
-import {projectionGeometry,rotateTarget,orbitTarget,rebaseTargetCamera,cameraBasis,multiply,transpose} from "../frontend_21511/v21511/pose_rotation.js";
-import {addFreePoint,moveFreePoint,connectPoints,graphRow} from "../frontend_21511/v21511/pose_graph.js";
+import {normalizePose,presetPose,desiredFromReference,projectPose,moveProjectedPoint,pointDepth,addDetailGuide,posePoint} from "../frontend_21519/v21519/pose_core.js";
+import {projectionGeometry,rotateTarget,orbitTarget,rebaseTargetCamera,cameraBasis,multiply,transpose} from "../frontend_21519/v21519/pose_rotation.js";
+import {addFreePoint,moveFreePoint,connectPoints,graphRow} from "../frontend_21519/v21519/pose_graph.js";
 const body="pose_keypoints_2d",hand="hand_right_keypoints_2d";
 const p=desiredFromReference(presetPose("standing"),{naturalWidth:366,naturalHeight:1034});
 addDetailGuide(p,0,hand);

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import {BODY,normalizePose,presetPose,poseViewport,projectPose} from "../frontend_21511/v21511/pose_core.js";
-import {projectionGeometry} from "../frontend_21511/v21511/pose_rotation.js";
-import {applyRegionPreset} from "../frontend_21511/v21511/pose_presets.js";
-import {selectionId,splitSelection,landmarkXYZ,distalSelection,rotateSelection,personSelection} from "../frontend_21511/v21511/pose_selection.js";
-import {buildRotationGizmo,hitRotationGizmo,beginRotationRing,moveRotationRing} from "../frontend_21511/v21511/pose_orbit_gizmo.js";
+import {BODY,normalizePose,presetPose,poseViewport,projectPose} from "../frontend_21519/v21519/pose_core.js";
+import {projectionGeometry} from "../frontend_21519/v21519/pose_rotation.js";
+import {applyRegionPreset} from "../frontend_21519/v21519/pose_presets.js";
+import {selectionId,splitSelection,landmarkXYZ,distalSelection,rotateSelection,personSelection} from "../frontend_21519/v21519/pose_selection.js";
+import {buildRotationGizmo,hitRotationGizmo,beginRotationRing,moveRotationRing} from "../frontend_21519/v21519/pose_orbit_gizmo.js";
 const pose=normalizePose(presetPose("standing"));applyRegionPreset(pose,0,"right_hand","open");
 const pivot=selectionId(0,BODY,4),ids=distalSelection(pose,0,BODY,4);
 const xyz=(p,id)=>{const a=splitSelection(id);return landmarkXYZ(p,a.pi,a.key,a.j);};

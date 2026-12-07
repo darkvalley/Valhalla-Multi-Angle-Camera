@@ -10,8 +10,8 @@ const button=(text,action)=>{const b=el("button",text);b.type="button";b.addEven
 const clone=v=>JSON.parse(JSON.stringify(v));
 let activeDialog=null;
 function styles(){
-  if(document.getElementById("vmac-pose-styles-v21511"))return;
-  const s=el("style");s.id="vmac-pose-styles-v21511";s.textContent=`
+  if(document.getElementById("vmac-pose-styles-v21519"))return;
+  const s=el("style");s.id="vmac-pose-styles-v21519";s.textContent=`
     dialog.vmac-pose-editor{box-sizing:border-box;width:min(1280px,96vw);max-height:94dvh;overflow:auto;background:#182331;color:#e3edf6;border:1px solid #53677e;border-radius:12px;padding:18px;font:14px system-ui,sans-serif;box-shadow:0 20px 70px #000b}
     .vmac-pose-editor::backdrop{background:#07101bd9}
     .vmac-pose-editor *{box-sizing:border-box}

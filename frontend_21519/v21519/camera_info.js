@@ -1,6 +1,6 @@
 // Valhalla's Calling — conceived and created by Werner de Jong.
 // Copyright (c) 2026 Werner de Jong. MIT License.
-const VERSION="2.15.11";
+const VERSION="2.15.19";
 const REQUEST_URL="https://ko-fi.com/darkvalley/commissions?commissionAlias=c667d6fbec#buyShopCommissionModal";
 const STYLE_ID="valhalla-multi-angle-camera-info-styles";
 let activeDialog=null;
@@ -52,13 +52,13 @@ export function showCameraInfo(trigger){
   // Static, local help; no model files, workflows or external services accessed.
   content.innerHTML=`<h2>ⓘ Valhalla Multi-Angle Camera</h2>
     <p class="vc-meta">Valhalla's Calling · v${VERSION}</p>
-    <p>Choose a camera angle visually and generate the matching prompt for a multi-angle image-edit LoRA. Single reference images pass through unchanged; character sheets output the chosen view crop.</p>
+    <p>Choose a camera angle visually in 2D for a multi-angle image-edit LoRA prompt, or edit the Desired pose in 3D for an XYZ-based biomechanical pose-transfer prompt. Single reference images pass through unchanged; character sheets output the chosen view crop.</p>
     <h3>Getting started</h3>
     <ol>
       <li>Connect <code>image</code>, <code>character_sheet</code> or <code>character_views</code> and select the matching <code>lora_profile</code>.</li>
       <li>Load the corresponding LoRA separately in your image-edit workflow. Selecting a profile here does not load the LoRA.</li>
       <li>Drag either viewer to choose azimuth (AZ) and elevation (EL). In 2D mode, snapping (default) selects supported LoRA angles. In 3D mode the physical camera can move freely. Choose framing (e.g. Normal, Close-up or Wide shot) where supported.</li>
-      <li>Connect the generated prompt to the image-edit text encoder and the image to its reference input. Use <strong>Copy</strong> to copy the current prompt.</li>
+      <li>Connect the generated prompt to the image-edit text encoder. In 3D, connect the identity image to image1 and the desired pose image to image2.</li>
     </ol>
     <h3>Character sheet</h3>
     <p>Connect a four-to-six-view sheet to <code>character_sheet</code>. Click <strong>Masks · 4/6</strong>, select each view, drag a rectangle around its figure, and save. Front, 3/4, Side and Back are always available. The opposite Side and 3/4 are optional; mapped photographs take precedence over mirrored fallback. Choose the required 3/4 and Side orientation, or reset to four/six equal columns. The nearest available azimuth is selected automatically. The image output is the full-resolution selected crop; elevation and modified target pose are supplied through the existing prompt and pose outputs. Front lock freezes the image output, while Orbit follows Desired. For pose detection, supply keypoints from the front crop.</p>
@@ -81,7 +81,7 @@ export function showCameraInfo(trigger){
       <li><strong>Add current</strong> adds the current angle; <strong>Select all shown</strong> selects supported cells in the chosen framing; <strong>Clear batch</strong> clears the batch and resets the camera.</li>
     </ul>
     <h3>Maximize editor</h3>
-    <p>Normal view keeps the essential camera controls and prompt. Click the rectangle at the top right to expand the entire editor within the current ComfyUI window; catalog details, visual settings, subject description and hints are available there. From normal view, Batch angles also opens the maximized editor directly. All existing panels, pose menus, grid, batch controls and prompt remain live; choose the overlapping rectangles to return. The node's saved dimensions, camera, edits and undo history are not changed by maximizing. Escape restores the editor if no inner selection or dialog owns the key.</p>
+    <p>Normal view keeps the essential camera controls. Click the rectangle at the top right to expand the entire editor within the current ComfyUI window; catalog details, visual settings, subject description and hints are available there. From normal view, Batch angles also opens the maximized editor directly. All existing panels, pose menus, grid and batch controls remain live; choose the overlapping rectangles to return. The node's saved dimensions, camera, edits and undo history are not changed by maximizing. Escape restores the editor if no inner selection or dialog owns the key.</p>
     <h3>Pose Composer</h3>
     <p>Connect the same reference IMAGE to Anima Pose Control or DWPose Estimator and this node. Connect the detector's <code>POSE_KEYPOINT</code> output to <code>pose_input</code> and queue once. The first valid detection initializes Current and Desired; edited Desired poses survive new detections. Copy current explicitly replaces Desired. Reset detected restores the last detector snapshot.</p>
     <p>The Current reference and Desired pose follow the camera. The Current photo is a flat reference plane (or the selected real character-sheet crop); both editors project the stored 3D landmarks. Double-click empty space to add a free point. Left-drag an existing landmark to move it; left-drag empty space to rotate the same camera as Orbit. Right-drag connects. A small contextual dropdown offers only missing compatible landmarks (e.g. right hand at right wrist); select one to assign the point, or keep it free. Click existing connected free points to assign them later. Select + trash removes a point. Open ⋯ for Load pose, Save pose, Export pose, undo/redo, display groups, Z depth and contextual Add guide. Guides preserve existing joints and interpolate between placed finger landmarks. Wheel zoom; middle or Shift-drag empty space pans. 2D mode keeps both poses but disables pose output.</p>
@@ -95,17 +95,19 @@ export function showCameraInfo(trigger){
     <p><strong>Sketch:</strong> enable Sketch in the fullscreen footer or Pose Composer. Choose Character 1, Character 2, etc., set the silhouette color, and adjust outline Width (Min to Max). Each numbered character keeps its own workflow-local appearance; matching slots in Current, Desired and Composer share it. The silhouette follows the actual 3D pose. These controls do not change landmarks, pose JSON or exported OpenPose images.</p>
     <p><strong>XYZ and Labels:</strong> show colored 3D axes in Orbit, Current and Desired, also inherited by Pose Composer. Labels add the cardinal angles and TOP/BOTTOM independently of the arrows. The axes follow each pane’s actual camera and pose orientation. These guides do not change the exported pose.</p>
     <p><strong>Front/back shading:</strong> both pose viewers blend vivid front colors into muted rear colors, using the active model orientation and authored depth. Back opacity controls rear color strength (0% very dim, 100% vivid). When looking upward (negative EL), the ground grid in Orbit, Current, Desired and Pose Composer also follows Back opacity: 0% hides it, 100% keeps normal grid visibility. At EL ≥ 0° the grid is unchanged. Mirror back hides/shows the mirrored source photo from behind. Pose editing remains available and exported OpenPose colors stay standard.</p>
-    <p><strong>Full orbit:</strong> physical elevation in pose mode spans −90° (bottom) to +90° (top); the prompt still selects the nearest supported LoRA angle. Connect the pose image as an additional reference or compatible pose-conditioning guide. This is a joint sketch with manual depth, not a fully rigged body or automatic 3D reconstruction.</p>
+    <p><strong>Full orbit:</strong> physical elevation in pose mode spans −90° (bottom) to +90° (top); the biomechanical prompt describes the actual Desired projection. Connect the pose image as an additional reference or compatible pose-conditioning guide. This is a joint sketch with manual depth, not a fully rigged body or automatic 3D reconstruction.</p>
     <h3>Output ports (top to bottom)</h3>
     <ol>
       <li><code>image</code> — unchanged input IMAGE or current character-sheet crop.</li>
-      <li><code>prompt</code> — current camera prompt (STRING).</li>
+      <li><code>prompt</code> — LoRA camera prompt in 2D, biomechanical Desired pose prompt in 3D (STRING).</li>
       <li><code>batch_image</code> — IMAGE list in selection order: one matching character-sheet crop or repeated ordinary reference per prompt.</li>
-      <li><code>batch_prompt</code> — native STRING list in selection order, or the current prompt as a one-item list when no batch is selected. Compatible downstream nodes process each item separately.</li>
+      <li><code>batch_prompt</code> — native STRING list in selection order, using the active 2D or 3D mode, or a one-item list when no batch is selected (current LoRA prompt in 2D; Reset camera pose prompt in 3D). Compatible downstream nodes process each item separately.</li>
       <li><code>suggested_steps</code> — recommended steps (INT); connect to KSampler’s steps input. Edit the value to override it; return to Auto with Reset.</li>
       <li><code>pose_image</code> — projected OpenPose image for the current angle.</li>
       <li><code>pose_data</code> — use the JSON/KPS badge next to this socket (or the Pose data button in the maximized header) to choose the projected OpenPose JSON string or native POSE_KEYPOINT object. Disconnect this output before switching types.</li>
-      <li><code>batch_pose_image</code> — IMAGE list aligned item-for-item with batch_image and batch_prompt.</li>
+      <li><code>batch_pose_image</code> — IMAGE list aligned item-for-item with batch_image and batch_prompt. With no batch angles in 3D, the single item uses the profile’s Reset camera view and centered pivot without changing the editor.</li>
+      <li><code>desired_pose_prompt</code> — explicit biomechanical pose-transfer prompt (STRING).</li>
+      <li><code>batch_desired_pose_prompt</code> — compact XYZ pose-transfer prompt with anatomical camera bearing and near/far spatial cues list aligned with batch_pose_image.</li>
     </ol>
     <p>When opening a known older or mixed-layout saved workflow, surviving camera output links are repaired by name and duplicate sockets removed. Old API type NativeV2 remains executable. Workflows using both old pose-data ports retain the compatibility node rather than losing links. If validation still fails, check the connected nodes and reconnect the camera outputs.</p>
     <h3>LoRA profiles</h3>

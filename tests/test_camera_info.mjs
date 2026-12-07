@@ -1,7 +1,7 @@
 // Dependency-free DOM / lifecycle regression for the standalone help dialog.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {showCameraInfo} from "../frontend_21511/v21511/camera_info.js";
+import {showCameraInfo} from "../frontend_21519/v21519/camera_info.js";
 
 class Element {
   constructor(tag){this.tagName=tag;this.children=[];this.listeners={};this.attributes={};this.open=false;}

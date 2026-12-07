@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import {presetPose,projectPose,posePoint,moveProjectedJoint,fitPoseToImage,poseViewport,presetForReference,desiredFromReference} from "../frontend_21511/v21511/pose_core.js";
-import {inlinePosePanel} from "../frontend_21511/v21511/pose_inline.js";
-import {configurePoseLibrary,savedPoseRecords} from "../frontend_21511/v21511/pose_library.js";
+import {presetPose,projectPose,posePoint,moveProjectedJoint,fitPoseToImage,poseViewport,presetForReference,desiredFromReference} from "../frontend_21519/v21519/pose_core.js";
+import {inlinePosePanel} from "../frontend_21519/v21519/pose_inline.js";
+import {configurePoseLibrary,savedPoseRecords} from "../frontend_21519/v21519/pose_library.js";
 const tol=(a,b)=>assert.ok(Math.abs(a-b)<.0001,a+" != "+b);
 for(const [az,el] of [[0,0],[90,0],[180,0],[270,0],[45,30],[315,-30],[90,90]]){
   const pose=presetPose("seated"),before=projectPose(pose,az,el,.4,.6);
@@ -236,7 +236,7 @@ console.log("PASS: header menus, double-click free points, white blinking state,
 // Both photo and skeleton are now in the same camera basis. A rear view
 // mirrors the flat plane; a side view shows its edge and retains depth.
 {
-  const {BODY,setPointDepth,pointDepth}=await import("../frontend_21511/v21511/pose_core.js");
+  const {BODY,setPointDepth,pointDepth}=await import("../frontend_21519/v21519/pose_core.js");
   source=fitPoseToImage(presetPose("seated"),img);
   setPointDepth(source,0,BODY,4,50);setPointDepth(source,0,BODY,7,-50);
   sourcePanel.clearHistory();
@@ -262,7 +262,7 @@ console.log("PASS: header menus, double-click free points, white blinking state,
   console.log("PASS: Current photo rotates in the same basis as landmarks, side edge, rear mirror, arbitrary pivot, projected Current drag");
 }
 for(const [panel,cv,isSource] of [[sourcePanel,srcCv,true],[desiredPanel,dstCv,false]]){
-  const {BODY,setPointDepth}=await import("../frontend_21511/v21511/pose_core.js");
+  const {BODY,setPointDepth}=await import("../frontend_21519/v21519/pose_core.js");
   const get=()=>isSource?source:desired;
   if(isSource)source=fitPoseToImage(presetPose(),img);else desired=presetPose();
   setPointDepth(get(),0,BODY,4,40);setPointDepth(get(),0,BODY,7,-40);
@@ -332,7 +332,7 @@ console.log("PASS: immediate anatomically filtered dropdown in both views; assig
 // Actual Shift-click selects a local body region rather than panning.
 // A hand preset creates all 21 editable points and is one undo operation.
 for(const [panel,cv,isSource] of [[sourcePanel,srcCv,true],[desiredPanel,dstCv,false]]){
-  const {applyRegionPreset}=await import("../frontend_21511/v21511/pose_presets.js");
+  const {applyRegionPreset}=await import("../frontend_21519/v21519/pose_presets.js");
   const kind=isSource?"Current":"Desired",get=()=>isSource?source:desired;
   if(isSource)source=presetPose("standing");else desired=presetPose("standing");
   panel.clearHistory();
@@ -384,9 +384,9 @@ console.log("PASS: actual Shift-click hand/finger, arm and leg selection, scoped
 // Both panels must move an already highlighted region, not only the joint
 // under the pointer. The draft stays local until release; one Undo restores it.
 for(const [panel,cv,isSource] of [[sourcePanel,srcCv,true],[desiredPanel,dstCv,false]]){
-  const {BODY,setPointDepth,pointDepth}=await import("../frontend_21511/v21511/pose_core.js");
-  const {applyRegionPreset,regionRefs,translateRegion}=await import("../frontend_21511/v21511/pose_presets.js");
-  const {addFreePoint,connectPoints,graphRow}=await import("../frontend_21511/v21511/pose_graph.js");
+  const {BODY,setPointDepth,pointDepth}=await import("../frontend_21519/v21519/pose_core.js");
+  const {applyRegionPreset,regionRefs,translateRegion}=await import("../frontend_21519/v21519/pose_presets.js");
+  const {addFreePoint,connectPoints,graphRow}=await import("../frontend_21519/v21519/pose_graph.js");
   const get=()=>isSource?source:desired;
   if(isSource)source=fitPoseToImage(presetPose("standing"),img);else desired=presetPose("standing");
   const p=get();setPointDepth(p,0,BODY,3,40);setPointDepth(p,0,BODY,4,50);setPointDepth(p,0,BODY,6,-45);setPointDepth(p,0,BODY,7,-50);
@@ -456,9 +456,9 @@ console.log("PASS: group drag in Current and Desired, direct Shift-drag, highlig
 // Multi-selection gestures are exercised against the real panel pointer
 // handlers in both Current and Desired. Selection itself never serializes.
 {
-  const {BODY,EXTRAS,addDetailGuide}=await import("../frontend_21511/v21511/pose_core.js");
-  const {selectionId,distalSelection,translateSelection}=await import("../frontend_21511/v21511/pose_selection.js");
-  const {groundY}=await import("../frontend_21511/v21511/pose_ground.js");
+  const {BODY,EXTRAS,addDetailGuide}=await import("../frontend_21519/v21519/pose_core.js");
+  const {selectionId,distalSelection,translateSelection}=await import("../frontend_21519/v21519/pose_selection.js");
+  const {groundY}=await import("../frontend_21519/v21519/pose_ground.js");
   const equalSet=(got,want)=>assert.deepEqual(new Set(got),new Set(want));
   enabled=true;snapEnabled=false;
   for(const [panel,cv,isSource] of [[sourcePanel,srcCv,true],[desiredPanel,dstCv,false]]){
@@ -533,8 +533,8 @@ console.log("PASS: Ctrl+left toggle, Ctrl+right distal branches, both pose panel
 {
   enabled=true;source=presetPose("standing");desired=presetPose("standing");
   sourcePanel.clearHistory();desiredPanel.clearHistory();snapEnabled=true;
-  const {BODY}=await import("../frontend_21511/v21511/pose_core.js");
-  const {groundY,gridStep}=await import("../frontend_21511/v21511/pose_ground.js");
+  const {BODY}=await import("../frontend_21519/v21519/pose_core.js");
+  const {groundY,gridStep}=await import("../frontend_21519/v21519/pose_ground.js");
   const base=structuredClone(desired),unchangedSource=structuredClone(source);
   const localDrag=async(panel,cv,idx,dx,dy,id,event="pointerup")=>{
     const v=panel.draw({grid:true,az:0,el:0}),h=v.hits.find(q=>q.key===BODY&&q.j===idx);
@@ -586,10 +586,10 @@ console.log("PASS: actual inline pointer and keyboard capture handlers, one gest
 
 // The buttons are shared by all three panels and the maximized live editor.
 {
-  const {BODY,EXTRAS,addDetailGuide,normalizePose}=await import("../frontend_21511/v21511/pose_core.js");
-  const {CUSTOM,addFreePoint}=await import("../frontend_21511/v21511/pose_graph.js");
-  const {poseSelection,splitSelection,landmarkXYZ}=await import("../frontend_21511/v21511/pose_selection.js");
-  const {groundY}=await import("../frontend_21511/v21511/pose_ground.js");
+  const {BODY,EXTRAS,addDetailGuide,normalizePose}=await import("../frontend_21519/v21519/pose_core.js");
+  const {CUSTOM,addFreePoint}=await import("../frontend_21519/v21519/pose_graph.js");
+  const {poseSelection,splitSelection,landmarkXYZ}=await import("../frontend_21519/v21519/pose_selection.js");
+  const {groundY}=await import("../frontend_21519/v21519/pose_ground.js");
   for(const mode of ["source","desired","advanced"]){
     let model=presetPose("kneeling"),writes=0;
     for(const [key] of EXTRAS)addDetailGuide(model,0,key);
@@ -631,8 +631,8 @@ console.log("PASS: Ground and Select all buttons in Current, Desired and Advance
 // Library UI: saved cards in ordinary categories, Favorites, metadata,
 // edit/overwrite, confirmation, and failure handling use the same dialog.
 {
-  const {openPoseLibrary,openSavePoseDialog}=await import("../frontend_21511/v21511/pose_library.js");
-  const {poseWithRecord}=await import("../frontend_21511/v21511/pose_catalog.js");
+  const {openPoseLibrary,openSavePoseDialog}=await import("../frontend_21519/v21519/pose_library.js");
+  const {poseWithRecord}=await import("../frontend_21519/v21519/pose_catalog.js");
   let db=[{id:"mine",name:"Standing 2",category:"My poses",pose:presetPose(),description:"",tags:[]}],fav=[],fail=false;
   configurePoseLibrary(async(path,options)=>{
     if(options?.method!=="POST")return {ok:true,json:async()=>({schema_version:1,poses:structuredClone(db),favorites:[...fav]})};
@@ -701,8 +701,8 @@ console.log("PASS: library management cards, categories, gold border, descriptio
 
 // Every editor uses the same rendering, pick radius, hover point and slider.
 {
-  const {BODY,EXTRAS,addDetailGuide,normalizePose}=await import("../frontend_21511/v21511/pose_core.js");
-  const {CUSTOM,addFreePoint}=await import("../frontend_21511/v21511/pose_graph.js");
+  const {BODY,EXTRAS,addDetailGuide,normalizePose}=await import("../frontend_21519/v21519/pose_core.js");
+  const {CUSTOM,addFreePoint}=await import("../frontend_21519/v21519/pose_graph.js");
   let scale=1;
   for(const mode of ["source","desired","advanced"]){
     let model=presetPose("standing"),writes=0,drawRequests=0;
@@ -747,9 +747,9 @@ console.log("PASS: point size and precise hover-to-pick for body, face, hands, f
 // the hand without changing the model or camera. Ctrl-right-click also offers
 // the same local orbit in Current, Desired and Advanced.
 {
-  const {BODY,normalizePose}=await import("../frontend_21511/v21511/pose_core.js");
-  const {applyRegionPreset}=await import("../frontend_21511/v21511/pose_presets.js");
-  const {distalSelection,splitSelection,landmarkXYZ,selectionId}=await import("../frontend_21511/v21511/pose_selection.js");
+  const {BODY,normalizePose}=await import("../frontend_21519/v21519/pose_core.js");
+  const {applyRegionPreset}=await import("../frontend_21519/v21519/pose_presets.js");
+  const {distalSelection,splitSelection,landmarkXYZ,selectionId}=await import("../frontend_21519/v21519/pose_selection.js");
   const xyz=(p,id)=>{const a=splitSelection(id);return landmarkXYZ(p,a.pi,a.key,a.j);};
   const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
   const rigid=(old,now,ids,pivot)=>{
@@ -850,7 +850,7 @@ console.log("PASS: point size and precise hover-to-pick for body, face, hands, f
     assert.equal(toggle.attributes["aria-pressed"],"true");
     // Axis-constrained ring gestures use the same rigid preview and undo.
     v=panel.draw({az:cameraAz,el:12});
-    const {hitRotationGizmo}=await import("../frontend_21511/v21511/pose_orbit_gizmo.js");
+    const {hitRotationGizmo}=await import("../frontend_21519/v21519/pose_orbit_gizmo.js");
     assert.deepEqual(v.gizmo.rings.map(r=>r.id),["X","Y","Z","Roll"]);
     const ring=v.gizmo.rings.find(r=>r.id==="Z");
     const i=ring.points.findIndex(q=>q[0]>8&&q[0]<v.w-8&&q[1]>8&&q[1]<v.h-8&&hitRotationGizmo(v.gizmo,q)?.ring.id==="Z"&&!v.hits.some(h=>h.orbitSelected&&Math.hypot(h.point[0]-q[0],h.point[1]-q[1])<=Math.max(7,h.r+5)));
@@ -897,7 +897,7 @@ console.log("PASS: regular joint selection reveals detail gallery, isolated clic
 // All three editors can reach the same facial library, search the 27 emotions,
 // combine category filters, apply a new template and undo in one step.
 {
-  const {BODY,normalizePose}=await import("../frontend_21511/v21511/pose_core.js");
+  const {BODY,normalizePose}=await import("../frontend_21519/v21519/pose_core.js");
   for(const mode of ["source","desired","advanced"]){
     let model=normalizePose(presetPose("standing")),writes=0;
     const cv=new E("canvas"),kind=mode==="source"?"Current":mode==="desired"?"Desired":"Composer";
@@ -929,8 +929,8 @@ console.log("PASS: 32 facial expression cards in Current, Desired and Composer, 
 // Regression: Shift-click Bent knee uses the anatomical posterior even
 // when the upper body has turned, with one Undo for the complete edit.
 {
-  const {BODY,normalizePose,pointDepth}=await import("../frontend_21511/v21511/pose_core.js");
-  const {worldPoint,sub,cross,dot,unit}=await import("../frontend_21511/v21511/pose_presets.js");
+  const {BODY,normalizePose,pointDepth}=await import("../frontend_21519/v21519/pose_core.js");
+  const {worldPoint,sub,cross,dot,unit}=await import("../frontend_21519/v21519/pose_presets.js");
   for(const mode of ["source","desired","advanced"])for(const az of [0,90,180]){
     let model=normalizePose(presetPose("standing")),writes=0;
     // The torso is turned toward the rear, hips and thighs still face front.
@@ -964,9 +964,9 @@ console.log("PASS: real Shift-click Bent knee in Current, Desired and Composer a
 // Real library click -> open menu without fitting, explicit uniform fit,
 // independent viewport fit, one-action Undo and Redo in every editor.
 {
-  const {sourcePoseFromLibrary,fitPoseToReference}=await import("../frontend_21511/v21511/pose_orientation.js");
-  const {ADULT}=await import("../frontend_21511/v21511/adult_skeleton.js");
-  const {BODY,normalizePose,pointDepth}=await import("../frontend_21511/v21511/pose_core.js");
+  const {sourcePoseFromLibrary,fitPoseToReference}=await import("../frontend_21519/v21519/pose_orientation.js");
+  const {ADULT}=await import("../frontend_21519/v21519/adult_skeleton.js");
+  const {BODY,normalizePose,pointDepth}=await import("../frontend_21519/v21519/pose_core.js");
   const photo={naturalWidth:250,naturalHeight:1000};
   configurePoseLibrary(async()=>({ok:true,json:async()=>({schema_version:1,poses:[]})}));
   for(const mode of ["source","desired","advanced"]){
@@ -1001,11 +1001,11 @@ console.log("PASS: library selection opens options in Current/Desired/Composer a
 // The full quick-preset popup works through real pointer and dropdown
 // handlers in all three editors; all categories come from Detail poses.
 {
-  const {BODY,normalizePose}=await import("../frontend_21511/v21511/pose_core.js");
-  const {applyRegionPreset,regionOptions,quickRegionLabel}=await import("../frontend_21511/v21511/pose_presets.js");
-  const {FACE_CATEGORIES}=await import("../frontend_21511/v21511/pose_face_presets.js");
-  const {HEAD_POSTURE_CATEGORIES}=await import("../frontend_21511/v21511/pose_head_presets.js");
-  const {catalogPose}=await import("../frontend_21511/v21511/pose_catalog.js");
+  const {BODY,normalizePose}=await import("../frontend_21519/v21519/pose_core.js");
+  const {applyRegionPreset,regionOptions,quickRegionLabel}=await import("../frontend_21519/v21519/pose_presets.js");
+  const {FACE_CATEGORIES}=await import("../frontend_21519/v21519/pose_face_presets.js");
+  const {HEAD_POSTURE_CATEGORIES}=await import("../frontend_21519/v21519/pose_head_presets.js");
+  const {catalogPose}=await import("../frontend_21519/v21519/pose_catalog.js");
   const listOptions=s=>s.children.flatMap(n=>n.tagName==="optgroup"?n.children:[n]).filter(n=>n.value);
   for(const mode of ["source","desired","advanced"]){
     // Use two people to ensure applying presets is scoped to the clicked
@@ -1099,9 +1099,9 @@ console.log("PASS: all 29 grouped head postures and 32 grouped quick expressions
 // The Composer gallery offers categorized, searchable head cards with an
 // independent remembered filter for facial expressions.
 {
-  const {BODY,normalizePose}=await import("../frontend_21511/v21511/pose_core.js");
-  const {applyRegionPreset}=await import("../frontend_21511/v21511/pose_presets.js");
-  const {HEAD_POSTURE_CATEGORIES}=await import("../frontend_21511/v21511/pose_head_presets.js");
+  const {BODY,normalizePose}=await import("../frontend_21519/v21519/pose_core.js");
+  const {applyRegionPreset}=await import("../frontend_21519/v21519/pose_presets.js");
+  const {HEAD_POSTURE_CATEGORIES}=await import("../frontend_21519/v21519/pose_head_presets.js");
   let model=normalizePose(presetPose("standing")),writes=0;
   applyRegionPreset(model,0,"face","joy");
   const cv=new E("canvas"),panel=inlinePosePanel({canvas:cv,advanced:true,getPose:()=>model,setPose:p=>{model=p;writes++;},requestDraw(){},isEnabled:()=>true});
@@ -1132,8 +1132,8 @@ console.log("PASS: Composer 29 head thumbnails, five categories, independent fac
 // Entire-model Local Orbit: simulate one real drag through the back and
 // opposite side at a steep elevation, not a series of disconnected unit calls.
 {
- const {normalizePose,BODY}=await import("../frontend_21511/v21511/pose_core.js");
- const {poseSelection,splitSelection,landmarkXYZ,groundEntirePose}=await import("../frontend_21511/v21511/pose_selection.js");
+ const {normalizePose,BODY}=await import("../frontend_21519/v21519/pose_core.js");
+ const {poseSelection,splitSelection,landmarkXYZ,groundEntirePose}=await import("../frontend_21519/v21519/pose_selection.js");
  for(const mode of ["source","desired","advanced"]){
   const cv=new E("canvas");let model=normalizePose(presetPose("standing")),writes=0,camMoves=0;
   groundEntirePose(model);

@@ -1,4 +1,4 @@
-# Clean update — 2.15.11
+# Clean update — 2.15.19
 
 The complete package is intended as a replacement, not an overlay that leaves
 old JavaScript assets in place.
@@ -9,7 +9,7 @@ old JavaScript assets in place.
    `web/camera_lora_profiles.json`.
 3. Extract the new `Valhalla_Multi_Angle_Camera` folder into
    `ComfyUI/custom_nodes`. Its Python `__init__.py` should report
-   VERSION = "2.15.11"; its WEB_DIRECTORY is `./frontend_21511`.
+   VERSION = "2.15.19"; its WEB_DIRECTORY is `./frontend_21519`.
 4. Ensure that no second copy of this node remains in custom_nodes, including
    older standalone packages or copies inside another Valhalla package.
    A read-only PowerShell check, from the actual custom_nodes folder:
@@ -22,12 +22,12 @@ old JavaScript assets in place.
 5. Restart ComfyUI, hard-refresh the browser (Ctrl+F5), or restart Desktop.
    The camera widget header intentionally omits the release number
    (the 2D/3D toggle appears when a reference is ready). The native node title for a NEW node must be
-   Valhalla Multi-Angle Camera · v2.15.11. Choose that node, not the
+   Valhalla Multi-Angle Camera · v2.15.19. Choose that node, not the
    deprecated **Legacy compatibility** entry. The current node type is
    `ValhallaCameraNativeV3`. When reopening existing UI workflows, the
    current frontend migrates known old port layouts and chooses JSON or KPS from the existing connection. Workflows using both old pose-data outputs stay on the v2 compatibility node. API prompts using the legacy
    type remain executable. Saved sizes are retained.
-   The frontend console reports `frontend v2.15.11 · compact default 560 × 490`.
+   The frontend console reports `frontend v2.15.19 · compact default 560 × 490`.
 6. Add a new camera node. It starts at 560 × 490 graph units without
    the Orbit or Front views. Connect image, character_sheet or character_views; when the actual
    preview becomes available, an ordinary image opens the views (560 × 532
@@ -116,7 +116,7 @@ the editor must extend to the bottom of the node without a broad grey strip.
 ## If the frontend appears outdated
 
 The editor header reading MULTI-ANGLE CAMERA • 2D REFERENCE without a
-version is intentional. Check the native title and console for v2.15.11.
+version is intentional. Check the native title and console for v2.15.19.
 The normal editor must omit extended settings and show no Orbit/Front
 canvases before a reference arrives. Open the maximized view for the
 advanced controls, or click Batch angles to open its selection matrix.
@@ -136,7 +136,7 @@ response, reads the server's advertised JS extension URLs and searches
 local candidate scripts. It does not modify any files. Move only confirmed
 old camera packages outside the active custom_nodes directory; leave other
 Valhalla nodes and customized catalogs intact. Restart the backend and
-hard-refresh/restart the frontend. Add a new v2.15.11 node to verify the default
+hard-refresh/restart the frontend. Add a new v2.15.19 node to verify the default
 before reopening saved workflows; if an older workflow has a tall saved
 size, click Compact to restore the new default.
 
@@ -345,7 +345,7 @@ slider does not change the grid. Check the same behavior in Current,
 Desired and Pose Composer; Composer keeps its always-on world grid.
 Grid visibility does not affect snapping, grounding, or pose export.
 
-## XYZ and Labels smoke test (2.15.11)
+## XYZ and Labels smoke test (2.15.19)
 
 Enable 3D reference and maximize the editor. Outline is no longer in
 the footer. Enable XYZ; check the colored coordinate axes in Orbit,
@@ -355,7 +355,7 @@ Rotate, zoom and lock Front; verify guides follow each pane's geometry.
 Open Pose Composer and check the same preferences there. Sketch outline
 width/color, ground snapping and pose exports are unaffected.
 
-## Full-character Local Orbit smoke test (2.15.11)
+## Full-character Local Orbit smoke test (2.15.19)
 
 1. Select all in Desired or select an entire person in Pose Composer.
 2. Enable Local orbit. Drag a selected landmark horizontally continuously:
@@ -372,7 +372,7 @@ width/color, ground snapping and pose exports are unaffected.
    Test pose_image/pose_data and explicit batch_pose_image against their
    corresponding viewing angles.
 
-## Fixed-world Desired and Composer smoke test (2.15.11)
+## Fixed-world Desired and Composer smoke test (2.15.19)
 
 1. In 3D mode, enable XYZ, Labels, Grid and Sketch. Load the kneeling
    pose. Set Orbit AZ 0°, EL 0° and then AZ 30°, EL 0°:
@@ -395,7 +395,7 @@ width/color, ground snapping and pose exports are unaffected.
    as before.
 
 
-## Orbit sensitivity smoke test (2.15.11)
+## Orbit sensitivity smoke test (2.15.19)
 
 1. Maximize the camera editor. Find Orbit sensitivity Min–Max immediately
    after the Sketch Width control. The default Max is the existing speed.
@@ -408,3 +408,63 @@ width/color, ground snapping and pose exports are unaffected.
 4. Save/reload the workflow and check the slider setting. Front Lock,
    pose geometry, Local Orbit, wheel zoom and generated output must retain
    their existing behavior. Normal angle limits and LoRA snapping apply.
+
+## Desired pose prompt smoke test (2.15.19)
+
+1. Restart ComfyUI after replacing the existing node folder and hard-refresh.
+2. Open a saved 2.15.11 workflow. Verify the eight existing outputs and links
+   remain unchanged and two new text outputs appear at the end.
+3. Enable pose mode and choose a standing, kneeling or lying pose.
+4. Connect pose_image -> Qwen images.image_1, image -> images.image_2,
+   desired_pose_prompt -> Qwen prompt. Do not connect the full character sheet
+   to the encoder for this two-reference recipe.
+5. Connect desired_pose_prompt to Preview Any to inspect the generated English
+   text; rotate the Desired camera or adjust gaze in the editor and queue again.
+   The text updates to match actual projected pose orientation. Pupil cues
+   are inferred only when reliable paired landmarks exist, not eye tracking.
+6. For several explicit camera angles, connect batch_image, batch_pose_image
+   and batch_desired_pose_prompt in the same order. No extra model needed.
+7. For native node generation, use the same validated Qwen model settings
+   and output canvas as your successful reference workflow. The new outputs
+   do not change pose rendering, latent sizes or model parameters.
+
+## Mode-aware prompt smoke test (2.15.19)
+
+Connect the existing prompt or batch_prompt output to a text preview or Qwen.
+In 2D it returns the selected LoRA camera prompt. In 3D with a valid desired pose it returns the full XYZ-based pose instruction for pose image1 and identity image2. The two explicit desired-pose outputs remain available for saved workflows. There is no inline prompt preview or Copy button.
+
+## Single-subject pose-transfer regression (2.15.14)
+
+Use the desired skeleton as image_1 and one cropped identity view as image_2 (guide-first from 2.15.19). Connect the matching desired pose prompt. For batch mode, map batch_image, batch_pose_image and batch_desired_pose_prompt in the same list order. Do not feed the full character sheet or a third reference image. Compare with the previous version using the same seed. A small skeleton should now occupy up to 82% of the canvas's limiting dimension (maximum 4x enlargement). This is not a guarantee of Qwen output compliance.
+
+## Empty pose batch virtual Reset camera (2.15.15)
+
+1. Enable 3D pose mode, set a desired pose and orbit to a non-default view; optionally lock Front and rotate Desired independently.
+2. With no batch angles selected, queue once. The single pose_image follows the current Desired camera. batch_pose_image contains one image from the profile's default Reset camera view and centered pivot; batch_desired_pose_prompt and 3D batch_prompt describe that view. No visible camera widgets or stored pose are reset.
+3. Select an explicit batch angle and confirm it is rendered instead of the reset angle. Clear or deselect the batch and verify the virtual reset fallback returns. 2D prompts and identity-image outputs retain their existing behavior.
+
+## Compact XYZ pose-transfer template (2.15.16)
+
+Use the same reference pair and seed as the successful manual compact prompt. Test a flat supine pose with raised knees, then a different standing or kneeling pose. Inspect desired_pose_prompt and batch_desired_pose_prompt with an external string preview: identity and appearance are supplied only by image2, posture and camera by image1. The posture paragraph should remain stable when only camera angle changes, but the view and projected head/gaze cues should change. Empty batches keep the profile-default Reset camera prompt. No image recognition or model is required by this node.
+
+## Anatomical spatial camera prompts (2.15.19)
+
+Select Lying · bent knees and six batch views at AZ 0, 60, 120, 180, 240 and 300, all at EL 0. Inspect batch_desired_pose_prompt: each view should describe its own body-relative bearing, image arrangement and near/far relationships. Rotate the desired pose itself and verify the wording follows the rotated anatomy, not hardcoded AZ labels. Repeat with EL 30. Ensure batch_pose_image and batch_desired_pose_prompt are sent item-for-item to the model. The node does not guarantee downstream image-model compliance or simulate physical occlusion.
+
+
+## Guide-first depth prompt regression (2.15.19)
+
+This is a breaking change in **reference order** for 3D workflows, not in port
+indices. Connect `pose_image` (or `batch_pose_image`) to image_1 and `image`
+(or `batch_image`) to image_2. Use the corresponding prompt output and the
+native Text Encode Qwen Image 2.1 latent output for KSampler.
+Do not stack the pose list into a BHWC tensor with six frames before encoding:
+the native encoder reads the first frame of each image input.
+
+Test opposite head/foot camera directions and a side view at EL 0, followed by
+EL 30 and EL 90. Near-to-far descriptions are inferred from camera-space
+landmark depth, not the AZ label; no fixed ground-level camera height is claimed
+by the orthographic projection. Change the pose rotation and verify the
+description follows the actual skeleton. Flat 2D inputs with no reliable depth
+omit depth sorting. Natural occlusion is a prompt instruction, not a simulated
+visibility mask. The downstream model may still change joint positions.

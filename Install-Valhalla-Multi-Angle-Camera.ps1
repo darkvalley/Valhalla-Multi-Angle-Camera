@@ -9,10 +9,10 @@ if (-not (Test-Path -LiteralPath $custom -PathType Container)) {
 $source = (Resolve-Path -LiteralPath $PSScriptRoot).Path
 $dest = Join-Path $custom 'Valhalla_Multi_Angle_Camera'
 if ($source -eq $dest) { throw 'Extract the release outside the installed node folder before running this installer.' }
-foreach ($file in @('__init__.py','node.py','camera_profiles.py','web/camera_lora_profiles.json','pose_library_presets.json','frontend_21511/v21511/valhalla_multi_angle.js')) {
+foreach ($file in @('__init__.py','node.py','camera_profiles.py','web/camera_lora_profiles.json','pose_library_presets.json','frontend_21519/v21519/valhalla_multi_angle.js')) {
     if (-not (Test-Path -LiteralPath (Join-Path $source $file))) { throw "Missing release file: $file" }
 }
-if ($PSCmdlet.ShouldProcess($dest, 'Back up existing camera node and install v2.15.11')) {
+if ($PSCmdlet.ShouldProcess($dest, 'Back up existing camera node and install v2.15.19')) {
     if (Test-Path -LiteralPath $dest) {
         $backup = Join-Path $root ('Valhalla_Multi_Angle_Camera-backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
         Move-Item -LiteralPath $dest -Destination $backup

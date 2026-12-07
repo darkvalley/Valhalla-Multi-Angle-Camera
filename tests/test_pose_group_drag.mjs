@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import {BODY,EXTRAS,presetPose,normalizePose,posePoint,pointDepth,addDetailGuide,removePoint} from "../frontend_21511/v21511/pose_core.js";
-import {regionRefs,translateRegion,applyRegionPreset,worldPoint} from "../frontend_21511/v21511/pose_presets.js";
-import {CUSTOM,ref,graphRow,addFreePoint,connectPoints} from "../frontend_21511/v21511/pose_graph.js";
-import {splitRef} from "../frontend_21511/v21511/pose_anatomy.js";
-import {inverseDelta,rotateTarget,projectionGeometry,screenPoint} from "../frontend_21511/v21511/pose_rotation.js";
+import {BODY,EXTRAS,presetPose,normalizePose,posePoint,pointDepth,addDetailGuide,removePoint} from "../frontend_21519/v21519/pose_core.js";
+import {regionRefs,translateRegion,applyRegionPreset,worldPoint} from "../frontend_21519/v21519/pose_presets.js";
+import {CUSTOM,ref,graphRow,addFreePoint,connectPoints} from "../frontend_21519/v21519/pose_graph.js";
+import {splitRef} from "../frontend_21519/v21519/pose_anatomy.js";
+import {inverseDelta,rotateTarget,projectionGeometry,screenPoint} from "../frontend_21519/v21519/pose_rotation.js";
 const tol=(a,b)=>assert(Math.abs(a-b)<1e-7,a+" != "+b);
 const vec=(a,b)=>a.forEach((v,i)=>tol(v,b[i]));
 const allKeys=[BODY,...EXTRAS.map(([k])=>k)];

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {BODY,EDGES,presetPose,normalizePose,posePoint,pointDepth,projectPose,removePoint,movePoint,setPointDepth} from "../frontend_21511/v21511/pose_core.js";
-import {CUSTOM,ref,graphRow,addFreePoint,connectPoints} from "../frontend_21511/v21511/pose_graph.js";
-import {assignmentOptions,assignmentStatus,assignLandmark,contextualGuides,customContextLabel,applyAnatomicalGuide} from "../frontend_21511/v21511/pose_anatomy.js";
+import {BODY,EDGES,presetPose,normalizePose,posePoint,pointDepth,projectPose,removePoint,movePoint,setPointDepth} from "../frontend_21519/v21519/pose_core.js";
+import {CUSTOM,ref,graphRow,addFreePoint,connectPoints} from "../frontend_21519/v21519/pose_graph.js";
+import {assignmentOptions,assignmentStatus,assignLandmark,contextualGuides,customContextLabel,applyAnatomicalGuide} from "../frontend_21519/v21519/pose_anatomy.js";
 
 const right="hand_right_keypoints_2d",left="hand_left_keypoints_2d",face="face_keypoints_2d",rfoot="foot_right_keypoints_2d",lfoot="foot_left_keypoints_2d";
 const wrist=ref(BODY,4),wristLeft=ref(BODY,7);

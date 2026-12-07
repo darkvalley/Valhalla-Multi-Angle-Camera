@@ -1,9 +1,80 @@
 # Valhalla Multi-Angle Camera
-Version 2.15.11 — standalone ComfyUI custom node.
+Version 2.15.19 — standalone ComfyUI custom node.
 
 **[Complete illustrated-by-workflow user manual and feature index → GitHub Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki)**
 
 The Wiki covers installation, camera/reference modes, 3D editing, Local orbit, pose library, batch outputs, profiles, examples and troubleshooting. [Browse the versioned documentation source](docs/wiki/Home.md).
+
+**2.15.19 — fix node creation before graph attachment**
+
+- Prevent the native LiteGraph factory from querying input connections when computing initial dimensions before graph attachment.
+- Treat a temporarily detached node as having no resolvable upstream source; guard both native input lookup methods.
+- Preserve the existing node ID, ports, profile/pose data, masks, batch selections and workflow migration behavior. No prompt or backend behavior changes.
+- Regression tests reproduce the NullGraphError from the constructor and verify empty, connected, restored and temporarily detached editors.
+
+**2.15.18 — guide-first camera-relative depth prompts**
+
+- All 3D prompt outputs now use the pose guide as Qwen image_1 and the identity reference as image_2. Rewire existing 3D workflows accordingly; 2D LoRA prompt profiles are unchanged.
+- Sort reliable camera-space Z landmarks from near to far, group nearly equal depths, separate staggered left/right limbs, and derive anatomical bearing, screen position and viewing elevation from the same world pose and camera as the skeleton.
+- Preserve identity, appearance and illustration style generically; never enumerate garments or character attributes. Allow natural self-occlusion without inventing exact mesh visibility.
+- Empty pose batches still use virtual Reset camera; explicit batches retain list ordering. Each encoder execution must receive one pose image, one identity image and the matching prompt, not a stacked pose tensor.
+- For native Qwen 2.1, the encoder latent follows the first reference's aspect ratio. Connect its latent output to KSampler. No Pose Studio LoRA is required for this profile.
+
+**2.15.17 — anatomical spatial camera prompts**
+
+- Resolve camera bearing in the person's own anatomical plane (head/foot or front/back, plus left/right and oblique offset). Angles describe the body-relative bearing, not the editor's world azimuth.
+- Describe nearer/farther head and feet, image-left/right arrangement, meaningful asymmetric knee depth and arm directions from the actual projected XYZ; do not infer missing landmarks or assert physical visibility.
+- Six 60-degree views around a standard lying pose produce six distinguishable camera descriptions. Keep the compact positive template, unchanged pose images, batch ordering, empty-batch reset and 2D LoRA prompts.
+- Multiple-person templates retain their explicit person count and receive per-person spatial cues.
+
+**2.15.16 — compact positive XYZ pose-transfer template**
+
+- Generates a concise eight-paragraph pose edit instruction in 3D: identity/pose reference roles, inferred world-space posture/support, selected limb and gaze cues, actual export-camera view, appearance preservation and one continuous full-body composition.
+- Describes ground proximity, face-up/face-down/side poses and raised knees from XYZ geometry rather than fixed character attributes. No duplicated source-pose instructions or long negative lists.
+- The appearance is inferred by the downstream image model from the identity reference, not guessed by the pose generator. Multi-person prompts retain their previous behavior.
+- Single, explicit batch and empty-batch virtual Reset camera prompts all follow their corresponding pose images. 2D LoRA prompts are unchanged.
+
+**2.15.15 — virtual camera reset for empty pose batches**
+
+- With the batch selection empty in 3D pose mode, batch_pose_image renders exactly one desired pose from the selected profile's Reset camera azimuth/elevation and centered pivot.
+- The batch_desired_pose_prompt and 3D batch_prompt describe the same reset view. The single pose outputs, current camera, locked Front, saved target geometry, identity image outputs and 2D batch behavior stay unchanged.
+- Explicit batch selections retain their own angles and ordering.
+
+**2.15.14 — single-subject pose transfer**
+
+- Explicit identity-only and skeleton-only reference roles; complete replacement of the source posture, with exactly one character and no retained source figure.
+- Small single-person 3D conditioning projections are uniformly enlarged and centered, with all keypoints and pose_data aligned. Normal-sized in-frame guides remain unchanged; multi-person composition is unaffected.
+- Distinguishes face-up and face-down low poses when XYZ torso geometry supports that distinction.
+- No new sockets, dependencies or model changes; 2D LoRA prompts are unchanged.
+
+**2.15.13 — mode-aware prompt outputs**
+
+- The existing `prompt` and `batch_prompt` ports automatically emit the
+  selected LoRA camera prompt in 2D and the computed XYZ pose-transfer prompt
+  in 3D. A 3D pose that is not ready produces an empty prompt, not a LoRA instruction.
+- The inline prompt preview and Copy button are removed from both modes.
+  Use an external string preview if needed.
+- The two explicit desired-pose ports remain for workflow compatibility.
+  All ten port indices, model settings, pose images and existing UI controls remain unchanged.
+
+**2.15.12 — automatic XYZ desired-pose prompt**
+
+- Appends two new STRING outputs: `desired_pose_prompt` (single) and
+  `batch_desired_pose_prompt` (ordered list aligned with `batch_pose_image`).
+  The previous eight port indices and legacy eight-port API types are unchanged.
+- Calculates a ready-to-use English pose-transfer instruction from the current
+  desired 3D keypoints, limb bends, relative ground proximity, body and head
+  orientation, projected left/right/up/down/depth and actual output camera.
+- Uses optional pupil and eye-contour landmarks to estimate eye glance relative
+  to the head; does not claim exact eye fixation or infer hidden details.
+- No new Python dependencies, external AI or model downloads.
+- Connect the desired `pose_image` to Qwen `image_1`, the single selected identity
+  image to `image_2`, and the new STRING to the text encoder prompt.
+  For batch rendering connect the three corresponding batch outputs.
+- The prompt defaults to a single full-body illustration on a light cream
+  background, preserving identity and visual appearance from the reference.
+  Pose output images, framing, original camera prompts and existing widgets
+  are unchanged. Classification is heuristic, not biomechanical validation.
 
 **2.15.11 — Orbit mouse sensitivity**
 
@@ -352,7 +423,7 @@ The Wiki covers installation, camera/reference modes, 3D editing, Local orbit, p
 
 **2.9.4 — Synchronized batch pose inspection and paired outputs:**
 - Current follows the live azimuth/elevation during batch inspection; Desired projects from the same camera and displays the inverse angles in its title. Drag an empty canvas in any of the three panes; the selected batch and canonical pose do not change. Lock orbit freezes the overview only. Existing Front Lock target rotation remains independent.
-- Output order: image, prompt, batch_image, batch_prompt, suggested_steps, pose_image, pose_data, batch_pose_image. The three batch lists have identical length and selection order. Each character-sheet batch image uses its own selected angle's full-resolution crop, including optional actual opposite views or mirrored fallback; a regular image is repeated. Differently sized crops remain individual IMAGE list items.
+- Output order: image, prompt, batch_image, batch_prompt, suggested_steps, pose_image, pose_data, batch_pose_image, desired_pose_prompt, batch_desired_pose_prompt. The four batch lists have identical length and selection order. Each character-sheet batch image uses its own selected angle's full-resolution crop, including optional actual opposite views or mirrored fallback; a regular image is repeated. Differently sized crops remain individual IMAGE list items.
 - **Pose data: JSON/KPS** switches the pose_data output format between a JSON string (default) and the existing POSE_KEYPOINT object. Disconnect pose_data before changing the type.
 - Native node ID is now `ValhallaCameraNativeV3`; known saved workflow ports migrate by name and type, with existing JSON/KPS connections inferring the format. Old API clients and workflows wired to both legacy pose-data outputs retain a deprecated v2 compatibility node rather than losing wires. For that exceptional case, use a new v3 node for the new features.
 - No new Python dependencies. Cache-isolated assets: `frontend_294/v294/`.
@@ -595,7 +666,7 @@ fingertips/knuckles are already placed, missing intervening finger joints are
 interpolated from them in 3D; existing points are not changed. The display
 filter remains independent. No extra model or dependency required.
 
-This release uses frontend_21511/v21511/. Restart ComfyUI and verify v2.15.11
+This release uses frontend_21519/v21519/. Restart ComfyUI and verify v2.15.19
 in the native node title and frontend console. Editor headers intentionally omit the release number.
 
 **2.1.0 (retained):** Three equal-size viewports in 3D reference mode, compact header
@@ -611,7 +682,7 @@ The compact initial node and saved per-mode sizes remain.
 
 The node provides an image-based, model-independent orbit camera editor.
 It **does not load or apply LoRAs**, nor reconstruct unseen sides of a subject.
-It produces the camera prompt for the selected LoRA protocol.
+In 2D it produces the camera prompt for the selected LoRA protocol; in 3D it describes the Desired XYZ pose, viewing angle and gaze in English.
 
 ## Install
 
@@ -689,7 +760,7 @@ Click **ⓘ Info** in the toolbar for the in-node help dialog, controls, output 
   numeric strings to integer overrides. The queue serializer independently
   guarantees an INT value. The display-only camera editor no longer persists
   a placeholder in workflow widget values. No workflow recreation is needed.
-- Click the Copy button to copy the live prompt.
+- To inspect the generated prompt, connect the STRING output to an external text preview node.
 - Native technical widgets (azimuth, elevation, framing, pivot, snapping and batch JSON) are hidden but remain serialized. Framing is controlled by the editor dropdown.
 
 In **2D reference mode**, with the internal **snap_to_lora** setting on (default), a free drag previews continuously and the
@@ -747,8 +818,11 @@ camera change or reset. Clear batch instead resets the camera.
 
 Selections are stored per LoRA profile in the hidden JSON widget
 `batch_angles`, in the order they were selected. If no cells are selected,
-`batch_prompt` returns a one-item list containing the current prompt.
-`prompt` always returns only the current angle, regardless of the batch.
+`batch_prompt` returns a one-item list: in 2D, the current LoRA prompt;
+in 3D, the desired pose-transfer prompt at the profile's Reset camera angle.
+The corresponding `batch_pose_image` uses that virtual reset angle and centered pivot.
+The single `prompt` and `pose_image` retain the actual current/Desired view,
+regardless of the batch. The source identity image selection remains unchanged.
 
 Connect **batch_prompt** (STRING list) to the native Qwen 2.1 Edit node's `prompt` input and **batch_image** (IMAGE list) to its reference image input. The encoder receives each string
 separately; upstream single-item inputs are repeated automatically by ComfyUI.
@@ -963,7 +1037,11 @@ to corresponding downstream inputs for ComfyUI list mapping.
 They are aligned in exactly the same selection order: one reference IMAGE,
 prompt and projected pose per selected angle. Regular input images repeat;
 character sheets yield the corresponding real or mirrored crop at its original
-size. With no selected angles, each list contains one current-angle item. The single-view pose image uses the physical camera angle; explicitly selected batch images use their selected LoRA angles,
+size. With no selected angles, each list contains one item. In 3D the pose image
+and pose-transfer prompt use the profile's Reset camera angle and centered pivot;
+the source identity image still uses the current reference selection. The
+single-view pose image uses the physical/Desired camera angle; explicitly selected
+batch images use their selected LoRA angles,
 not the free inspection angle. When 2D mode is active, the pose outputs are an
 empty black image / empty pose and a matching list of empty images.
 
@@ -983,7 +1061,7 @@ an additional conversion. Standard OpenPose anatomical topology is fixed:
 arbitrary extra joints are not understood by standard pose conditioners.
 Anima may return low-confidence or absent joints; edit or manually restore them.
 
-Framing still changes only the LoRA prompt; it does not crop the skeleton.
+In 2D, framing changes the LoRA prompt; it does not crop the skeleton.
 Imported detector coordinates scale to a 768-pixel long edge, retaining the
 source aspect ratio, and the initial target adds horizontal padding when
 necessary. Manual JSON imports support 64–2048 pixels per dimension; very large
@@ -1002,13 +1080,15 @@ and camera prompt, not a generated character photograph.
   `pose_enabled` (BOOLEAN), `pose_json` (STRING).
 - OUTPUT (top to bottom):
   1. `image` (IMAGE)
-  2. `prompt` (STRING)
+  2. `prompt` (STRING, LoRA in 2D; biomechanics in 3D)
   3. `batch_image` (IMAGE list, one reference per selected angle)
-  4. `batch_prompt` (STRING list)
+  4. `batch_prompt` (STRING list, same mode as prompt)
   5. `suggested_steps` (INT)
   6. `pose_image` (IMAGE, current camera pose)
   7. `pose_data` (STRING JSON or POSE_KEYPOINT; use Pose data button)
   8. `batch_pose_image` (IMAGE list, aligned with batch_image and batch_prompt)
+  9. `desired_pose_prompt` (STRING, complete Qwen edit instruction for image1 pose and image2 identity)
+  10. `batch_desired_pose_prompt` (STRING list, aligned with batch_pose_image)
 - Connect `suggested_steps` to KSampler → `steps`. It is a single integer,
   repeated automatically for every item of `batch_prompt`.
 - **v2.9.4 migration:** output positions change as listed above. Known UI workflows migrate to NativeV3 without guessing link types; one former pose-data output selects the corresponding format. Existing NativeV2 API contracts remain executable. Workflows using both old pose-data ports stay on the compatibility node; replace with a new v3 node when ready.

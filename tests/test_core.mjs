@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {suggestedSteps, normalizeStepsOverride, resolveProfile, supportsPose, availablePoses, nearestAngle, camera, projector, imagePlane, pointOnPlane} from "../frontend_21511/v21511/camera_core.js";
+import {suggestedSteps, normalizeStepsOverride, resolveProfile, supportsPose, availablePoses, nearestAngle, camera, projector, imagePlane, pointOnPlane} from "../frontend_21519/v21519/camera_core.js";
 const profiles=JSON.parse(readFileSync(new URL("../web/camera_lora_profiles.json",import.meta.url))).profiles;
 assert.equal(resolveProfile(profiles[0],90,60,"close_up").prompt,"<mva> right side view, high-angle shot close-up");
 assert.equal(resolveProfile(profiles[1],135,-30,"wide_shot").prompt,"<qma> back-right quarter view low-angle shot wide shot");

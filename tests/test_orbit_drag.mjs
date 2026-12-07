@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import {camera,projector,add,mul,wrap} from "../frontend_21511/v21511/camera_core.js";
-import {beginOrbitDrag,orbitDragAngles,orbitDragFactor,orbitSensitivity} from "../frontend_21511/v21511/orbit_drag.js";
+import {camera,projector,add,mul,wrap} from "../frontend_21519/v21519/camera_core.js";
+import {beginOrbitDrag,orbitDragAngles,orbitDragFactor,orbitSensitivity} from "../frontend_21519/v21519/orbit_drag.js";
 const near=(x,y,tol=1e-6)=>assert(Math.abs(x-y)<tol,`${x} != ${y}`);
 function infoFor(target,zoom,w,h,viewerAz,viewerEl){
  const viewer=camera(viewerAz,viewerEl,7.41);

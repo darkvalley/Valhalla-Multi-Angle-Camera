@@ -1,14 +1,14 @@
 // Dependency-free UI interaction regression. Simulates native DOM, Canvas,
 // pointer events and download/file input flows without a browser binary.
 import assert from "node:assert/strict";
-import {openPoseEditor} from "../frontend_21511/v21511/pose_editor.js";
-import {renderCameraViews} from "../frontend_21511/v21511/camera_renderer.js";
-import {presetPose,posePoint,poseViewport,projectPose,BODY} from "../frontend_21511/v21511/pose_core.js";
-import {catalogPose,groundPose,poseWithRecord} from "../frontend_21511/v21511/pose_catalog.js";
-import {projectionGeometry,cameraBasis,transform,multiply,rotateTarget} from "../frontend_21511/v21511/pose_rotation.js";
-import {configurePoseLibrary,savePoseRecord} from "../frontend_21511/v21511/pose_library.js";
-import {personSelection,rotateSelection,selectionId} from "../frontend_21511/v21511/pose_selection.js";
-import {applyAnatomicalGuide} from "../frontend_21511/v21511/pose_anatomy.js";
+import {openPoseEditor} from "../frontend_21519/v21519/pose_editor.js";
+import {renderCameraViews} from "../frontend_21519/v21519/camera_renderer.js";
+import {presetPose,posePoint,poseViewport,projectPose,BODY} from "../frontend_21519/v21519/pose_core.js";
+import {catalogPose,groundPose,poseWithRecord} from "../frontend_21519/v21519/pose_catalog.js";
+import {projectionGeometry,cameraBasis,transform,multiply,rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
+import {configurePoseLibrary,savePoseRecord} from "../frontend_21519/v21519/pose_library.js";
+import {personSelection,rotateSelection,selectionId} from "../frontend_21519/v21519/pose_selection.js";
+import {applyAnatomicalGuide} from "../frontend_21519/v21519/pose_anatomy.js";
 import {readFileSync} from "node:fs";
 const ctx={
   drawCount:0,globalAlpha:1,fillStyle:"",strokeStyle:"",

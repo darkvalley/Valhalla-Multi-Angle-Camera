@@ -136,19 +136,19 @@ class CharacterSheetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Connect image or character_sheet"): node.compose()
         for angle in [0,45,90,180,270,315]:
             output=node.compose(character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=angle,elevation=-30)
-            self.assertEqual(len(output["result"]),8)
+            self.assertEqual(len(output["result"]),10)
             selected=select_view(self.config,angle)
             self.assertEqual(json.loads(output["ui"]["character_sheet_view"][0]),selected)
             self.assertEqual(output["ui"]["camera_preview"][0]["shape"],list(self.sheet.shape))
             np.testing.assert_array_equal(output["result"][0].data,crop_reference(self.sheet,selected).data)
-            self.assertEqual(output["result"][5:],("pose","json","batch"))
+            self.assertEqual(output["result"][5:8],("pose","json","batch"))
         ordinary=Tensor(np.zeros((1,2,3,3)))
         self.assertIs(node.compose(image=ordinary)["result"][0],ordinary)
         self.assertNotIn("character_sheet_view",node.compose(image=ordinary)["ui"])
         # Both sockets: sheet wins; a locked target camera never changes the
         # input azimuth that represents the Front/reference camera.
         out=node.compose(image=ordinary,character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=45,
-                         pose_enabled=True,pose_json='{"valhalla_pose":{"target_camera":{"azimuth":180}}}')
+                         pose_enabled=True,pose_json=json.dumps({"people":[{"pose_keypoints_2d":[0,0,0]*18}],"valhalla_pose":{"target_camera":{"azimuth":180}}}))
         np.testing.assert_array_equal(out["result"][0].data,crop_reference(self.sheet,select_view(self.config,45)).data)
         self.assertEqual(pose.call_args.args[2]["azimuth"],45)
     @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))

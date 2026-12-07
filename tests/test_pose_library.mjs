@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import {PRESET_CATALOG,CATEGORIES,catalogPose,groundPose,poseWithRecord} from "../frontend_21511/v21511/pose_catalog.js";
-import {configurePoseLibrary,listPoseRecords,savePoseRecord,saveDefaults} from "../frontend_21511/v21511/pose_library.js";
-import {normalizePose,presetPose,BODY,GROUPS} from "../frontend_21511/v21511/pose_core.js";
-import {personSelection,translateSelection,landmarkXYZ,splitSelection} from "../frontend_21511/v21511/pose_selection.js";
-import {projectionGeometry} from "../frontend_21511/v21511/pose_rotation.js";
-import {applyAnatomicalGuide} from "../frontend_21511/v21511/pose_anatomy.js";
-import {graphRow} from "../frontend_21511/v21511/pose_graph.js";
+import {PRESET_CATALOG,CATEGORIES,catalogPose,groundPose,poseWithRecord} from "../frontend_21519/v21519/pose_catalog.js";
+import {configurePoseLibrary,listPoseRecords,savePoseRecord,saveDefaults} from "../frontend_21519/v21519/pose_library.js";
+import {normalizePose,presetPose,BODY,GROUPS} from "../frontend_21519/v21519/pose_core.js";
+import {personSelection,translateSelection,landmarkXYZ,splitSelection} from "../frontend_21519/v21519/pose_selection.js";
+import {projectionGeometry} from "../frontend_21519/v21519/pose_rotation.js";
+import {applyAnatomicalGuide} from "../frontend_21519/v21519/pose_anatomy.js";
+import {graphRow} from "../frontend_21519/v21519/pose_graph.js";
 assert.equal(PRESET_CATALOG.length,371);
 for(const record of PRESET_CATALOG){
   assert(CATEGORIES.includes(record.category));

@@ -148,7 +148,7 @@ def parse_pose(raw):
     return (w,h,result,rotation) if rotation is not None else (w,h,result)
 
 
-def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5):
+def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5, *, clip=True):
     """Project the canonical 3D landmarks, including rigid target rotation."""
     w,h,people,*tail = pose
     rotation=tail[0] if tail else None
@@ -178,7 +178,7 @@ def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5):
         x,y=x-cx,y-cy
         u=w/2+scale*(basis[0]*x+basis[1]*y+basis[2]*z)
         v=h/2+scale*(basis[3]*x+basis[4]*y+basis[5]*z)
-        if not (0<=u<w and 0<=v<h):
+        if clip and not (0<=u<w and 0<=v<h):
             return (0.,0.,0.)
         return (round(u,5),round(v,5),c)
     output=[]
@@ -190,6 +190,55 @@ def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5):
             person["valhalla_custom"]={"points":[{"id":q["id"],"point":point((q["x"],q["y"],1),q["z"])} for q in custom["points"]],"links":custom["links"]}
         output.append(person)
     return {"canvas_width":w,"canvas_height":h,"people":output}
+
+
+def fit_transfer_pose(payload):
+    """Enlarge tiny single-character projections without distorting XYZ angles.
+
+    Keep normal-sized projections unchanged. Transform every active landmark
+    (including connected custom points) together so IMAGE and pose_data agree.
+    Intentional multi-person compositions retain their existing framing.
+    """
+    if len(payload["people"]) != 1:
+        return payload
+    w,h = payload["canvas_width"],payload["canvas_height"]
+    person = payload["people"][0]
+    arrays = [person.get(key) for key in ["pose_keypoints_2d"]+[key for key,_ in EXTRAS]]
+    graph = person.get("valhalla_custom",{})
+    linked = {endpoint for edge in graph.get("links",[]) for endpoint in edge}
+    custom = [q for q in graph.get("points",[]) if "custom:"+str(q["id"]) in linked]
+    points = [(a[i],a[i+1]) for a in arrays if a for i in range(0,len(a),3) if a[i+2]>0]
+    points.extend(q["point"][:2] for q in custom if q["point"][2]>0)
+    if not points:
+        return payload
+    left,right = min(p[0] for p in points),max(p[0] for p in points)
+    top,bottom = min(p[1] for p in points),max(p[1] for p in points)
+    coverage=max((right-left)/w,(bottom-top)/h)
+    outside=left<8 or top<8 or right>w-8 or bottom>h-8
+    if not outside and coverage>=.60:
+        return payload
+    if coverage<1e-6:
+        return payload
+    factor=min(.82/coverage,4.0)
+    cx,cy=(left+right)/2,(top+bottom)/2
+    def transform(x,y,c):
+        if c<=0:
+            return (0.,0.,0.)
+        x,y=round(w/2+(x-cx)*factor,5),round(h/2+(y-cy)*factor,5)
+        return (x,y,c) if 0<=x<w and 0<=y<h else (0.,0.,0.)
+    for key in ["pose_keypoints_2d"]+[key for key,_ in EXTRAS]:
+        a=person.get(key)
+        if a:
+            person[key]=_flatten([transform(*a[i:i+3]) for i in range(0,len(a),3)])
+    for q in graph.get("points",[]):
+        q["point"]=transform(*q["point"])
+    return payload
+
+def project_transfer_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5):
+    """Project one subject for image-edit conditioning, avoiding tiny guides."""
+    single=len(pose[2])==1
+    payload=project_pose(pose,azimuth,elevation,pivot_x,pivot_y,clip=not single)
+    return fit_transfer_pose(payload) if single else payload
 
 
 def render_pose_image(payload):
@@ -268,15 +317,8 @@ def render_pose_image(payload):
     return torch.from_numpy(np.asarray(im,dtype=np.float32)/255).unsqueeze(0)
 
 
-def pose_outputs(raw, enabled, current, batch, pivot_x, pivot_y):
-    if not enabled or not raw or not raw.strip():
-        empty={"canvas_width":512,"canvas_height":512,"people":[]}
-        image=render_pose_image(empty)
-        return image,json.dumps(empty),empty,[image for _ in batch]
-    pose=parse_pose(raw)
-    # A locked Front keeps the reference and prompt at the generation angle.
-    # The independent Desired camera may view the fixed world pose from another
-    # angle. Legacy metadata without the orbit marker already has a baked matrix.
+def resolve_target_camera(raw):
+    """Read the actual orbit camera, not the inverse displayed title."""
     target=None
     data=json.loads(raw)
     if isinstance(data,list) and len(data)==1:data=data[0]
@@ -288,16 +330,34 @@ def pose_outputs(raw, enabled, current, batch, pivot_x, pivot_y):
                 target={"azimuth":a%360,"elevation":max(-90,min(90,e))}
         except (KeyError,TypeError,ValueError,OverflowError):
             pass
+    return target
+
+
+def pose_outputs(raw, enabled, current, batch, pivot_x, pivot_y):
+    if not enabled or not raw or not raw.strip():
+        empty={"canvas_width":512,"canvas_height":512,"people":[]}
+        image=render_pose_image(empty)
+        return image,json.dumps(empty),empty,[image for _ in batch]
+    pose=parse_pose(raw)
+    # A locked Front keeps the reference and prompt at the generation angle.
+    # The independent Desired camera may view the fixed world pose from another
+    # angle. Legacy metadata without the orbit marker already has a baked matrix.
+    target=resolve_target_camera(raw)
     cache={}
     def view(entry):
         # The Desired title alone shows inverse angles. Project from the
         # actual Orbit camera, exactly as the frontend does.
-        key = (entry["azimuth"] % 360, entry["elevation"])
+        # A virtual reset supplies its own centered pivot. Other views
+        # retain the current editor pivot, including explicit batch entries.
+        pivot = entry.get("pivot", {})
+        px, py = pivot.get("x", pivot_x), pivot.get("y", pivot_y)
+        key = (entry["azimuth"] % 360, entry["elevation"], px, py)
         if key not in cache:
-            payload = project_pose(pose,*key,pivot_x,pivot_y)
+            payload = project_transfer_pose(pose,*key)
             cache[key] = (render_pose_image(payload),payload)
         return cache[key]
     image,payload=view(target or current)
-    # With no selected batch angles, node.py passes the exact current object
-    # as the one-element fallback. Explicit batch views remain world angles.
+    # Explicit batch entries and the virtual reset entry remain world angles.
+    # An older direct caller passing the identical current object still gets
+    # the current Desired target as its fallback.
     return image,json.dumps(payload,separators=(",",":")),payload,[view(target if target and entry is current else entry)[0] for entry in batch]

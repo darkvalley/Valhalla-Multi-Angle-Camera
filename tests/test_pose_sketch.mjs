@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import {presetPose,projectPose,poseViewport} from "../frontend_21511/v21511/pose_core.js";
-import {projectionGeometry,rotateTarget} from "../frontend_21511/v21511/pose_rotation.js";
-import {applyRegionPreset} from "../frontend_21511/v21511/pose_presets.js";
-import {sketchGeometry,drawPoseSketch} from "../frontend_21511/v21511/pose_sketch.js";
-import {sketchProfile,migrateSketchSettings,updateSketchProfile,SKETCH_COLORS} from "../frontend_21511/v21511/sketch_profiles.js";
+import {presetPose,projectPose,poseViewport} from "../frontend_21519/v21519/pose_core.js";
+import {projectionGeometry,rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
+import {applyRegionPreset} from "../frontend_21519/v21519/pose_presets.js";
+import {sketchGeometry,drawPoseSketch} from "../frontend_21519/v21519/pose_sketch.js";
+import {sketchProfile,migrateSketchSettings,updateSketchProfile,SKETCH_COLORS} from "../frontend_21519/v21519/sketch_profiles.js";
 const p=presetPose("standing");applyRegionPreset(p,0,"right_hand","peace");
 const make=(pose,az,el,style)=>{const projection=projectionGeometry(pose,az,el),g=poseViewport(350,400,{canvas_width:projection.width,canvas_height:projection.height});return sketchGeometry(pose,projection,g,style);};
 const f=make(p,0,0),m=make(p,0,0,{0:{width:180}});

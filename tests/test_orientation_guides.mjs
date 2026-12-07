@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {renderInlinePose} from "../frontend_21511/v21511/pose_inline.js";
-import {renderCameraViews} from "../frontend_21511/v21511/camera_renderer.js";
-import {normalizePose,presetPose} from "../frontend_21511/v21511/pose_core.js";
-import {projectionGeometry,screenPoint,rotateTarget} from "../frontend_21511/v21511/pose_rotation.js";
+import {renderInlinePose} from "../frontend_21519/v21519/pose_inline.js";
+import {renderCameraViews} from "../frontend_21519/v21519/camera_renderer.js";
+import {normalizePose,presetPose} from "../frontend_21519/v21519/pose_core.js";
+import {projectionGeometry,screenPoint,rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
 globalThis.window={devicePixelRatio:1};
 const pose=normalizePose(presetPose("standing")),original=JSON.stringify(pose);
 function canvas(){

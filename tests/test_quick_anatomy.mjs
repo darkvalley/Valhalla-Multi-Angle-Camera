@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import {BODY,GROUPS,presetPose,normalizePose,pointDepth,setPointDepth} from "../frontend_21511/v21511/pose_core.js";
-import {applyRegionPreset,regionOptions,worldPoint,add,sub,mul,dot,cross,norm,unit} from "../frontend_21511/v21511/pose_presets.js";
-import {detailPreviewData} from "../frontend_21511/v21511/pose_detail_gallery.js";
-import {cameraBasis,transform,multiply} from "../frontend_21511/v21511/pose_rotation.js";
+import {BODY,GROUPS,presetPose,normalizePose,pointDepth,setPointDepth} from "../frontend_21519/v21519/pose_core.js";
+import {applyRegionPreset,regionOptions,worldPoint,add,sub,mul,dot,cross,norm,unit} from "../frontend_21519/v21519/pose_presets.js";
+import {detailPreviewData} from "../frontend_21519/v21519/pose_detail_gallery.js";
+import {cameraBasis,transform,multiply} from "../frontend_21519/v21519/pose_rotation.js";
 const T=1e-6,near=(a,b,m="numeric mismatch",tol=T)=>assert(Math.abs(a-b)<tol,m+": "+a+" != "+b);
 const same=(a,b,m)=>a.forEach((v,i)=>near(v,b[i],m));
 const pt=(p,j,key=BODY)=>worldPoint(p,0,key,j);

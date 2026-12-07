@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import {BODY,EXTRAS,presetPose,normalizePose,posePoint,pointDepth,addDetailGuide,removePoint} from "../frontend_21511/v21511/pose_core.js";
-import {CUSTOM,ref,graphRow,addFreePoint,connectPoints} from "../frontend_21511/v21511/pose_graph.js";
-import {distalRefs,distalSelection,selectionId,landmarkXYZ,translateSelection,splitSelection,poseSelection,groundEntirePose} from "../frontend_21511/v21511/pose_selection.js";
-import {projectionGeometry,inverseDelta,rotateTarget} from "../frontend_21511/v21511/pose_rotation.js";
-import {groundY,snapCoordinate} from "../frontend_21511/v21511/pose_ground.js";
+import {BODY,EXTRAS,presetPose,normalizePose,posePoint,pointDepth,addDetailGuide,removePoint} from "../frontend_21519/v21519/pose_core.js";
+import {CUSTOM,ref,graphRow,addFreePoint,connectPoints} from "../frontend_21519/v21519/pose_graph.js";
+import {distalRefs,distalSelection,selectionId,landmarkXYZ,translateSelection,splitSelection,poseSelection,groundEntirePose} from "../frontend_21519/v21519/pose_selection.js";
+import {projectionGeometry,inverseDelta,rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
+import {groundY,snapCoordinate} from "../frontend_21519/v21519/pose_ground.js";
 const handR="hand_right_keypoints_2d",handL="hand_left_keypoints_2d",footR="foot_right_keypoints_2d",footL="foot_left_keypoints_2d",face="face_keypoints_2d";
 const range=(key,start,end)=>Array.from({length:end-start+1},(_,i)=>ref(key,start+i));
 const equalSet=(got,want)=>assert.deepEqual(new Set(got),new Set(want));

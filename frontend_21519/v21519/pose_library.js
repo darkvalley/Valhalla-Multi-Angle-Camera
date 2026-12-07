@@ -3,7 +3,7 @@ import {PRESET_CATALOG,CATEGORIES,poseWithRecord} from "./pose_catalog.js";
 import {projectionGeometry} from "./pose_rotation.js";
 import {poseHistoryShortcut,ownsPoseFocus} from "./pose_history.js";
 
-const PATH="/valhalla/multi-angle-camera/v21511/pose-library";
+const PATH="/valhalla/multi-angle-camera/v21519/pose-library";
 const LEGACY="valhalla.multiAngle.poseLibrary.v1";
 let fetchApi=(url,options)=>fetch(url,options), cache=[], presetCache=PRESET_CATALOG, favorites=new Set(), migrated=false, migration=null;
 export function configurePoseLibrary(fetcher){fetchApi=fetcher;cache=[];presetCache=PRESET_CATALOG;favorites=new Set();migrated=false;migration=null;}
@@ -88,8 +88,8 @@ export function downloadPose(pose){
   return filename;
 }
 function styles(){
-  if(document.getElementById?.("vmac-pose-library-styles-v21511"))return;
-  const s=el("style");s.id="vmac-pose-library-styles-v21511";s.textContent=`
+  if(document.getElementById?.("vmac-pose-library-styles-v21519"))return;
+  const s=el("style");s.id="vmac-pose-library-styles-v21519";s.textContent=`
     dialog.vmac-library-dialog{box-sizing:border-box;width:min(1080px,95vw);max-height:90dvh;padding:20px;border:1px solid #61768c;border-radius:12px;background:#172231;color:#e3edf6;font:15px system-ui,sans-serif;box-shadow:0 20px 70px #000b;overflow:auto}
     .vmac-library-dialog::backdrop{background:#07101bd9}
     .vmac-library-dialog *{box-sizing:border-box}

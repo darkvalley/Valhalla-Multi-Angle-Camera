@@ -33,6 +33,7 @@ export const POSE_DATA_TYPES=Object.freeze(["STRING","POSE_KEYPOINT","STRING,POS
 export const CAMERA_OUTPUTS = Object.freeze([
   ["image","IMAGE"],["prompt","STRING"],["batch_image","IMAGE"],["batch_prompt","STRING"],
   ["suggested_steps","INT"],["pose_image","IMAGE"],["pose_data","STRING"],["batch_pose_image","IMAGE"],
+  ["desired_pose_prompt","STRING"],["batch_desired_pose_prompt","STRING"],
 ].map(Object.freeze));
 export const PREVIOUS_OUTPUTS = Object.freeze([
   ["image","IMAGE"],["prompt","STRING"],["batch_prompt","STRING"],["suggested_steps","INT"],
@@ -49,8 +50,11 @@ const equalId = (a, b) => a != null && b != null && String(a) === String(b);
 const matches = (slots, schema) =>
   slots.length === schema.length && schema.every(([name, type], i) =>
     slots[i]?.name === name && slots[i]?.type === type);
-const matchesCurrent=slots=>Array.isArray(slots)&&slots.length===CAMERA_OUTPUTS.length&&CAMERA_OUTPUTS.every(([name,type],i)=>
+const matchesNative=(slots,schema)=>Array.isArray(slots)&&slots.length===schema.length&&schema.every(([name,type],i)=>
   slots[i]?.name===name&&(name==="pose_data"?POSE_DATA_TYPES.includes(slots[i]?.type):slots[i]?.type===type));
+const OLD_NATIVE_OUTPUTS=CAMERA_OUTPUTS.slice(0,8);
+const matchesCurrent=slots=>matchesNative(slots,CAMERA_OUTPUTS);
+const matchesOldNative=slots=>matchesNative(slots,OLD_NATIVE_OUTPUTS);
 const linkInfo = (raw) => Array.isArray(raw)
   ? {raw, id:raw[0], origin:raw[1], slot:raw[2], type:raw[5],
      setSlot(i){raw[2] = i;}}
@@ -63,12 +67,12 @@ const newSlot = (name,type) => {
   return CAMERA_OUTPUTS.findIndex(([n,t])=>n===name&&t===type);
 };
 const knownSlot=slot=>LEGACY.some(([name,type])=>slot?.name===name&&slot?.type===type);
-const isHybrid=slots=>[PRE_POSE,PREVIOUS_OUTPUTS,CAMERA_OUTPUTS].some(prefix=>slots.length>prefix.length
-  && (prefix===CAMERA_OUTPUTS?matchesCurrent(slots.slice(0,prefix.length)):matches(slots.slice(0,prefix.length),prefix))
+const isHybrid=slots=>[PRE_POSE,PREVIOUS_OUTPUTS,OLD_NATIVE_OUTPUTS,CAMERA_OUTPUTS].some(prefix=>slots.length>prefix.length
+  && (prefix===CAMERA_OUTPUTS||prefix===OLD_NATIVE_OUTPUTS?matchesNative(slots.slice(0,prefix.length),prefix):matches(slots.slice(0,prefix.length),prefix))
   && slots.slice(prefix.length).every(knownSlot));
 // Older saved layouts are recognized exactly. The mixed current-prefix/old-tail
 // layout is what ComfyUI can produce when restoring a node across a port change.
-const isKnown=slots=>matchesCurrent(slots)||matches(slots,PREVIOUS_OUTPUTS)||matches(slots,PRE_POSE)||matches(slots,LEGACY)
+const isKnown=slots=>matchesCurrent(slots)||matchesOldNative(slots)||matches(slots,PREVIOUS_OUTPUTS)||matches(slots,PRE_POSE)||matches(slots,LEGACY)
   || matches(slots,LEGACY.slice(0,6))||isHybrid(slots);
 
 // This is deliberately a workflow-only fix, applied before LiteGraph configures
@@ -130,6 +134,7 @@ export function repairCameraWorkflowPorts(workflow) {
       const previous=index===6?slots.find(s=>s.name==="pose_data")??slots.find(s=>s.name===(format==="POSE_KEYPOINT"?"pose_kps":"pose_json")):slots.find(s=>s.name===name&&s.type===type);
       const ids=planned.filter(p=>p.index===index).map(p=>p.link.id);
       const slot={...previous,name,type:concreteType,localized_name:previous?.name===name?(previous.localized_name??name):name,links:ids.length?ids:null};
+      if(name==="batch_desired_pose_prompt"&&!previous)slot.shape=6;
       if (Object.hasOwn(slot,"slot_index")) slot.slot_index=index;
       return slot;
     });
@@ -166,7 +171,7 @@ export function prepareCameraNodeConfiguration(node, info) {
   // LiteGraph can merge a restored output array into its existing array,
   // retaining trailing slots. Trim it *before* native configure, after links
   // have been safely remapped. Do not call removeOutput (disconnects links
-  // and shifts origin slots again). Current valid eight-slot nodes are untouched.
+  // and shifts origin slots again). Current valid ten-slot nodes are untouched.
   if(Array.isArray(node.outputs)&&node.outputs.length>CAMERA_OUTPUTS.length){
     node.outputs.splice(CAMERA_OUTPUTS.length);
     if(!report.nodes)report.nodes=1;
