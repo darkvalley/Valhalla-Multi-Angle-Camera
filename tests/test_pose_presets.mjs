@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {BODY,presetPose,normalizePose,projectPose,posePoint} from "../frontend_21519/v21519/pose_core.js";
-import {applyRegionPreset,anatomicalRegion,regionRefs,regionOptions,worldPoint,norm,sub} from "../frontend_21519/v21519/pose_presets.js";
-import {addFreePoint,connectPoints,graphRow} from "../frontend_21519/v21519/pose_graph.js";
-import {rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
+import {BODY,presetPose,normalizePose,projectPose,posePoint} from "../frontend_21542/v21542/pose_core.js";
+import {applyRegionPreset,anatomicalRegion,regionRefs,regionOptions,worldPoint,norm,sub} from "../frontend_21542/v21542/pose_presets.js";
+import {addFreePoint,connectPoints,graphRow} from "../frontend_21542/v21542/pose_graph.js";
+import {rotateTarget} from "../frontend_21542/v21542/pose_rotation.js";
 const hand="hand_right_keypoints_2d",left="hand_left_keypoints_2d";
 const base=presetPose("standing"),wrist=worldPoint(base,0,BODY,4),other=JSON.stringify(base.people[0]);
 assert.equal(anatomicalRegion(base,0,hand,8),"right_hand");

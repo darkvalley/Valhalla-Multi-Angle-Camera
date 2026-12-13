@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {syncCameraWidgetWidth} from "../frontend_21519/v21519/camera_core.js";
+import {syncCameraWidgetWidth} from "../frontend_21542/v21542/camera_core.js";
 
 // DOM host uses (widget.width ?? node.width) minus its own margins.
 const widget={width:480,margin:10,computedHeight:500};

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import {profileFacingPixels,sampleProfileFacing} from "../frontend_21519/v21519/sheet_facing.js";
-import {normalizeMasks,selectSheetView,sheetPoseAzimuth,detectSheetFacing,columnMasks} from "../frontend_21519/v21519/character_sheet.js";
+import {profileFacingPixels,sampleProfileFacing} from "../frontend_21542/v21542/sheet_facing.js";
+import {normalizeMasks,selectSheetView,sheetPoseAzimuth,detectSheetFacing,columnMasks} from "../frontend_21542/v21542/character_sheet.js";
 import {profilePixels} from "./sheet_facing_fixture.mjs";
 for(const [w,h] of [[48,144],[64,192],[83,192]])for(const nose of ["left","right"]){
  const pixels=profilePixels(w,h,{nose});

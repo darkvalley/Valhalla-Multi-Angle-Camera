@@ -1,11 +1,66 @@
+> **v2.15.42 — Effective Batch Counts:** the launcher counts current Desired/current camera as one when no explicit selection exists. Empty camera batches use the current generation camera, including the independent Desired target; Clear batch no longer resets the camera. See [release notes](RELEASE_2.15.42.md).
+
+[Current user manual and Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki) · [GitHub releases](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases) · [Report an issue](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues). Historical sections describe older versions; the v2.15.42 Wiki is the current operating guide.
+
+> **v2.15.41 — P2 Visibility and Projection:** arm-height cues use actual joints and export projections; per-region occlusion estimates use the guide's anatomical volumes; shared local perspective rays support region and limb descriptions. See [release notes](RELEASE_2.15.41.md).
+
+> **v2.15.40 — P1 Spatial Consistency and Camera Height:** independently describe chest, pelvis, face and legs; suppress hidden-eye directives, preserve declared support and separate physical camera height from aim. See [release notes](RELEASE_2.15.40.md).
+
+> **v2.15.39 — Camera Height + Pose Prompt Disambiguation:** drag the gold focus point in Orbit to move camera aim height, and use stronger 3D prompt wording for frontal low poses so legs and torso are interpreted correctly. See [release notes](RELEASE_2.15.39.md).
+
+> **v2.15.38 — Batch Poses:** select saved library poses in a numbered queue, then apply all selected camera angles to each pose in order. The compact node shows live counts. See [release notes](RELEASE_2.15.38.md).
+
+## Batch poses quick start
+
+Open **Start Editor → 3D reference → Batch → Batch poses → Choose from Pose Library…**. The picker starts on Saved poses; built-in library presets are available through the source filter. Click cards in order, then Apply selection. Use the up/down arrows to reorder, × to remove one pose and Clear poses to return to the current Desired. Choose camera angles normally. In Output, the frame selector and contact sheet identify the pose and camera. Each pose runs through the complete ordered camera list before the next pose. The selection is persisted by library ID in the existing workflow batch settings; it resolves the latest saved version at execution. The original Desired and library records are not overwritten. All selected poses share the active generation camera, projection, gaze and conditioning settings, while retaining their individual geometry and support contacts. See the release notes for defaults, limits and output semantics.
+
+> **v2.15.37 — Artifact Prevention:** select the actual conditioning representation and skeleton opacity in Output. All 3D pose prompts now explicitly isolate guide colors, outlines and markings from appearance. See [release notes](RELEASE_2.15.37.md).
+>
+> **v2.15.36 — Five Findings Fix:** consistent multi-person prompts, natural occlusion, per-segment camera geometry, perspective editing and additional anatomy warnings. See [release notes](RELEASE_2.15.36.md).
+
+## v2.15.37 conditioning controls
+
+Open Start Editor → Output → Conditioning output. Choose **Colored Combined** (compatibility default), **Neutral Combined** (achromatic skeleton with gray anatomical volumes), **Volume Only** (no joint markings), or **Skeleton Only** (colored depth-aware OpenPose guide). Skeleton opacity 0–100% changes exported pigment, not editor colors or geometry. For combined modes 0% equals Volume Only; for Skeleton Only 0% is black. Opacity is disabled in Volume Only. Actual output and contact sheet show the selected conditioning frame. Skeleton/Volume inspection choices do not change output. Settings are serialized in pose JSON. All six ports and batch ordering remain unchanged. The optional third reference is for anatomical proportions, not pose or appearance. To isolate guide color artifacts, compare Colored Combined, Neutral Combined and Volume Only using identical inputs, seed, camera and model settings. No model-specific compatibility or elimination of generated artifacts is guaranteed.
+
+Older sections below record historical changes; the v2.15.37 output contract supersedes legacy port descriptions.
+
+> **v2.15.32:** Start Editor, batch gaze, per-landmark support and installation-wide view defaults. See [release notes](RELEASE_2.15.32.md).
+
+## v2.15.29 — Anatomical Surface Rendering (P0)
+
+- `batch_pose_image` now uses anatomical ellipsoids ported from the existing `pose_sketch.js` geometry (default width 100%). The head, neck, rib cage, waist, pelvis, limbs, palms, fingers and feet have separate solid volumes. Canonical masses are built once from original XYZ landmarks and projected with the existing camera/Facing Lock matrices for every frame.
+- Analytic orthographic ray/ellipsoid intersections give the front surface depth at every covered pixel, including axial views. The combined image uses a shared surface visibility buffer and anatomical surface ownership; colored OpenPose strokes are composited as surface decals instead of additively blending independent images. A hidden limb cannot show through a different foreground anatomical group. This is still procedural ellipsoid geometry, not a detailed human mesh.
+- Transfer fitting scales X, Y, Z, custom and detail depths together. The optional `valhalla_camera_depth.projection` metadata stores the projection and canonical masses for reproducible rendering; the existing OpenPose arrays and camera-depth rows retain their schema. JSON/KPS switching and all six native outputs remain in place.
+- Camera behavior, pose editing, generated prompts and character-sheet crop logic remain unchanged. The frontend preview is still its existing vector renderer; its width/color and depth-shading preferences remain preview-only. Per-frame auto-fit and depth normalization remain enabled. No new dependencies are required.
+
+For a clean installation, close ComfyUI, move the current node folder outside `custom_nodes`, extract the replacement folder, and restart. Confirm editor version 2.15.29 and make sure there is only one camera-node installation.
+
+## v2.15.28 — reduced output ports
+
+The active NativeV3 node now exposes exactly six outputs in this order: `batch_image`, `batch_prompt`, `suggested_steps`, `pose_data`, `batch_pose_image`, `batch_desired_pose_prompt`. `batch_pose_image` retains the combined Pose + Volume rendering and Facing Lock projection from v2.15.27. On workflow load, recognized saved output layouts are repaired by name, including duplicate old sockets; connections to intentionally removed outputs are disconnected, not reassigned. Back up your workflow before opening and saving it. NativeV2 and legacy API aliases retain their historical contracts. Raw NativeV3 API prompts must use the new numeric slots (0–5). No additional dependencies.
+
+Historical notes below describe their respective older releases.
+
+## v2.15.27 — Fixed-axis Facing Lock
+
+With Facing Lock enabled, relative elevation is applied about the locked horizontal axis before azimuth. This preserves the vertical component of the facing direction at rear views (AZ 180, EL 0/30/60/90) and all other azimuths. This is a fixed-axis turntable mode, not a conventional spherical camera orbit: at side angles elevation includes screen roll and at rear angles positive elevation looks from the opposite vertical side. The same transform is used for preview, batch pose RGB, JSON and pose prompts. The world floor and original pose are unchanged. Clearing the last batch cell returns the locked preview to relative zero.
+
+## v2.15.27 — Facing Lock
+
+In Desired, orient the camera until the desired facing and horizon are visible. Click **Facing** to save that exact view as the batch origin. The Desired header reports the inverse camera angles (e.g. AZ 325 / EL -50 corresponds to actual Orbit AZ 35 / EL +50). Batch AZ 0 / EL 0 now uses the locked view; other angles are relative rotations around its camera frame, not sums of Euler angles. **Batch view** opens a relative preview at zero; select batch cells to inspect their relative angles, or drag empty space in Desired for inspection. **Normal view** returns to the ordinary absolute inspection camera. Click Facing again to unlock. The lock persists in the workflow pose JSON. Single pose outputs and reference sheet crop selection retain their existing semantics. Both batch pose images and batch pose JSON use the same composed camera basis; generated batch pose descriptions follow it. An empty batch uses relative zero. The editor's ground remains the world ground; no physical pose or joints are changed by the lock.
+
+The active frontend has 13 outputs, matching the backend. Old 15-port workflows migrate retained links by name; disconnect retired mannequin links before upgrading. No extra dependencies.
+
 # Valhalla Multi-Angle Camera
-Version 2.15.19 — standalone ComfyUI custom node.
+Version 2.15.21 — standalone ComfyUI custom node.
 
-**[Complete illustrated-by-workflow user manual and feature index → GitHub Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki)**
+**2.15.21 — camera-space depth shading in pose outputs**
 
-The Wiki covers installation, camera/reference modes, 3D editing, Local orbit, pose library, batch outputs, profiles, examples and troubleshooting. [Browse the versioned documentation source](docs/wiki/Home.md).
+- `pose_image` and `batch_pose_image` render the original OpenPose RGB topology with depth-dependent brightness (40–100% of each color), interpolated along limbs. A per-pixel depth buffer draws nearer landmarks/segments over farther ones, based on the actual projected camera, including target rotation and all facial/hand/foot/custom landmarks.
+- `pose_data` keeps the standard 2D coordinates/confidences and includes `valhalla_camera_depth` (larger Z = nearer; rows aligned with landmarks). New appended list output `batch_pose` provides one JSON string per `batch_pose_image` in the same order. No existing port indices change. No model or prompt changes.
+- This is a depth-shaded skeleton, not a dense human depth map or a guarantee of Qwen pose adherence. No new dependencies or GPU inference.
 
-**2.15.19 — fix node creation before graph attachment**
+**2.15.20 — fix node creation before graph attachment**
 
 - Prevent the native LiteGraph factory from querying input connections when computing initial dimensions before graph attachment.
 - Treat a temporarily detached node as having no resolvable upstream source; guard both native input lookup methods.
@@ -423,7 +478,7 @@ The Wiki covers installation, camera/reference modes, 3D editing, Local orbit, p
 
 **2.9.4 — Synchronized batch pose inspection and paired outputs:**
 - Current follows the live azimuth/elevation during batch inspection; Desired projects from the same camera and displays the inverse angles in its title. Drag an empty canvas in any of the three panes; the selected batch and canonical pose do not change. Lock orbit freezes the overview only. Existing Front Lock target rotation remains independent.
-- Output order: image, prompt, batch_image, batch_prompt, suggested_steps, pose_image, pose_data, batch_pose_image, desired_pose_prompt, batch_desired_pose_prompt. The four batch lists have identical length and selection order. Each character-sheet batch image uses its own selected angle's full-resolution crop, including optional actual opposite views or mirrored fallback; a regular image is repeated. Differently sized crops remain individual IMAGE list items.
+- Output order: image, prompt, batch_image, batch_prompt, suggested_steps, pose_image, pose_data, batch_pose_image, desired_pose_prompt, batch_desired_pose_prompt, batch_pose (appended in v2.15.21). The five batch lists have identical length and selection order. Each character-sheet batch image uses its own selected angle's full-resolution crop, including optional actual opposite views or mirrored fallback; a regular image is repeated. Differently sized crops remain individual IMAGE list items.
 - **Pose data: JSON/KPS** switches the pose_data output format between a JSON string (default) and the existing POSE_KEYPOINT object. Disconnect pose_data before changing the type.
 - Native node ID is now `ValhallaCameraNativeV3`; known saved workflow ports migrate by name and type, with existing JSON/KPS connections inferring the format. Old API clients and workflows wired to both legacy pose-data outputs retain a deprecated v2 compatibility node rather than losing wires. For that exceptional case, use a new v3 node for the new features.
 - No new Python dependencies. Cache-isolated assets: `frontend_294/v294/`.
@@ -666,7 +721,7 @@ fingertips/knuckles are already placed, missing intervening finger joints are
 interpolated from them in 3D; existing points are not changed. The display
 filter remains independent. No extra model or dependency required.
 
-This release uses frontend_21519/v21519/. Restart ComfyUI and verify v2.15.19
+This release uses frontend_21521/v21521/. Restart ComfyUI and verify v2.15.21
 in the native node title and frontend console. Editor headers intentionally omit the release number.
 
 **2.1.0 (retained):** Three equal-size viewports in 3D reference mode, compact header
@@ -740,7 +795,7 @@ Click **ⓘ Info** in the toolbar for the in-node help dialog, controls, output 
   removed, but saved normalized pivot coordinates remain compatible.
 - **Reset camera** resets pose, framing and pivot; it preserves selections
   and independent wheel zoom. **Clear batch** clears the active profile's
-  selection and performs the same camera reset.
+  selection without resetting the camera.
 - Source previews are refreshed automatically from upstream standard or
   Valhalla Local Image Browser previews when available. For arbitrary
   IMAGE-producing nodes execute the node once (partial execution to this output
@@ -802,8 +857,7 @@ orientation or prompt. Pointer cancellation restores the original selection.
 Other framings and profiles are unaffected; previously selected entries
 retain their order and unsupported combinations are skipped.
 **Add current** activates a newly added pose; **Select all shown** activates
-the last newly selected legal pose. Clear batch clears the selected profile's
-poses and resets the camera to that profile's default pose and framing.
+the last newly selected legal pose. Clear batch clears the selected profile's angles without resetting the camera.
 
 Whenever the current profile has a nonempty batch (even with the matrix
 closed), the regular orbit ring and drag handles disappear. Instead, each
@@ -812,15 +866,14 @@ orbit view. Multiple framings at the same AZ/EL share a glyph with a count.
 Dragging empty space in any visible viewport rotates the linked inspection views together unless **Lock orbit** is checked (the two pose panels still rotate together). Front Lock retains its independent target controls. All batch
 camera positions remain fixed relative to the reference image, and the
 active prompt does not change. Removing the final individual selection
-restores the normal orbit controls without moving either view; the last
-inspection angle is retained in Camera Look/Desired until the next deliberate
-camera change or reset. Clear batch instead resets the camera.
+restores the normal orbit controls and the committed generation camera.
+Inspection-only angles are not used for generation. Reset camera remains a separate action.
 
 Selections are stored per LoRA profile in the hidden JSON widget
 `batch_angles`, in the order they were selected. If no cells are selected,
 `batch_prompt` returns a one-item list: in 2D, the current LoRA prompt;
-in 3D, the desired pose-transfer prompt at the profile's Reset camera angle.
-The corresponding `batch_pose_image` uses that virtual reset angle and centered pivot.
+in 3D, the desired pose-transfer prompt at the current generation camera.
+The corresponding `batch_pose_image` uses the same camera, aim and height.
 The single `prompt` and `pose_image` retain the actual current/Desired view,
 regardless of the batch. The source identity image selection remains unchanged.
 
@@ -1089,6 +1142,7 @@ and camera prompt, not a generated character photograph.
   8. `batch_pose_image` (IMAGE list, aligned with batch_image and batch_prompt)
   9. `desired_pose_prompt` (STRING, complete Qwen edit instruction for image1 pose and image2 identity)
   10. `batch_desired_pose_prompt` (STRING list, aligned with batch_pose_image)
+  11. `batch_pose` (STRING list of projected OpenPose JSON, including camera-relative depth, aligned with batch_pose_image)
 - Connect `suggested_steps` to KSampler → `steps`. It is a single integer,
   repeated automatically for every item of `batch_prompt`.
 - **v2.9.4 migration:** output positions change as listed above. Known UI workflows migrate to NativeV3 without guessing link types; one former pose-data output selects the corresponding format. Existing NativeV2 API contracts remain executable. Workflows using both old pose-data ports stay on the compatibility node; replace with a new v3 node when ready.
@@ -1153,3 +1207,113 @@ The pose editor and spatial projection are original Valhalla implementations.
 ## Feature requests
 
 Have an idea for a new feature, an improvement or a custom node? [Submit a request on Ko-fi](https://ko-fi.com/darkvalley/commissions?commissionAlias=c667d6fbec#buyShopCommissionModal). Requests are optional and handled separately from the free MIT-licensed node. The same link is available in the Info popup.
+
+### Desired Pose depth shading
+Enable **Sketch**, then **Depth shading** in the sketch controls. Body volumes are drawn far-to-near in camera space, with nearer volumes brighter. The option is saved in the workflow view preferences and also applies in the advanced Pose Composer. The Sketch setting remains display-only. Exported RGB skeletons now have independent camera-space depth shading in v2.15.21; coordinates and prompts are unchanged.
+
+## v2.15.30 — P1 anatomy and camera controls
+
+The visible node still has the six batch-oriented outputs introduced in v2.15.28.
+No external model or Python dependency is needed for the conditioning renderer.
+In 3D mode, the two control bars directly below the three pose panels include:
+
+- **Bone Lock OFF/ON**: capture the existing canonical COCO-18 body lengths
+  (including shoulder, hip and torso cross-braces). Single body-joint drags are
+  projected onto the locked length constraints. Unreachable or invalid edits are
+  rejected; group moves/rotations must preserve the locked lengths. Detail
+  landmarks follow the body anchors. This does not automatically repair an
+  already malformed skeleton or enforce all anatomical joint limits. Unlock
+  before changing topology, loading a different skeleton, or changing lengths.
+- **Volume Lock OFF/ON**: save the current canonical landmarks and width as a
+  separate reference. Freeze every anatomical ellipsoid's radii while letting
+  its center and orientation follow the pose. Use a single enclosing 3D sphere
+  for the batch framing, rather than a separate 2D fit per angle. For best
+  continuity enable Bone Lock as well: otherwise stretching a bone can create
+  a mismatch with the frozen masses. Unlock to edit the body width or topology.
+- **Anatomy check**: non-destructive warning for collapsed body bones and >12%
+  bilateral differences in arm/leg lengths. Orange joint rings appear in the
+  editable Desired view. Hover over the warning text for the measurements.
+  The threshold is a diagnostic heuristic, not a medical assessment or an
+  exhaustive joint-limit check. Existing asymmetry is not corrected silently.
+- **Facing Lock** + **3D orbit**: retain the locked Desired camera as AZ 0 / EL 0
+  and rotate about that local frame with conventional elevation. A 90-degree
+  elevation is overhead relative to the locked plane at every azimuth. This
+  replaces the fixed-axis calculation by default, including older facing data
+  without an explicit mode. Select **Fixed axis (legacy)** to reproduce the
+  v2.15.27–29 projection. The blue world-axis arrow may change direction in a
+  true orbit; its underlying world direction is not changed. **Roll °** rotates
+  the image plane without changing the viewing direction; roll 0 keeps the
+  original locked reference at relative 0/0.
+- **Output preview**: select a batch entry and view the actual Python-generated
+  conditioning PNG in the Desired panel, without running Qwen. Click **Edit
+  pose** to return to the responsive editable view. The PNG is the same render
+  as the execution path for the committed editor pose and selected batch entry
+  (quantized to 8-bit RGB). The editable canvas is still a lightweight vector
+  preview, not a live per-pixel rasterizer. If an automatic pose detector is
+  about to replace the saved pose, queue the detector first.
+- Existing **Depth shading** and **Width** controls now affect backend output.
+  Turning shading off keeps volume and occlusion but removes depth-dependent
+  brightness. A volume lock overrides the width setting until unlocked.
+
+The locks and render settings are saved in `valhalla_pose.anatomy_options` in
+workflow pose JSON. Camera mode and roll are stored in `batch_facing`.
+The optional `/output-preview` route uses the same pose_outputs renderer as the
+node. No GitHub publication or workflow schema/port migration is required.
+
+### Regression tests
+
+`python -m unittest discover -s tests -p 'test_*.py'` and `node tests/test_p1.mjs`.
+Optional real browser fixture: `python tests/test_p1_browser.py` (Playwright and
+Chromium, local HTTP access needed). This browser test is not a runtime dependency.
+
+
+## v2.15.32 — P2 perspective, ground contact and batch diagnostics
+
+Three controls in the 3D toolbar extend the existing P0/P1 renderer. The six
+public output ports are unchanged. Existing saved poses default to orthographic
+projection and legacy automatic posture/support inference until explicitly edited.
+
+- **Orthographic / Perspective**: choose how `batch_pose_image` is rendered.
+  Perspective uses a real pinhole camera for both landmarks and ray–ellipsoid
+  surface intersections, including occlusion and colored pose strokes. Select
+  a FOV of 20–80 degrees (default 40). A camera-invariant enclosing sphere
+  frames the pose for all views at the same lens setting; it does not change
+  canonical XYZ coordinates, anatomical masses or bone lengths. The editable
+  vector canvas remains orthographic for interactive editing. Select **Output
+  preview** to inspect the exact perspective output for each selected batch
+  entry before running the downstream image model. FOV refers to the rendered
+  square canvas, not the character-sheet crop.
+- **Ground contact**: expand the panel, choose the character, physical posture
+  and support surface, then check the declared contact parts (pelvis, back,
+  chest, head, left/right hands, feet, knees or elbows). Auto/Auto preserves
+  the old heuristic; explicit posture/support replaces that inference in the
+  generated pose prompts. For a low seated body with feet extended and pelvis
+  as the only support: Seated / Ground / Pelvis, feet unchecked. Airborne
+  automatically sets support to None. Support and contacts are annotations,
+  not a collision solver, inverse kinematics or a command to move joints;
+  currently one declared support-surface type per character is supported.
+  Existing editor grounding commands remain explicit separate operations.
+  A custom downstream prompt must be updated by its author if it does not
+  consume either generated pose-prompt output.
+- **Batch diagnostics**: render and export a JSON report for the current batch
+  without executing Qwen. The report includes selection order, requested
+  angles, actual camera direction in world coordinates, effective elevation,
+  camera basis, lens and distance, scale, canvas, foreground bounds and
+  coverage, camera depths, bone lengths, reprojection error, declared support
+  landmarks, and anatomy/clipping warnings. It does not evaluate generated
+  Qwen images. Execution also returns the per-frame report as UI metadata.
+  The exact output preview displays a compact summary for the selected frame;
+  the full report is exported on request. The report renders one frame at a
+  time to bound memory. This uses the local ComfyUI server only.
+
+The settings are stored under `valhalla_pose.anatomy_options`:
+`projection_mode`, `fov`, `ground_contacts` (ordered per character). Each
+contact row contains `posture`, `support`, `contacts`. Explicit contact metadata
+is also included in the exported pose_data. Perspective pose_data contains
+screen-space XY plus camera-space Z and projection parameters, so recover
+physical XYZ via inverse pinhole projection before comparing bone lengths.
+The report uses that inverse projection for its round-trip error; contact
+landmark heights and canonical lengths are independent of the selected camera.
+
+Tests: `python -m pytest -q tests`, `node tests/test_p2.mjs`,
+`node tests/test_p1_controls.mjs`. No new runtime dependencies.

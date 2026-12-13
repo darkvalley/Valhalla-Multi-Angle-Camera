@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {ADULT_SEGMENTS} from "../frontend_21519/v21519/adult_skeleton.js";
-import {PRESET_CATALOG,poseWithRecord,groundPose} from "../frontend_21519/v21519/pose_catalog.js";
-import {BODY,GROUPS,pointDepth,normalizePose,projectPose} from "../frontend_21519/v21519/pose_core.js";
-import {projectionGeometry} from "../frontend_21519/v21519/pose_rotation.js";
+import {ADULT_SEGMENTS} from "../frontend_21542/v21542/adult_skeleton.js";
+import {PRESET_CATALOG,poseWithRecord,groundPose} from "../frontend_21542/v21542/pose_catalog.js";
+import {BODY,GROUPS,pointDepth,normalizePose,projectPose} from "../frontend_21542/v21542/pose_core.js";
+import {projectionGeometry} from "../frontend_21542/v21542/pose_rotation.js";
 const seed=JSON.parse(fs.readFileSync(new URL("../pose_library_presets.json",import.meta.url),"utf8"));
 const newRecords=PRESET_CATALOG.filter(r=>r.key.startsWith("original-activity-"));
 assert.equal(newRecords.length,91);

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {ADULT_SEGMENTS} from "../frontend_21519/v21519/adult_skeleton.js";
-import {PRESET_CATALOG,CATEGORIES,poseWithRecord,groundPose} from "../frontend_21519/v21519/pose_catalog.js";
-import {BODY,GROUPS,pointDepth,normalizePose} from "../frontend_21519/v21519/pose_core.js";
+import {ADULT_SEGMENTS} from "../frontend_21542/v21542/adult_skeleton.js";
+import {PRESET_CATALOG,CATEGORIES,poseWithRecord,groundPose} from "../frontend_21542/v21542/pose_catalog.js";
+import {BODY,GROUPS,pointDepth,normalizePose} from "../frontend_21542/v21542/pose_core.js";
 const seed=JSON.parse(fs.readFileSync(new URL("../pose_library_presets.json",import.meta.url),"utf8"));
 assert.equal(seed.length,371);
 assert.equal(new Set(seed.map(p=>p.id)).size,371);

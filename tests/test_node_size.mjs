@@ -56,10 +56,10 @@ try {
   await writeFile(join(tmp,"scripts","api.js"),
     'export const api={fetchApi:()=>globalThis.__vmacCatalogResponse};');
   await mkdir(join(tmp,"extensions"),{recursive:true});
-  await cp(new URL("../frontend_21519/",import.meta.url),join(tmp,"extensions","camera"),{recursive:true});
-  await import(pathToFileURL(join(tmp,"extensions","camera","v21519","valhalla_multi_angle.js")).href);
+  await cp(new URL("../frontend_21542/",import.meta.url),join(tmp,"extensions","camera"),{recursive:true});
+  await import(pathToFileURL(join(tmp,"extensions","camera","v21542","valhalla_multi_angle.js")).href);
   // A second URL importing the same release must register exactly once.
-  await import(pathToFileURL(join(tmp,"extensions","camera","v21519","valhalla_multi_angle.js")).href+"?duplicate=1");
+  await import(pathToFileURL(join(tmp,"extensions","camera","v21542","valhalla_multi_angle.js")).href+"?duplicate=1");
   assert.equal(globalThis.__vmacSizeRegistrationCount,1);
   const ext=globalThis.__vmacSizeExtension;
   class NativeNode {
@@ -120,7 +120,7 @@ try {
     return n;
   }
   const dimensions=n=>Array.from(n.size);
-  const {cameraNodeControlRects,cameraNodeControlHit}=await import(pathToFileURL(join(tmp,"extensions","camera","v21519","camera_node_controls.js")).href);
+  const {cameraNodeControlRects,cameraNodeControlHit}=await import(pathToFileURL(join(tmp,"extensions","camera","v21542","camera_node_controls.js")).href);
   {
     const n=make();await tick();flushLayout();
     n.pos=[180,330];n.getConnectionPos=(isInput,i)=>[n.pos[0]+n.size[0]-10,n.pos[1]+18+24*i];
@@ -168,7 +168,7 @@ try {
   flushLayout();
   assert.deepEqual(fresh.computeSize(),[560,490]);
   assert.deepEqual(landscape.computeSize(),[980,640]);
-  releaseCatalog({ok:true,json:async()=>({...raw,filename:"camera_lora_profiles.json",warnings:[],node_version:"2.15.19",node_type:"ValhallaCameraNativeV3"})});
+  releaseCatalog({ok:true,json:async()=>({...raw,filename:"camera_lora_profiles.json",warnings:[],node_version:"2.15.42",node_type:"ValhallaCameraNativeV3"})});
   await tick();await tick();
   // A late reflow after addDOMWidget must not replace the intended size.
   fresh.setSize([360,1040]);landscape.setSize([390,1170]);
@@ -177,8 +177,8 @@ try {
   for(const [node,size] of [[fresh,[560,490]],[landscape,[980,640]],[portrait,[620,860]],
     [pending,[835,695]],[legacy,[560,490]],[direct,[780,900]]]){
     assert.ok(node._vmac,"real editor must attach");
-    assert.equal(node._vmac.root.className,"vmac-native-v21519");
-    assert.equal(node._vmac.root.dataset.release,"2.15.19");
+    assert.equal(node._vmac.root.className,"vmac-native-v21542");
+    assert.equal(node._vmac.root.dataset.release,"2.15.42");
     assert.equal(node.editorAttachments,1);
     assert.deepEqual(dimensions(node),size,"DOM-widget attachment must not overwrite geometry");
     assert.deepEqual(node.serialize().size,size);
@@ -210,7 +210,7 @@ try {
   // Preserve 2.8.3's compact geometry even when the host reports
   // stale/misleading allocations. Only a connected editor may expand
   // visually, and the display must remain independently bounded.
-  const rootStyle=document.getElementById("valhalla-mac-style-v21519").textContent;
+  const rootStyle=document.getElementById("valhalla-mac-style-v21542").textContent;
   assert.match(rootStyle,/height:var\(--vmac-display-height,112px\); max-height:none/);
   assert.equal(freshEditor.options.margin,undefined);
   const hostileWrapper={classList:{contains:c=>c==="dom-widget"},clientHeight:2500};
@@ -261,7 +261,7 @@ try {
   assert.deepEqual(intentionalWide.serialize().size,[960,640]);
   assert.deepEqual(manualWide.serialize().size,[960,640]);
   const switchRoot=fresh._vmac.root;
-  assert.equal(switchRoot.dataset.release,"2.15.19");
+  assert.equal(switchRoot.dataset.release,"2.15.42");
   const titleGroup=switchRoot.children[0].children[0];
   const viewRow=switchRoot.children.find(el=>el.className==="vmac-views");
   assert(titleGroup.children[0].textContent.endsWith("2D REFERENCE"));
@@ -493,7 +493,7 @@ try {
     const facing=scan(batchNode._vmac.root,e=>e.attributes?.["aria-label"]==="Reverse Current pose facing");
     assert(facing&&!facing.hidden);
     const before=batchNode.properties.vmac_source_pose;
-    const {referenceHeading}=await import(pathToFileURL(join(tmp,"extensions","camera","v21519","pose_orientation.js")).href);
+    const {referenceHeading}=await import(pathToFileURL(join(tmp,"extensions","camera","v21542","pose_orientation.js")).href);
     facing.dispatch("click");drawNode(batchNode);
     const after=batchNode.properties.vmac_source_pose;
     assert.notEqual(after,before);
@@ -535,7 +535,7 @@ try {
   console.log("PASS: actual mode switch, source/desired persistence, independent mode sizes and legacy placeholder migration");
   const detectedNode=make();await tick();flushLayout();
   detectedNode.inputs=[{name:"image",link:1},{name:"pose_input",link:2}];await connectReference(detectedNode);
-  const {presetPose,addDetailGuide,projectPose}=await import(pathToFileURL(join(tmp,"extensions","camera","v21519","pose_core.js")).href);
+  const {presetPose,addDetailGuide,projectPose}=await import(pathToFileURL(join(tmp,"extensions","camera","v21542","pose_core.js")).href);
   const external=presetPose("standing");addDetailGuide(external,0,"face_keypoints_2d");
   const packet={source:external,desired:external,label:"Anima WholeBody-133",frames:1,signature:"detector-a"};
   const msg={pose_detection:[JSON.stringify(packet)]};
@@ -808,7 +808,7 @@ try {
   // camera/Desired. Shift-click Step forward follows the current crop's nose.
   {
     const st=sheetNode._vmac, BODY="pose_keypoints_2d";
-    const {presetPose,posePoint}=await import(pathToFileURL(join(tmp,"extensions","camera","v21519","pose_core.js")).href);
+    const {presetPose,posePoint}=await import(pathToFileURL(join(tmp,"extensions","camera","v21542","pose_core.js")).href);
     const oldSource=sheetNode.properties.vmac_source_pose,oldDesired=sheetWidgets("pose_json").value,oldMasks=sheetWidgets("character_masks").value;
     const saved=presetPose("standing");saved.valhalla_pose.rotation=[-1,0,0,0,1,0,0,0,-1];
     const response=globalThis.__vmacCatalogResponse;
@@ -822,7 +822,7 @@ try {
     // No click on the facing override and no camera-dependent pose rebake.
     {
       const {profilePixels}=await import("./sheet_facing_fixture.mjs");
-      const {sketchGeometry}=await import(pathToFileURL(join(tmp,"extensions","camera","v21519","pose_sketch.js")).href);
+      const {sketchGeometry}=await import(pathToFileURL(join(tmp,"extensions","camera","v21542","pose_sketch.js")).href);
       const context=Element.prototype.getContext;
       Element.prototype.getContext=function(){
         const ctx=context.call(this);
@@ -1085,7 +1085,7 @@ try {
   const sensitivityIndex=sensitivityParent.children.findIndex(c=>c.children?.includes(sensitivity));
   assert.equal(sensitivityParent.children[sensitivityIndex-1].className,"vmac-sketch-options");
   const setSensitivity=n=>{sensitivity.value=String(n);sensitivity.dispatch("input");};
-  const {camera:orbitCamera}=await import(pathToFileURL(join(tmp,"extensions","camera","v21519","camera_core.js")).href);
+  const {camera:orbitCamera}=await import(pathToFileURL(join(tmp,"extensions","camera","v21542","camera_core.js")).href);
   const preciseDrag=(a,e)=>{
     const info=linked._vmac.info,from=info.handles.camera,to=info.project(orbitCamera(a,e,2.6,info.target).position);
     const rect=orbit.getBoundingClientRect(),toClient=p=>[rect.left+p[0]*rect.width/(orbit.clientWidth||rect.width),rect.top+p[1]*rect.height/(orbit.clientHeight||rect.height)];
@@ -1344,7 +1344,7 @@ try {
   gs.currentPosePanel.draw=p=>{cPaints++;return currentView=gc(p);};
   gs.desiredPosePanel.draw=p=>{dPaints++;return desiredView=gd(p);};
   const angle=[gw("azimuth").value,gw("elevation").value],originalCurrent=gestureNode.properties.vmac_source_pose,originalDesired=gw("pose_json").value;
-  const {cameraBasis}=await import(pathToFileURL(join(tmp,"extensions","camera","v21519","pose_rotation.js")).href);
+  const {cameraBasis}=await import(pathToFileURL(join(tmp,"extensions","camera","v21542","pose_rotation.js")).href);
   const assertWorldAxes=()=>{
     const expected=cameraBasis(desiredView.az,desiredView.el);
     expected.forEach((v,i)=>{

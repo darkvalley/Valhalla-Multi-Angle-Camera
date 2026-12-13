@@ -5,6 +5,7 @@ import math
 import re
 from pathlib import Path
 from string import Formatter
+from .camera_height import read_height, shifted_basis, effective_elevation, target_text, height_text
 
 PROFILE_PATH = Path(__file__).parent / "web" / "camera_lora_profiles.json"
 FIELDS = {"trigger", "azimuth", "elevation", "framing"}
@@ -161,6 +162,8 @@ def nearest_angle(value, options, circular=False):
     return min(map(int, options), key=lambda a: (distance(a), a))
 
 
+
+
 def resolve_camera(profile_name, azimuth, elevation, framing, pivot_x=0.5, pivot_y=0.5, steps_override=0, subject_description=""):
     p = PROFILES[profile_name]
     az = nearest_angle(azimuth, p["azimuth"], circular=True)
@@ -189,6 +192,8 @@ def resolve_camera(profile_name, azimuth, elevation, framing, pivot_x=0.5, pivot
     description = str(subject_description or "").strip() if p.get("requires_subject_description") else ""
     if description:
         prompt = f"{prompt} {description}"
+    aim = target_text(float(pivot_y))
+    if aim: prompt = f"{prompt} {aim}"
     return {
         "schema": "valhalla_multi_angle_camera_v1",
         "profile_id": p["id"], "profile_name": p["name"],
@@ -215,6 +220,23 @@ def resolve_camera(profile_name, azimuth, elevation, framing, pivot_x=0.5, pivot
     }
 
 
+def camera_height_config(profile_name, config, height):
+    from .pose_core import camera_basis
+    if not height:return config
+    effective=effective_elevation(shifted_basis(camera_basis(config["azimuth"],config["elevation"]),height)[0])
+    pivot=config.get("pivot",{})
+    # The profile command is snapped to the closest supported effective angle.
+    actual=resolve_camera(profile_name,config["azimuth"],effective,config["framing"],pivot.get("x",.5),pivot.get("y",.5),subject_description=config.get("subject_description",""))
+    direction=lambda e: -1 if e<-2 else 1 if e>2 else 0
+    compatible=direction(actual["elevation"])==direction(effective) and abs(actual["elevation"]-effective)<=15
+    # Never append a conflicting free-form low/high-angle instruction to a
+    # discrete eye-level (or otherwise incompatible) LoRA token.
+    result={**config,"camera_height":height,"effective_elevation":effective,"profile_effective_elevation":actual["elevation"],"prompt":actual["prompt"]}
+    if compatible:result["prompt"]+=" "+height_text(height,effective)
+    else:result["camera_height_warning"]="Requested height is outside the profile's supported angle vocabulary; 2D uses the nearest supported command. 3D uses exact geometry."
+    return result
+
+
 def resolve_batch(profile_name, batch_angles, current):
     """The list order is the selection order. Never concatenate independent prompts."""
     p = PROFILES[profile_name]
@@ -230,6 +252,7 @@ def resolve_batch(profile_name, batch_angles, current):
     valid_count = len(available_poses(p))
     if len(entries) > valid_count:
         raise ValueError(f"Batch exceeds available profile combinations ({valid_count}).")
+    height=read_height(batch_angles)
     selected = []
     seen = set()
     for entry in entries:
@@ -242,8 +265,11 @@ def resolve_batch(profile_name, batch_angles, current):
         if key in seen:
             continue
         seen.add(key)
-        prompt = resolve_camera(profile_name, az, el, frame, subject_description=current.get("subject_description",""))["prompt"]
-        selected.append(dict(azimuth=az, elevation=el, framing=frame, prompt=prompt))
+        resolved = resolve_camera(profile_name,az,el,frame,current.get("pivot",{}).get("x",.5),current.get("pivot",{}).get("y",.5),subject_description=current.get("subject_description",""))
+        prompt=camera_height_config(profile_name,resolved,height)["prompt"]
+        selected.append(dict(azimuth=az,elevation=el,framing=frame,prompt=prompt,**({"camera_height":height} if height else {})))
     if not selected:
-        selected.append({key: current[key] for key in ("azimuth", "elevation", "framing", "prompt")})
+        resolved=current if not height or current.get("camera_height")==height else camera_height_config(profile_name,current,height)
+        selected.append({key: resolved[key] for key in ("azimuth", "elevation", "framing", "prompt")})
+        if height:selected[-1]["camera_height"]=height
     return selected

@@ -55,7 +55,7 @@ class AutoFacingTests(unittest.TestCase):
             self.assertIsNone(profile_facing_pixels(profile(**opt)))
         self.assertIsNone(profile_facing_pixels(np.zeros((192,64,4),dtype=np.uint8)))
 
-    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))
+    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch",["json"],"volume","combined"))
     def test_headless_compose_corrects_wrong_side_before_crop_and_batch(self, _pose):
         pixels=profile()
         # Four independently mapped full-height cards. Third is a known
@@ -73,7 +73,7 @@ class AutoFacingTests(unittest.TestCase):
         batch=json.dumps({p["id"]:[{"azimuth":a,"elevation":0,"framing":"normal"} for a in (90,270,0)]})
         camera=ValhallaMultiAngleCamera()
         camera.save_preview=lambda image:{}
-        result=camera.compose(character_sheet=sheet,character_masks=json.dumps(cfg),azimuth=270,batch_angles=batch)
+        result=camera._compose_full(character_sheet=sheet,character_masks=json.dumps(cfg),azimuth=270,batch_angles=batch)
         selected=json.loads(result["ui"]["character_sheet_view"][0])
         self.assertFalse(selected["mirrored"])
         expected=sheet.data[:,:,128:192,:]
@@ -86,6 +86,6 @@ class AutoFacingTests(unittest.TestCase):
         chosen,detected=resolve_sheet_facing(sheet,manual)
         self.assertIsNone(detected)
         self.assertEqual(chosen,manual)
-        out=camera.compose(character_sheet=sheet,character_masks=json.dumps(manual),azimuth=270)
+        out=camera._compose_full(character_sheet=sheet,character_masks=json.dumps(manual),azimuth=270)
         self.assertTrue(json.loads(out["ui"]["character_sheet_view"][0])["mirrored"])
         np.testing.assert_array_equal(out["result"][0].data,expected[:,:,::-1,:])

@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-from Valhalla_Multi_Angle_Camera.pose_core import parse_pose,project_pose,project_transfer_pose,render_pose_image,pose_outputs
+from Valhalla_Multi_Angle_Camera.pose_core import parse_pose,project_pose,project_transfer_pose,render_pose_image,pose_outputs,render_pose_representations
 from Valhalla_Multi_Angle_Camera.node import ValhallaMultiAngleCamera
 from Valhalla_Multi_Angle_Camera.camera_profiles import PROFILES
 from Valhalla_Multi_Angle_Camera.pose_description import transfer_prompt
@@ -48,7 +48,7 @@ class PoseTests(unittest.TestCase):
                 a[j+1]=384+(a[j+1]-384)*.22
         raw["valhalla_pose"]["depths"][0]=[v*.22 for v in raw["valhalla_pose"]["depths"][0]]
         current={"azimuth":0,"elevation":0}
-        image, as_json, payload, batch=pose_outputs(json.dumps(raw),True,current,[current],.5,.5)
+        image, as_json, payload, batch=pose_outputs(json.dumps(raw),True,current,[current],.5,.5)[:4]
         joints=payload["people"][0]["pose_keypoints_2d"]
         self.assertGreater((max(joints[1::3])-min(joints[1::3]))/768,.60)
         self.assertAlmostEqual((max(joints[1::3])+min(joints[1::3]))/2,384,places=3)
@@ -108,19 +108,19 @@ class PoseTests(unittest.TestCase):
         raw["valhalla_pose"]["rotation"]=[0,-1,0,1,0,0,0,0,1]
         name=next(iter(PROFILES));source=SimpleNamespace(shape=(0,0,0,3))
         camera=ValhallaMultiAngleCamera()
-        at_front=camera.compose(source,name,0,0,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
-        below=camera.compose(source,name,0,-90,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
-        self.assertEqual(at_front[6],project_transfer_pose(parse_pose(raw),0,0))
-        self.assertEqual(below[6],project_transfer_pose(parse_pose(raw),0,-90))
+        at_front=camera._compose_full(source,name,0,0,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
+        below=camera._compose_full(source,name,0,-90,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
+        self.assertEqual(at_front[6],project_transfer_pose(parse_pose(raw),0,0,include_depth=True))
+        self.assertEqual(below[6],project_transfer_pose(parse_pose(raw),0,-90,include_depth=True))
         self.assertNotEqual(at_front[6],below[6])
         self.assertEqual(at_front[6]["canvas_width"],at_front[6]["canvas_height"])
         self.assertTrue(all(c>0 for c in at_front[6]["people"][0]["pose_keypoints_2d"][2::3]))
-        self.assertTrue(np.array_equal(at_front[5],below[7][0]))
-        self.assertFalse(np.array_equal(below[5],below[7][0]))
-        self.assertEqual(json.loads(camera.compose(source,name,0,-90,"normal",pose_enabled=True,pose_json=json.dumps(raw))["result"][6]),below[6])
+        self.assertFalse(np.array_equal(at_front[5],below[7][0]))
+        self.assertTrue(np.array_equal(below[5],below[7][0]))
+        self.assertEqual(json.loads(camera._compose_full(source,name,0,-90,"normal",pose_enabled=True,pose_json=json.dumps(raw))["result"][6]),below[6])
         # Rotating only the target cannot alter the prompt or grouping.
         unrotated=sample()
-        original=camera.compose(source,name,0,-90,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(unrotated))["result"]
+        original=camera._compose_full(source,name,0,-90,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(unrotated))["result"]
         self.assertEqual(original[1],original[8])
         self.assertEqual(below[1],below[8])
         self.assertNotEqual(original[1],below[1])
@@ -133,43 +133,41 @@ class PoseTests(unittest.TestCase):
         raw["valhalla_pose"]["fit_rotation"]=True
         name=next(iter(PROFILES));source=SimpleNamespace(shape=(0,0,0,3))
         camera=ValhallaMultiAngleCamera()
-        result=camera.compose(source,name,0,0,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
-        expected=project_transfer_pose(parse_pose(raw),270,-25)
+        result=camera._compose_full(source,name,0,0,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
+        expected=project_transfer_pose(parse_pose(raw),270,-25,include_depth=True)
         self.assertEqual(result[6],expected)
-        reset=project_transfer_pose(parse_pose(raw),0,0)
-        self.assertTrue(np.array_equal(render_pose_image(reset),result[7][0]))
-        self.assertFalse(np.array_equal(result[5],result[7][0]))
-        self.assertEqual(result[9],[transfer_prompt(raw,0,0)])
+        self.assertTrue(np.array_equal(render_pose_representations(expected)[2],result[7][0]))
+        self.assertTrue(np.array_equal(result[5],result[7][0]))
+        self.assertEqual(result[9],[transfer_prompt(raw,270,-25)])
         legacy=sample()
         legacy["valhalla_pose"]["target_camera"]={"session":"old","azimuth":270,"elevation":-25}
-        original=camera.compose(source,name,0,0,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(legacy))["result"]
+        original=camera._compose_full(source,name,0,0,"normal",pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(legacy))["result"]
         self.assertEqual(original[1],original[8])
         self.assertEqual(result[1],result[8])
         self.assertNotEqual(original[1],result[1]) # independent Desired camera prompt
-        self.assertEqual(original[6],project_transfer_pose(parse_pose(legacy),0,0))
+        self.assertEqual(original[6],project_transfer_pose(parse_pose(legacy),0,0,include_depth=True))
         batch=[{"azimuth":0,"elevation":-30},{"azimuth":90,"elevation":30}]
-        single,_,payload,images=pose_outputs(json.dumps(raw),True,dict(batch[0]),batch,.5,.5)
+        single,_,payload,images=pose_outputs(json.dumps(raw),True,dict(batch[0]),batch,.5,.5,depth_shading=True)[:4]
         self.assertEqual(payload,expected)
         for i,entry in enumerate(batch):
             # Explicit selected batch angles are independent and stable.
-            self.assertTrue(np.array_equal(images[i],render_pose_image(project_transfer_pose(parse_pose(raw),entry["azimuth"],entry["elevation"]))))
+            self.assertTrue(np.array_equal(images[i],render_pose_representations(project_transfer_pose(parse_pose(raw),entry["azimuth"],entry["elevation"],include_depth=True))[2]))
     def test_desired_projection_uses_orbit_angles_not_inverse_title(self):
         raw=sample()
         source=SimpleNamespace(shape=(0,0,0,3))
         camera=ValhallaMultiAngleCamera()
         for a,e,da,de in [(30,30,330,-30),(330,-30,30,30),(0,0,0,0),(180,90,180,-90),(359,-90,1,90)]:
-            result=camera.compose(source,azimuth=a,elevation=e,pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
-            expected=project_transfer_pose(parse_pose(raw),a,e)
+            result=camera._compose_full(source,azimuth=a,elevation=e,pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
+            expected=project_transfer_pose(parse_pose(raw),a,e,include_depth=True)
             self.assertEqual(result[6],expected)
-            self.assertTrue(np.array_equal(result[5],render_pose_image(expected)))
-            reset=project_transfer_pose(parse_pose(raw),0,0)
-            self.assertTrue(np.array_equal(render_pose_image(reset),result[7][0]))
-            self.assertEqual(result[9],[transfer_prompt(raw,0,0)])
-            no_pose=camera.compose(source,azimuth=a,elevation=e)["result"]
+            self.assertTrue(np.array_equal(result[5],render_pose_representations(expected)[2]))
+            self.assertTrue(np.array_equal(render_pose_representations(expected)[2],result[7][0]))
+            self.assertEqual(result[9],[transfer_prompt(raw,a,e)])
+            no_pose=camera._compose_full(source,azimuth=a,elevation=e)["result"]
             self.assertEqual(result[1],result[8])
             self.assertNotEqual(result[1],no_pose[1])
             self.assertEqual(result[3],result[9])
-    def test_virtual_reset_uses_profile_home_and_centered_pivot(self):
+    def test_empty_batch_uses_independent_target_and_preserves_aim(self):
         raw=sample()
         raw["valhalla_pose"]["target_camera"]={"session":"test","view":"orbit","azimuth":270,"elevation":-25}
         raw["valhalla_pose"]["rotation"]=[0,-1,0,1,0,0,0,0,1]
@@ -180,45 +178,45 @@ class PoseTests(unittest.TestCase):
                 home=profile.get("default_pose") or {"azimuth":0,"elevation":0}
                 a,e=home["azimuth"],home["elevation"]
                 args=dict(image=source,lora_profile=name,azimuth=90,elevation=35,pivot_x=.31,pivot_y=.67,pose_enabled=True,pose_json=json.dumps(raw),pose_data_format="KPS")
-                result=camera.compose(**args)["result"]
-                self.assertEqual(result[6],project_transfer_pose(parse_pose(raw),270,-25,.31,.67))
+                result=camera._compose_full(**args)["result"]
+                self.assertEqual(result[6],project_transfer_pose(parse_pose(raw),270,-25,.31,.67,include_depth=True))
                 self.assertEqual(len(result[7]),1)
-                self.assertTrue(np.array_equal(result[7][0],render_pose_image(project_transfer_pose(parse_pose(raw),a,e,.5,.5))))
-                self.assertEqual(result[9],[transfer_prompt(raw,a,e)])
+                self.assertTrue(np.array_equal(result[7][0],render_pose_representations(project_transfer_pose(parse_pose(raw),270,-25,.31,.67,include_depth=True))[2]))
+                self.assertEqual(result[9],[transfer_prompt(raw,270,-25,pivot_x=.31,pivot_y=.67)])
                 self.assertEqual(result[3],result[9])
-                self.assertEqual(result[8],transfer_prompt(raw,270,-25))
+                self.assertEqual(result[8],transfer_prompt(raw,270,-25,pivot_x=.31,pivot_y=.67))
                 self.assertIs(result[2][0],source)
                 self.assertIs(result[0],source)
                 self.assertIn("target_camera",raw["valhalla_pose"])
                 # Camera and pose are not actually reset.
                 self.assertEqual(json.loads(args["pose_json"]),raw)
-                # Same AZ/EL but different pivot must not reuse cached image.
+                # Same AZ/EL must retain the selected aim, including the default batch.
                 unlocked=json.loads(args["pose_json"])
                 del unlocked["valhalla_pose"]["target_camera"]
                 args.update(azimuth=a,elevation=e,pose_json=json.dumps(unlocked))
-                result=camera.compose(**args)["result"]
-                self.assertTrue(np.array_equal(result[7][0],render_pose_image(project_transfer_pose(parse_pose(unlocked),a,e,.5,.5))))
-                self.assertEqual(result[6],project_transfer_pose(parse_pose(unlocked),a,e,.31,.67))
+                result=camera._compose_full(**args)["result"]
+                self.assertTrue(np.array_equal(result[7][0],render_pose_representations(project_transfer_pose(parse_pose(unlocked),a,e,.31,.67,include_depth=True))[2]))
+                self.assertEqual(result[6],project_transfer_pose(parse_pose(unlocked),a,e,.31,.67,include_depth=True))
     def test_empty_batch_for_other_profile_and_explicit_angles(self):
         raw=sample();name=next(iter(PROFILES));profile=PROFILES[name]
         camera=ValhallaMultiAngleCamera();source=SimpleNamespace(shape=(0,0,0,3))
         args=dict(image=source,lora_profile=name,azimuth=90,elevation=30,pose_enabled=True,pose_json=json.dumps(raw))
         for selection in ({profile["id"]:[]},{"other_profile":[{"azimuth":90,"elevation":30,"framing":"normal"}]}):
-            result=camera.compose(**args,batch_angles=json.dumps(selection))["result"]
-            self.assertTrue(np.array_equal(result[7][0],render_pose_image(project_transfer_pose(parse_pose(raw),0,0))))
+            result=camera._compose_full(**args,batch_angles=json.dumps(selection))["result"]
+            self.assertTrue(np.array_equal(result[7][0],render_pose_representations(project_transfer_pose(parse_pose(raw),90,30,include_depth=True))[2]))
         explicit={profile["id"]:[{"azimuth":90,"elevation":30,"framing":"normal"}]}
-        result=camera.compose(**args,batch_angles=json.dumps(explicit))["result"]
-        self.assertTrue(np.array_equal(result[7][0],render_pose_image(project_transfer_pose(parse_pose(raw),90,30))))
+        result=camera._compose_full(**args,batch_angles=json.dumps(explicit))["result"]
+        self.assertTrue(np.array_equal(result[7][0],render_pose_representations(project_transfer_pose(parse_pose(raw),90,30,include_depth=True))[2]))
         self.assertEqual(result[9],[transfer_prompt(raw,90,30)])
 
     def test_batch_alignment_and_original_ports(self):
         raw=sample();name=next(iter(PROFILES));profile=PROFILES[name]
         angles=[{"azimuth":180,"elevation":0,"framing":"normal"},{"azimuth":90,"elevation":0,"framing":"normal"},{"azimuth":90,"elevation":0,"framing":"close_up"}]
         source=SimpleNamespace(shape=(0,0,0,3))
-        result=ValhallaMultiAngleCamera().compose(source,name,90,0,"normal",
+        result=ValhallaMultiAngleCamera()._compose_full(source,name,90,0,"normal",
             batch_angles=json.dumps({profile["id"]:angles}),pose_enabled=True,pose_data_format="KPS",pose_json=json.dumps(raw))["result"]
         self.assertIs(result[0],source)
-        self.assertEqual(len(result),10)
+        self.assertEqual(len(result),13)
         self.assertIn("<image1>",result[8])
         self.assertEqual(len(result[9]),len(result[7]))
         self.assertEqual(result[8],result[9][1])
@@ -232,31 +230,31 @@ class PoseTests(unittest.TestCase):
         self.assertTrue(np.array_equal(result[5],result[7][1]))
         self.assertIs(result[7][1],result[7][2])
         self.assertFalse(np.array_equal(result[7][0],result[7][1]))
-        disabled=ValhallaMultiAngleCamera().compose(source,name,0,0,"normal",pose_data_format="KPS")["result"]
+        disabled=ValhallaMultiAngleCamera()._compose_full(source,name,0,0,"normal",pose_data_format="KPS")["result"]
         self.assertEqual(disabled[6]["people"],[])
         self.assertEqual(disabled[8:10],("",[""]))
         self.assertTrue(disabled[1])
-        pending=ValhallaMultiAngleCamera().compose(source,name,0,0,"normal",pose_enabled=True)["result"]
+        pending=ValhallaMultiAngleCamera()._compose_full(source,name,0,0,"normal",pose_enabled=True)["result"]
         self.assertEqual(pending[1],"")
         self.assertEqual(pending[3],[""])
         self.assertEqual(len(disabled[7]),1)
         self.assertFalse(np.asarray(disabled[5]).any())
-        self.assertEqual(ValhallaMultiAngleCamera.RETURN_NAMES,("image","prompt","batch_image","batch_prompt","suggested_steps","pose_image","pose_data","batch_pose_image","desired_pose_prompt","batch_desired_pose_prompt"))
+        self.assertEqual(ValhallaMultiAngleCamera.RETURN_NAMES,("batch_image","batch_prompt","suggested_steps","pose_data","batch_pose_image","batch_desired_pose_prompt"))
 
     def test_format_toggle_and_legacy_api(self):
         from Valhalla_Multi_Angle_Camera import NODE_CLASS_MAPPINGS
         source=SimpleNamespace(shape=(0,0,0,3))
         camera=ValhallaMultiAngleCamera()
         args=dict(image=source,azimuth=90,pose_enabled=True,pose_json=json.dumps(sample()))
-        as_json=camera.compose(**args,pose_data_format="JSON")["result"]
-        as_kps=camera.compose(**args,pose_data_format="KPS")["result"]
+        as_json=camera._compose_full(**args,pose_data_format="JSON")["result"]
+        as_kps=camera._compose_full(**args,pose_data_format="KPS")["result"]
         self.assertIsInstance(as_json[6],str)
         self.assertIsInstance(as_kps[6],dict)
         self.assertEqual(json.loads(as_json[6]),as_kps[6])
         self.assertEqual(as_json[:5],as_kps[:5])
         self.assertTrue(np.array_equal(as_json[5],as_kps[5]))
         self.assertTrue(np.array_equal(as_json[7][0],as_kps[7][0]))
-        with self.assertRaises(ValueError):camera.compose(**args,pose_data_format="invalid")
+        with self.assertRaises(ValueError):camera._compose_full(**args,pose_data_format="invalid")
         for old_type in ("ValhallaCameraNativeV2","ValhallaMultiAngleCamera"):
             legacy=NODE_CLASS_MAPPINGS[old_type]().compose(**args)["result"]
             self.assertEqual(legacy[:4],(as_json[0],as_json[1],as_json[3],as_json[4]))

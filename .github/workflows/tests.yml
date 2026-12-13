@@ -9,7 +9,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: Valhalla_Multi_Angle_Camera
@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m pip install numpy Pillow aiohttp
+      - run: python -m pip install numpy Pillow aiohttp pytest pytest-subtests
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
       - run: python .github/scripts/verify-release.py
       - run: bash .github/scripts/test.sh

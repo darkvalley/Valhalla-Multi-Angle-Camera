@@ -8,16 +8,16 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin
 
-VERSION = "2.15.19"
+VERSION = "2.15.42"
 NATIVE = "ValhallaCameraNativeV3"
 LEGACY = "ValhallaMultiAngleCamera"
 OLD_LABEL = "Connect IMAGE, then execute node once"
-CURRENT_EXT = "Valhalla.MultiAngleCamera.NativeV3.v21519"
+CURRENT_EXT = "Valhalla.MultiAngleCamera.NativeV3.v21542"
 
 
 def classify(source):
-    if CURRENT_EXT in source and 'const FRONTEND_VERSION="2.15.19"' in source:
-        return "CURRENT 2.15.19"
+    if CURRENT_EXT in source and 'const FRONTEND_VERSION="2.15.42"' in source:
+        return "CURRENT 2.15.42"
     if re.search(r"Valhalla\.MultiAngleCamera\.NativeV[23]\.v[0-9]+", source):
         return "LEGACY: different version of the native camera editor"
     if OLD_LABEL in source:
@@ -77,7 +77,7 @@ def main():
                   "| deprecated:", info.get("deprecated", False))
             if node == NATIVE and (not info or VERSION not in info.get("display_name", "")):
                 healthy = False
-        profiles = get_json(base, "/valhalla/multi-angle-camera/v21519/profiles")
+        profiles = get_json(base, "/valhalla/multi-angle-camera/v21542/profiles")
         print("Backend handshake:", profiles.get("node_version"), profiles.get("node_type"))
         healthy &= profiles.get("node_version") == VERSION and profiles.get("node_type") == NATIVE
     except Exception as exc:
@@ -117,7 +117,7 @@ def main():
     else:
         print("Directory not found - use --custom-nodes to point to the active directory.")
     print("\nResult:", "Current backend and frontend entry found." if healthy else "Current version not fully verified.")
-    print("In ComfyUI, add the non-legacy v2.15.19 node. Its native title and frontend console must include v2.15.19; the editor header intentionally omits the version.")
+    print("In ComfyUI, add the non-legacy v2.15.42 node. Its native title and frontend console must include v2.15.42; the editor header also displays the version.")
     print("The script did not modify, move or delete any files.")
     return 0 if healthy else 1
 

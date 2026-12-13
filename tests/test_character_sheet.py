@@ -72,7 +72,7 @@ class CharacterSheetTests(unittest.TestCase):
                     self.assertEqual(select_view(config,226)["view"],"opposite_side")
                     self.assertEqual(select_view(config,293)["view"],"opposite_three_quarter")
 
-    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))
+    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch",["{}"],"volume","combined"))
     def test_batch_image_order_sizes_mirroring_and_fallback(self, pose):
         camera=ValhallaMultiAngleCamera()
         camera.save_preview=lambda image: {}
@@ -84,7 +84,7 @@ class CharacterSheetTests(unittest.TestCase):
         masks=normalize_masks({"masks":{"front":[0,.1,.18,.9],"three_quarter":[.18,0,.4,1],"side":[.4,.2,.6,.8],"back":[.6,0,.85,1]}})
         for real in (False,True):
             if real:masks["masks"].update({"opposite_side":[.85,0,1,.8],"opposite_three_quarter":[.8,.1,.95,1]})
-            result=camera.compose(character_sheet=self.sheet,character_masks=json.dumps(masks),batch_angles=batch,azimuth=90)["result"]
+            result=camera._compose_full(character_sheet=self.sheet,character_masks=json.dumps(masks),batch_angles=batch,azimuth=90)["result"]
             self.assertEqual(len(result[2]),len(result[3]))
             self.assertEqual(len(result[2]),len(angles))
             for img,(a,e,f) in zip(result[2],angles):
@@ -94,13 +94,13 @@ class CharacterSheetTests(unittest.TestCase):
             self.assertIs(result[2][1],result[0])
             self.assertNotEqual(result[2][0].shape,result[2][1].shape)
             self.assertEqual([(entry["azimuth"],entry["elevation"],entry["framing"]) for entry in pose.call_args.args[3]],angles)
-        fallback=camera.compose(character_sheet=self.sheet,character_masks=json.dumps(masks),azimuth=44)["result"]
+        fallback=camera._compose_full(character_sheet=self.sheet,character_masks=json.dumps(masks),azimuth=44)["result"]
         self.assertEqual(len(fallback[2]),1);self.assertIs(fallback[2][0],fallback[0])
-        pending=camera.compose(character_sheet=self.sheet,character_masks="",batch_angles=batch)["result"]
+        pending=camera._compose_full(character_sheet=self.sheet,character_masks="",batch_angles=batch)["result"]
         self.assertEqual(len(pending[2]),len(angles))
         self.assertTrue(all(img is self.sheet for img in pending[2]))
 
-    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))
+    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch",["{}"],"volume","combined"))
     def test_execution_uses_six_distinct_crops_and_saved_masks(self, pose):
         camera=ValhallaMultiAngleCamera()
         camera.save_preview=lambda image: {}
@@ -108,7 +108,7 @@ class CharacterSheetTests(unittest.TestCase):
         mapping={name:[i/6,0,(i+1)/6,1] for i,name in enumerate(names)}
         config=normalize_masks({"masks":mapping})
         for i,angle in enumerate([0,45,90,180,270,315]):
-            out=camera.compose(character_sheet=self.sheet,character_masks=json.dumps(config),azimuth=angle)
+            out=camera._compose_full(character_sheet=self.sheet,character_masks=json.dumps(config),azimuth=angle)
             view=json.loads(out["ui"]["character_sheet_view"][0])
             self.assertEqual(view["view"],names[i])
             self.assertFalse(view["mirrored"])
@@ -126,46 +126,46 @@ class CharacterSheetTests(unittest.TestCase):
         x0,y0,x1,y1=pixel_bounds(side["mask"],21,9)
         actual=crop_reference(self.sheet,side)
         np.testing.assert_array_equal(actual.data,self.sheet.data[:,y0:y1,x0:x1,:][:,:,::-1,:])
-    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))
+    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch",["{}"],"volume","combined"))
     def test_node_sheet_only_and_existing_contract(self, pose):
         node=ValhallaMultiAngleCamera()
         node.save_preview=lambda image: {"shape":list(image.shape)}
         ports=node.INPUT_TYPES()
         self.assertEqual(ports["optional"]["image"][0],"IMAGE")
         self.assertEqual(ports["optional"]["character_sheet"][0],"IMAGE")
-        with self.assertRaisesRegex(ValueError,"Connect image or character_sheet"): node.compose()
+        with self.assertRaisesRegex(ValueError,"Connect image or character_sheet"): node._compose_full()
         for angle in [0,45,90,180,270,315]:
-            output=node.compose(character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=angle,elevation=-30)
-            self.assertEqual(len(output["result"]),10)
+            output=node._compose_full(character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=angle,elevation=-30)
+            self.assertEqual(len(output["result"]),13)
             selected=select_view(self.config,angle)
             self.assertEqual(json.loads(output["ui"]["character_sheet_view"][0]),selected)
             self.assertEqual(output["ui"]["camera_preview"][0]["shape"],list(self.sheet.shape))
             np.testing.assert_array_equal(output["result"][0].data,crop_reference(self.sheet,selected).data)
             self.assertEqual(output["result"][5:8],("pose","json","batch"))
         ordinary=Tensor(np.zeros((1,2,3,3)))
-        self.assertIs(node.compose(image=ordinary)["result"][0],ordinary)
-        self.assertNotIn("character_sheet_view",node.compose(image=ordinary)["ui"])
+        self.assertIs(node._compose_full(image=ordinary)["result"][0],ordinary)
+        self.assertNotIn("character_sheet_view",node._compose_full(image=ordinary)["ui"])
         # Both sockets: sheet wins; a locked target camera never changes the
         # input azimuth that represents the Front/reference camera.
-        out=node.compose(image=ordinary,character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=45,
+        out=node._compose_full(image=ordinary,character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=45,
                          pose_enabled=True,pose_json=json.dumps({"people":[{"pose_keypoints_2d":[0,0,0]*18}],"valhalla_pose":{"target_camera":{"azimuth":180}}}))
         np.testing.assert_array_equal(out["result"][0].data,crop_reference(self.sheet,select_view(self.config,45)).data)
         self.assertEqual(pose.call_args.args[2]["azimuth"],45)
-    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))
+    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch",["{}"],"volume","combined"))
     @patch("Valhalla_Multi_Angle_Camera.node.normalize_input",side_effect=ValueError("test"))
     def test_detector_receives_front_crop(self, detector, _pose):
         camera=ValhallaMultiAngleCamera()
         camera.save_preview=lambda image: {}
-        camera.compose(character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=180,pose_input={})
+        camera._compose_full(character_sheet=self.sheet,character_masks=json.dumps(self.config),azimuth=180,pose_input={})
         np.testing.assert_array_equal(detector.call_args.args[1].data,crop_reference(self.sheet,select_view(self.config,0)).data)
 
-    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))
+    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch",["{}"],"volume","combined"))
     def test_unmapped_sheet_returns_full_preview_without_guessing_a_crop(self, pose):
         node=ValhallaMultiAngleCamera()
         node.save_preview=lambda image: {"shape":list(image.shape)}
         for raw in ("", '{}', '{"masks":{"front":[0,0,.25,1]}}'):
             self.assertFalse(explicit_masks_complete(raw))
-            output=node.compose(character_sheet=self.sheet,character_masks=raw,azimuth=90,pose_enabled=True)
+            output=node._compose_full(character_sheet=self.sheet,character_masks=raw,azimuth=90,pose_enabled=True)
             self.assertIs(output["result"][0],self.sheet)
             self.assertEqual(output["ui"]["character_sheet_pending"],[True])
             self.assertNotIn("character_sheet_view",output["ui"])

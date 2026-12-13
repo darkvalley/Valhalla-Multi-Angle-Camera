@@ -148,7 +148,35 @@ def parse_pose(raw):
     return (w,h,result,rotation) if rotation is not None else (w,h,result)
 
 
-def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5, *, clip=True):
+def camera_basis(azimuth, elevation):
+    a,e=map(math.radians,(azimuth,elevation))
+    ca,sa,ce,se=math.cos(a),math.sin(a),math.cos(e),math.sin(e)
+    return (ca,0,-sa,sa*se,ce,ca*se,sa*ce,-se,ca*ce)
+
+
+def matrix_multiply(a,b):
+    return tuple(sum(a[3*r+k]*b[3*k+c] for k in range(3)) for r in range(3) for c in range(3))
+
+
+def resolve_batch_facing(raw):
+    """The saved absolute orbit view is the relative batch's zero camera."""
+    data=json.loads(raw) if isinstance(raw,str) else raw
+    if isinstance(data,list) and len(data)==1:data=data[0]
+    facing=data.get("valhalla_pose",{}).get("batch_facing") if isinstance(data,dict) else None
+    if not isinstance(facing,dict):return None
+    a,e=facing.get("azimuth"),facing.get("elevation")
+    if type(a) not in (int,float) or type(e) not in (int,float) or not math.isfinite(a) or not math.isfinite(e) or not -90<=e<=90:return None
+    return {"azimuth":a%360,"elevation":e,**({"mode":facing["mode"]} if facing.get("mode") in ("orbit","fixed") else {}),**({"roll":max(-180,min(180,facing["roll"]))} if type(facing.get("roll")) in (int,float) and math.isfinite(facing["roll"]) else {})}
+
+
+def relative_camera_basis(facing, azimuth, elevation):
+    base=camera_basis(facing["azimuth"],facing["elevation"])
+    relative=matrix_multiply(camera_basis(azimuth,0),camera_basis(0,elevation)) if facing.get("mode")=="fixed" else camera_basis(azimuth,elevation)
+    r=math.radians(facing.get("roll",0)); c,s=math.cos(r),math.sin(r)
+    return matrix_multiply((c,-s,0,s,c,0,0,0,1),matrix_multiply(relative,base))
+
+
+def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5, *, clip=True, include_depth=False, view_basis=None, anatomical_geometry=None, stable_volume_frame=False, perspective_fov=None, camera_height=0):
     """Project the canonical 3D landmarks, including rigid target rotation."""
     w,h,people,*tail = pose
     rotation=tail[0] if tail else None
@@ -156,12 +184,20 @@ def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5, *, clip=T
     a,e = math.radians(azimuth),math.radians(elevation)
     ca,sa,ce,se = math.cos(a),math.sin(a),math.cos(e),math.sin(e)
     cx,cy=w*pivot_x,h*pivot_y
-    basis=[ca,0,-sa,sa*se,ce,ca*se,sa*ce,-se,ca*ce]
+    basis=list(view_basis) if view_basis is not None else [ca,0,-sa,sa*se,ce,ca*se,sa*ce,-se,ca*ce]
+    from .camera_height import shifted_basis
+    basis,distance_factor=shifted_basis(basis,camera_height)
+    basis=list(basis) # JSON/KPS preserve the existing list schema
     scale=1
     if rotation is not None:
         basis=[sum(basis[3*r+k]*rotation[3*k+c] for k in range(3)) for r in range(3) for c in range(3)]
-    if rotation is not None or fit_rotation:
-        radius=0
+    if perspective_fov is not None and (not math.isfinite(perspective_fov) or not 20<=perspective_fov<=80):
+        raise ValueError("Perspective FOV must be 20–80 degrees")
+    if perspective_fov is not None and anatomical_geometry is None:
+        from .anatomical_renderer import geometry_from_pose
+        anatomical_geometry=geometry_from_pose(pose)
+    radius=0
+    if rotation is not None or fit_rotation or perspective_fov is not None:
         for body,depths,extras,offsets,custom in people:
             points=[(p,z) for p,z in zip(body,depths)]
             for key,anchor in EXTRAS:
@@ -169,19 +205,40 @@ def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5, *, clip=T
             points.extend(((q["x"],q["y"],1),q["z"]) for q in custom["points"])
             for (x,y,c),z in points:
                 if c>0: radius=max(radius,math.hypot(x-cx,y-cy,z))
+        if (stable_volume_frame or perspective_fov is not None) and anatomical_geometry is not None:
+            for masses in anatomical_geometry:
+                for center,axes,radii,owner in masses:
+                    radius=max(radius,math.hypot(center[0]-cx,center[1]-cy,center[2])+max(radii))
         w=h=min(2048,max(w,h,math.ceil(2*radius+16)))
         scale=min(1,(w-16)/max(1,2*radius))
+    # Fit a camera-independent bounding sphere with a perspective lens.
+    # The optical axis points toward the pivot; positive Z is nearer.
+    focal=distance=None
+    if perspective_fov is not None:
+        focal=min(w,h)/2/math.tan(math.radians(perspective_fov)/2)
+        R=max(1.,radius*scale)
+        distance=math.hypot(R,focal*R/max(1.,min(w,h)/2-12))*1.015*distance_factor
     def point(p,z):
         x,y,c=p
         if c<=0:
             return (0.,0.,0.)
         x,y=x-cx,y-cy
-        u=w/2+scale*(basis[0]*x+basis[1]*y+basis[2]*z)
-        v=h/2+scale*(basis[3]*x+basis[4]*y+basis[5]*z)
+        u=scale*(basis[0]*x+basis[1]*y+basis[2]*z)
+        v=scale*(basis[3]*x+basis[4]*y+basis[5]*z)
+        if focal is not None:
+            camera_z=scale*(basis[6]*x+basis[7]*y+basis[8]*z)
+            if distance-camera_z<=1e-6:return (0.,0.,0.)
+            magnification=focal/(distance-camera_z)
+            u*=magnification;v*=magnification
+        u+=w/2;v+=h/2
         if clip and not (0<=u<w and 0<=v<h):
             return (0.,0.,0.)
         return (round(u,5),round(v,5),c)
+    def camera_depth(p,z):
+        x,y,c=p
+        return scale*(basis[6]*(x-cx)+basis[7]*(y-cy)+basis[8]*z)
     output=[]
+    depth_rows=[]
     for body,depths,extras,offsets,custom in people:
         person={"pose_keypoints_2d":_flatten([point(p,z) for p,z in zip(body,depths)])}
         for key,anchor in EXTRAS:
@@ -189,16 +246,32 @@ def project_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5, *, clip=T
         if custom["points"] or custom["links"]:
             person["valhalla_custom"]={"points":[{"id":q["id"],"point":point((q["x"],q["y"],1),q["z"])} for q in custom["points"]],"links":custom["links"]}
         output.append(person)
-    return {"canvas_width":w,"canvas_height":h,"people":output}
+        if include_depth:
+            row={"pose_keypoints_2d":[camera_depth(p,z) for p,z in zip(body,depths)]}
+            for k,anchor in EXTRAS:
+                row[k]=[camera_depth(p,depths[anchor]+dz) for p,dz in zip(extras[k],offsets[k])]
+            row["custom"]={str(q["id"]):camera_depth((q["x"],q["y"],1),q["z"]) for q in custom["points"]}
+            depth_rows.append(row)
+    payload={"canvas_width":w,"canvas_height":h,"people":output}
+    if include_depth:
+        if anatomical_geometry is None:
+            from .anatomical_renderer import geometry_from_pose
+            anatomical_geometry=geometry_from_pose(pose)
+        payload["valhalla_camera_depth"]={"version":1,"near_is_larger":True,"rows":depth_rows,"projection":{"basis":basis,"scale":scale,"origin":[w/2,h/2,0],"canonical_height":pose[1],"pivot":[cx,cy,0],"anatomical_masses":anatomical_geometry}}
+        if camera_height:payload["valhalla_camera_depth"]["projection"]["camera_height_offset"]=camera_height
+        if focal is not None:
+            payload["valhalla_camera_depth"]["projection"].update(mode="perspective",fov_deg=perspective_fov,focal_px=focal,distance=distance)
+    return payload
 
 
-def fit_transfer_pose(payload):
+def fit_transfer_pose(payload, preserve_aim=False):
     """Enlarge tiny single-character projections without distorting XYZ angles.
 
     Keep normal-sized projections unchanged. Transform every active landmark
     (including connected custom points) together so IMAGE and pose_data agree.
     Intentional multi-person compositions retain their existing framing.
     """
+    if payload.get("valhalla_camera_depth",{}).get("projection",{}).get("mode")=="perspective":return payload
     if len(payload["people"]) != 1:
         return payload
     w,h = payload["canvas_width"],payload["canvas_height"]
@@ -221,6 +294,10 @@ def fit_transfer_pose(payload):
         return payload
     factor=min(.82/coverage,4.0)
     cx,cy=(left+right)/2,(top+bottom)/2
+    if preserve_aim:
+        cx,cy=w/2,h/2
+        extent=max(abs(left-cx)/w,abs(right-cx)/w,abs(top-cy)/h,abs(bottom-cy)/h)
+        factor=min(factor,.45/max(extent,1e-6))
     def transform(x,y,c):
         if c<=0:
             return (0.,0.,0.)
@@ -232,20 +309,39 @@ def fit_transfer_pose(payload):
             person[key]=_flatten([transform(*a[i:i+3]) for i in range(0,len(a),3)])
     for q in graph.get("points",[]):
         q["point"]=transform(*q["point"])
+    # One similarity transform in XYZ, including detail and custom depths.
+    depth=payload.get("valhalla_camera_depth")
+    if depth:
+        for row in depth["rows"]:
+            for key,values in row.items():
+                row[key]={k:v*factor for k,v in values.items()} if isinstance(values,dict) else [v*factor for v in values]
+        projection=depth.get("projection")
+        if projection:
+            ox,oy,oz=projection["origin"]
+            projection["origin"]=[w/2+(ox-cx)*factor,h/2+(oy-cy)*factor,oz*factor]
+            projection["scale"]*=factor
     return payload
 
-def project_transfer_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5):
+def project_transfer_pose(pose, azimuth=0, elevation=0, pivot_x=.5, pivot_y=.5, *, include_depth=False, view_basis=None, anatomical_geometry=None, perspective_fov=None, camera_height=0):
     """Project one subject for image-edit conditioning, avoiding tiny guides."""
     single=len(pose[2])==1
-    payload=project_pose(pose,azimuth,elevation,pivot_x,pivot_y,clip=not single)
-    return fit_transfer_pose(payload) if single else payload
+    payload=project_pose(pose,azimuth,elevation,pivot_x,pivot_y,clip=not single,include_depth=include_depth,view_basis=view_basis,anatomical_geometry=anatomical_geometry,perspective_fov=perspective_fov,camera_height=camera_height)
+    return fit_transfer_pose(payload,preserve_aim=(pivot_x!=.5 or pivot_y!=.5)) if single and perspective_fov is None else payload
+
+
+def _tensor_from_rgb_array(array):
+    import numpy as np
+    import torch
+    return torch.from_numpy(np.asarray(array,dtype=np.float32)).unsqueeze(0)
 
 
 def render_pose_image(payload):
     """Return a CPU float32 BHWC ComfyUI IMAGE. Draw standard RGB skeleton."""
     import numpy as np
-    import torch
     from PIL import Image, ImageDraw
+    if payload.get("valhalla_camera_depth"):
+        from .depth_renderer import render_depth_pose
+        return _tensor_from_rgb_array(render_depth_pose(payload))
     w,h = payload["canvas_width"],payload["canvas_height"]
     im=Image.new("RGB",(w,h),(0,0,0))
     draw=ImageDraw.Draw(im)
@@ -272,7 +368,6 @@ def render_pose_image(payload):
             if length<1e-6:
                 continue
             nx,ny=-dy/length*4,dx/length*4
-            # OpenPose-style tapered ellipse along each colored limb.
             m=((p[0]+q[0])/2,(p[1]+q[1])/2)
             polygon=[(m[0]+dx/2*math.cos(t)+nx*math.sin(t),
                       m[1]+dy/2*math.cos(t)+ny*math.sin(t))
@@ -298,7 +393,6 @@ def render_pose_image(payload):
                 if p is not None and body[anchor] is not None and not split("pose_keypoints_2d:"+str(anchor),key+":"+str(j)):
                     draw.line([body[anchor],p],fill=(90,210,210),width=2)
                 dot(p,2,(90,210,210))
-        # Free points stay invisible in conditioning until connected.
         coords={}
         for key in ["pose_keypoints_2d"]+[key for key,_ in EXTRAS]:
             for j,p in enumerate(points(person.get(key))):
@@ -314,7 +408,23 @@ def render_pose_image(payload):
                 draw.line([coords[a],coords[b]],fill=color,width=5)
                 for endpoint in (a,b):
                     if endpoint.startswith("custom:"):dot(coords[endpoint],3,color)
-    return torch.from_numpy(np.asarray(im,dtype=np.float32)/255).unsqueeze(0)
+    return _tensor_from_rgb_array(np.asarray(im,dtype=np.float32)/255)
+
+
+def render_pose_representations(payload):
+    from .depth_renderer import render_depth_pose
+    from .anatomical_renderer import render_anatomical
+    if not payload.get("valhalla_camera_depth"):
+        # Preserve classic OpenPose for non-depth API callers.
+        image=render_pose_image(payload)
+        import numpy as np
+        return image,_tensor_from_rgb_array(np.zeros((payload["canvas_height"],payload["canvas_width"],3),np.float32)),image
+    pose=render_depth_pose(payload)
+    from .conditioning import conditioning_options
+    mode,opacity=conditioning_options(payload["valhalla_camera_depth"].get("projection",{}))
+    volume,combined=render_anatomical(payload)
+    if mode=="skeleton_only":combined=pose if opacity==1 else pose*opacity
+    return tuple(_tensor_from_rgb_array(a) for a in (pose,volume,combined))
 
 
 def resolve_target_camera(raw):
@@ -333,31 +443,91 @@ def resolve_target_camera(raw):
     return target
 
 
-def pose_outputs(raw, enabled, current, batch, pivot_x, pivot_y):
+def current_pose_entry(raw, current):
+    """One absolute generation view when no explicit batch angle is selected.
+
+    Resolve the independently edited Desired camera, if present, before the
+    pose-library plan strips per-pose camera metadata. Facing Lock defines
+    relative angles only for explicit batch selections.
+    """
+    target=resolve_target_camera(raw) if raw and raw.strip() else None
+    return {**current, **(target or {}), "absolute_current": True}
+
+
+def anatomy_options(raw):
+    data=json.loads(raw) if isinstance(raw,str) else raw
+    if isinstance(data,list):data=data[0]
+    options=data.get("valhalla_pose",{}).get("anatomy_options",{})
+    return options if isinstance(options,dict) else {}
+
+def pose_outputs(raw, enabled, current, batch, pivot_x, pivot_y, *, include_batch_data=False, depth_shading=False, include_diagnostics=False):
     if not enabled or not raw or not raw.strip():
         empty={"canvas_width":512,"canvas_height":512,"people":[]}
-        image=render_pose_image(empty)
-        return image,json.dumps(empty),empty,[image for _ in batch]
+        raw_pose_image, volume_image, pose_volume_image = render_pose_representations(empty)
+        pose_image = pose_volume_image
+        batch_pose_images = [pose_image for _ in batch]
+        if include_batch_data:
+            batch_json = [json.dumps(empty) for _ in batch]
+            return (pose_image, json.dumps(empty), empty, batch_pose_images, batch_json, volume_image, pose_volume_image)
+        return (pose_image, json.dumps(empty), empty, batch_pose_images, volume_image, pose_volume_image)
     pose=parse_pose(raw)
-    # A locked Front keeps the reference and prompt at the generation angle.
-    # The independent Desired camera may view the fixed world pose from another
-    # angle. Legacy metadata without the orbit marker already has a baked matrix.
+    from .anatomy_validation import enforce_bone_lock
+    enforce_bone_lock(pose,anatomy_options(raw))
+    anatomical_geometry=None
+    if depth_shading:
+        from .anatomical_renderer import geometry_from_pose
+        anatomical_geometry=geometry_from_pose(pose, anatomy_options(raw))
+    options=anatomy_options(raw)
+    from .p2_metadata import projection_options, ground_contacts, frame_diagnostics
+    fov=projection_options(options) if depth_shading else None
+    contacts=ground_contacts(options,len(pose[2]))
+    if depth_shading and options.get("volume_reference") is not None:
+        # A fixed sphere encloses the same volumes at every camera angle.
+        pose=(*pose[:3],pose[3] if len(pose)>3 else None,True)
     target=resolve_target_camera(raw)
+    facing=resolve_batch_facing(raw)
     cache={}
-    def view(entry):
-        # The Desired title alone shows inverse angles. Project from the
-        # actual Orbit camera, exactly as the frontend does.
-        # A virtual reset supplies its own centered pivot. Other views
-        # retain the current editor pivot, including explicit batch entries.
+    def view(entry, relative=False):
         pivot = entry.get("pivot", {})
         px, py = pivot.get("x", pivot_x), pivot.get("y", pivot_y)
         key = (entry["azimuth"] % 360, entry["elevation"], px, py)
-        if key not in cache:
-            payload = project_transfer_pose(pose,*key)
-            cache[key] = (render_pose_image(payload),payload)
-        return cache[key]
-    image,payload=view(target or current)
-    # Explicit batch entries and the virtual reset entry remain world angles.
-    # An older direct caller passing the identical current object still gets
-    # the current Desired target as its fallback.
-    return image,json.dumps(payload,separators=(",",":")),payload,[view(target if target and entry is current else entry)[0] for entry in batch]
+        basis=relative_camera_basis(facing,*key[:2]) if relative and facing else None
+        height=entry.get("camera_height",current.get("camera_height",0))
+        cache_key=(*key,basis,height)
+        if cache_key not in cache:
+            kwargs=dict(include_depth=depth_shading,view_basis=basis,anatomical_geometry=anatomical_geometry,perspective_fov=fov,camera_height=height)
+            if depth_shading and options.get("volume_reference") is not None:
+                payload=project_pose(pose,*key,**kwargs,stable_volume_frame=True)
+            else:
+                payload=project_transfer_pose(pose,*key,**kwargs)
+            if depth_shading and options.get("shading") is False:
+                payload["valhalla_camera_depth"]["projection"]["shading"]=False
+            if depth_shading:
+                from .conditioning import conditioning_options
+                mode,opacity=conditioning_options(options)
+                projection=payload["valhalla_camera_depth"]["projection"]
+                # Store explicit non-default settings in exported metadata for replay.
+                if mode!="colored_combined":projection["conditioning_mode"]=mode
+                if opacity!=1:projection["skeleton_opacity"]=opacity*100
+            raw_pose_image, volume_image, pose_volume_image = render_pose_representations(payload)
+            if "ground_contacts" in options:
+                payload["valhalla_ground_contacts"]=contacts
+            cache[cache_key] = (raw_pose_image, volume_image, pose_volume_image, payload)
+        return cache[cache_key]
+    raw_pose_image, volume_image, pose_volume_image, payload = view(target or current)
+    frames=[view(entry,True) if facing and not entry.get("absolute_current") else view(target if target and entry is current else entry) for entry in batch]
+    batch_pose_images=[frame[2] for frame in frames]
+    pose_image = pose_volume_image
+    if include_batch_data:
+        batch_json=[]
+        for index,(frame,entry) in enumerate(zip(frames,batch)):
+            data=dict(frame[3])
+            if include_diagnostics and depth_shading:
+                diag=frame_diagnostics(data,pose,frame[2],entry,contacts,relative=bool(facing and not entry.get("absolute_current")))
+                from .conditioning import conditioning_options
+                mode,opacity=conditioning_options(options)
+                data["valhalla_batch_diagnostics"]={**diag,"frame_index":index,"framing":entry.get("framing"),"conditioning_mode":mode,"skeleton_opacity":opacity*100}
+            batch_json.append(json.dumps(data,separators=(",",":")))
+        return (pose_image, json.dumps(payload,separators=(",",":")), payload, batch_pose_images, batch_json, volume_image, pose_volume_image)
+    return (pose_image, json.dumps(payload,separators=(",",":")), payload, batch_pose_images, volume_image, pose_volume_image)
+

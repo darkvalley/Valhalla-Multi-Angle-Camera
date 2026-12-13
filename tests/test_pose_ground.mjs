@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import {groundY,gridStep,snapCoordinate,drawPoseGround} from "../frontend_21519/v21519/pose_ground.js";
-import {BODY,presetPose,posePoint,pointDepth,moveProjectedPoint,placeProjectedPoint,addDetailGuide,normalizePose} from "../frontend_21519/v21519/pose_core.js";
-import {projectionGeometry,screenPoint,rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
-import {addFreePoint,moveFreePoint,graphRow,ref,CUSTOM} from "../frontend_21519/v21519/pose_graph.js";
-import {translateRegion,regionRefs,worldPoint} from "../frontend_21519/v21519/pose_presets.js";
-import {poseHistoryShortcut,ownsPoseFocus} from "../frontend_21519/v21519/pose_history.js";
+import {groundY,gridStep,snapCoordinate,drawPoseGround} from "../frontend_21542/v21542/pose_ground.js";
+import {BODY,presetPose,posePoint,pointDepth,moveProjectedPoint,placeProjectedPoint,addDetailGuide,normalizePose} from "../frontend_21542/v21542/pose_core.js";
+import {projectionGeometry,screenPoint,rotateTarget} from "../frontend_21542/v21542/pose_rotation.js";
+import {addFreePoint,moveFreePoint,graphRow,ref,CUSTOM} from "../frontend_21542/v21542/pose_graph.js";
+import {translateRegion,regionRefs,worldPoint} from "../frontend_21542/v21542/pose_presets.js";
+import {poseHistoryShortcut,ownsPoseFocus} from "../frontend_21542/v21542/pose_history.js";
 const tol=(a,b)=>assert(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 let p=presetPose(),step=gridStep(p),floor=groundY(p);
 assert.equal(step,16);assert.equal(floor,767);

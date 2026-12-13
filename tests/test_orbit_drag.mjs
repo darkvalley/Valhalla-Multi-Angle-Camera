@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
-import {camera,projector,add,mul,wrap} from "../frontend_21519/v21519/camera_core.js";
-import {beginOrbitDrag,orbitDragAngles,orbitDragFactor,orbitSensitivity} from "../frontend_21519/v21519/orbit_drag.js";
+import {camera,projector,add,mul,wrap} from "../frontend_21542/v21542/camera_core.js";
+import {batchCamera} from "../frontend_21542/v21542/camera_renderer.js";
+import {beginOrbitDrag,orbitDragAngles,orbitDragFactor,orbitSensitivity} from "../frontend_21542/v21542/orbit_drag.js";
 const near=(x,y,tol=1e-6)=>assert(Math.abs(x-y)<tol,`${x} != ${y}`);
 function infoFor(target,zoom,w,h,viewerAz,viewerEl){
  const viewer=camera(viewerAz,viewerEl,7.41);
  return {target,project:projector(viewer,w,h,49,zoom),orbitProjection:{viewer,w,h,zoom}};
 }
 function marker(info,a,e,axis){
- const c=camera(a,e,2.6,info.target);
+ const c=batchCamera({azimuth:a,elevation:e},null,2.6,info.target,info.cameraHeight||0);
  return info.project(axis==="az"?add(c.position,mul(c.right,.38)):axis==="el"?add(c.position,mul(c.up,.38)):c.position);
 }
 function drag(info,from,to,axis=null){
@@ -48,3 +49,14 @@ for(const [dx,dy] of [[10000,0],[-10000,-9000],[0,3000]]){
 assert.equal(orbitSensitivity(undefined),100);
 assert.equal(orbitSensitivity(-8),0);assert.equal(orbitSensitivity(109),100);
 console.log("PASS: direct camera/handle screen tracking in both hemispheres, variable zoom/viewport/pivot, wrap, bounds, no jump and exact legacy Max");
+
+for(const height of [-.35,.35]){
+ const info=infoFor([.2,-.3,0],1,500,500,35,22);info.cameraHeight=height;
+ for(const [a,e] of [[35,20],[215,-20],[180,-35]]){
+  const from={azimuth:a,elevation:e};
+  drag(info,from,{azimuth:a+3,elevation:e-2});
+  drag(info,from,{azimuth:a+3,elevation:e},"az");
+  drag(info,from,{azimuth:a,elevation:e-2},"el");
+ }
+}
+console.log("PASS: translated nominal orbit sphere and camera handles");

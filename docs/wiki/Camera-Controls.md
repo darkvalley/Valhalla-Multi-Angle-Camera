@@ -1,6 +1,6 @@
 # Camera Controls and Editor Layout
 
-> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+> **Version scope:** This guide covers the v2.15.42 production source. The GitHub Releases page can offer an older downloadable archive until the automated release validation completes. Verify the installed node version. The guide documents intended conditioning and prompts, not guaranteed image-model results.
 
 ## Open the full-window editor
 
@@ -9,9 +9,9 @@ The graph node contains the input/output sockets and **Start Editor**. Click it 
 | Tab | Use |
 |---|---|
 | Pose | Bone/Volume Lock, posture/support and contacts, anatomy check |
-| Camera | Orthographic/Perspective, FOV, orbit mode, roll, framing and reference readout |
-| Batch | LoRA profile, steps, optional subject description, behavior, framing filter and angle matrix |
-| Output | Exact backend preview, frame navigation, representation, contact sheet and batch diagnostics |
+| Camera | Orthographic/Perspective, FOV, orbit mode, roll, framing, Camera height offset, Aim height and reference readout |
+| Batch | LoRA profile, steps, optional subject description, behavior, framing filter, ordered library poses and angle matrix |
+| Output | Actual output, frame navigation, conditioning mode, skeleton opacity, inspection representations, contact sheet and diagnostics |
 
 Orbit owns Reset camera and AZ/EL controls; Current retains Facing, Front Lock and Pose library. Desired has Facing Lock, batch inspection, anatomy warnings and Output preview. The status bar summarizes view count, locks and warnings. Long help is available in tooltips and Info.
 
@@ -27,7 +27,7 @@ Orbit owns Reset camera and AZ/EL controls; Current retains Facing, Front Lock a
 | Reset camera | Restore default camera/framing/pivot; preserve selected batch where applicable |
 | Info ⓘ | Help and license |
 
-The gold point is the camera target. AZ wraps at 360°; positive EL is above the subject. 3D allows physical EL −90° through +90°. 2D snap-to-LoRA resolves legal vocabulary. Physical views need not match nominal LoRA labels. Framing is text vocabulary, not editor zoom. For 3D pose outputs the exported guide and geometry prompt are the primary references.
+The gold point is the camera target; left-drag it vertically in Orbit to change Aim height only. AZ wraps at 360°; positive EL is above the subject. 3D allows physical EL −90° through +90°. 2D snap-to-LoRA resolves legal vocabulary. Physical views need not match nominal LoRA labels. Framing is text vocabulary, not editor zoom. For 3D pose outputs the exported guide and geometry prompt are the primary references.
 
 ## Four different locks
 
@@ -40,7 +40,7 @@ In Camera choose **3D orbit** for true relative elevation around the locked refe
 
 ## Orthographic vs Perspective
 
-Orthographic is the compatibility default. Perspective uses a pinhole projection for joints and anatomical volumes. FOV 20–80° (default 40°) controls the strength of perspective; larger values can accentuate nearby limbs. Use the exact Output preview rather than the editable vector canvas to assess perspective. Neither projection changes stored bone lengths. Volume Lock uses a camera-invariant export frame, reducing per-view scale changes.
+Orthographic is the compatibility default. Perspective uses a pinhole projection for joints and anatomical volumes. FOV 20–80° (default 40°) controls the strength of perspective; larger values can accentuate nearby limbs. Desired and Advanced Composer use perspective projection for editable landmarks and approximate volumes, with depth-aware inverse drag. Current photo alignment stays orthographic. Use Output → Actual output to assess the exact rendered guide. Neither projection changes stored bone lengths. Volume Lock uses a camera-invariant export frame, reducing per-view scale changes.
 
 ## Gear (next to Info)
 
@@ -54,3 +54,13 @@ Orthographic is the compatibility default. Perspective uses a pinhole projection
 Orbit sensitivity 0 provides fine cursor tracking; 100 is the earlier fast drag. Back opacity dims rear/underside guides. Mirror back can select a mirrored reference; it does not mirror stored Desired coordinates. Depth shading and sketch width affect exported anatomical guidance, unlike purely visual axes, labels, pan and zoom. Width cannot change while Volume Lock is active.
 
 **Save as defaults** or close the gear after editing to save defaults in the active ComfyUI user directory: valhalla/editor_settings.json. **Use current generation settings** copies the current configuration; **Restore defaults** resets view/future-node preferences, not stored pose geometry or contacts. Existing configured workflows take precedence. Back up this file with the pose library. Server settings use schema_version 1 and a whitelisted view object with generationDefaults.
+
+## Camera height offset versus Aim height
+
+The Camera height offset moves the camera vertically relative to its nominal orbit radius (−35% to +35%), and re-aims it toward the gold target. Aim height moves the target vertically; drag the gold point or use its control. A high aim is not automatically a low-angle shot. The effective elevation is computed from camera position and target; nominal AZ/EL and effective angles can differ. This is a relative scale, not a physical height in metres. Perspective also adjusts the camera-target distance. 2D retains exact default LoRA syntax and snaps changed height to supported vocabulary; check warnings in camera config.
+
+Reset height / aim restores these controls. Clear batch does not reset them or the active camera. All poses share these generation settings. Front Lock and Facing Lock remain separate. Only explicitly selected camera cells use the Facing Lock relative basis; an empty selection uses the current committed absolute generation camera.
+
+## Main node and conditioning
+
+The launcher counts effective poses and angles (minimum one each), not just explicit selections. In Output select Colored Combined, Neutral Combined, Volume Only or Skeleton Only. Skeleton opacity is 0–100%; Volume Only disables it. The Actual output representation and contact sheet show the actual export; Colored skeleton (inspection) and Volume (inspection) do not change output. Editor colors are independent.

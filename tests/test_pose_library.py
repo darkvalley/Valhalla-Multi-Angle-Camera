@@ -266,7 +266,7 @@ class LibraryRouteTests(unittest.IsolatedAsyncioTestCase):
                     importlib.reload(package)
                     app = web.Application()
                     app.add_routes(routes)
-                    url = "/valhalla/multi-angle-camera/v21519/pose-library"
+                    url = "/valhalla/multi-angle-camera/v21542/pose-library"
                     async with TestClient(TestServer(app)) as client:
                         result = await client.get(url)
                         self.assertEqual(result.status, 200)

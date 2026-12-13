@@ -1,6 +1,6 @@
 # Troubleshooting and Known Limits
 
-> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+> **Version scope:** This guide covers the v2.15.42 production source. The GitHub Releases page can offer an older downloadable archive until the automated release validation completes. Verify the installed node version. The guide documents intended conditioning and prompts, not guaranteed image-model results.
 
 | Symptom | Check / remedy |
 |---|---|
@@ -38,7 +38,7 @@ Use actual backend URL and optionally `--custom-nodes "C:\path\to\custom_nodes"`
 ```powershell
 Get-ChildItem -Recurse -Filter __init__.py | Select-String -SimpleMatch 'ValhallaMultiAngleCamera' | Select-Object -ExpandProperty Path -Unique
 ```
-Review results and move only confirmed obsolete camera packages outside custom_nodes. Leave unrelated nodes and profile catalogs intact. Restart and refresh; verify `VERSION = "2.15.35"`, `WEB_DIRECTORY = "./frontend_21535"`, native title and console. Back up your user library in the ComfyUI user directory.
+Review results and move only confirmed obsolete camera packages outside custom_nodes. Leave unrelated nodes and profile catalogs intact. Restart and refresh; verify `VERSION = "2.15.42"`, `WEB_DIRECTORY = "./frontend_21542"`, native title and console. Back up your user library in the ComfyUI user directory.
 
 ## Limits
 
@@ -48,11 +48,11 @@ The editor is a spatial keypoint tool, not a rigged mesh, physical simulation, c
 
 Use [GitHub Issues](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues). Include node version, ComfyUI version/host, input path (image/sheet/views), selected profile, reproduction steps, expected vs actual, whether 2D/3D/front locked/batch, diagnostic summary, and sanitized workflow if possible. Avoid uploading private source images, keys or personal paths.
 
-## v2.15.35 specific checks
+## Current version checks
 
 | Symptom | Action |
 |---|---|
-| NoneType object is not subscriptable in pose_description.py / apply | Known v2.15.34 regression with absent/identity fit_rotation. Install v2.15.35 and restart. Do not alter valid pose JSON to manufacture a matrix. |
+| NoneType object is not subscriptable in pose_description.py / apply | Known v2.15.34 regression with absent/identity fit_rotation. Install v2.15.42 (includes the v2.15.35 fix) and restart. Do not alter valid pose JSON to manufacture a matrix. |
 | Node has old single outputs or editor permanently embedded | Verify version in backend/frontend, remove duplicate old package outside custom_nodes, reload graph, inspect migrated ports. |
 | Side view seems mirrored | Distinguish source Side orientation, Current Facing, world axes and relative batch Facing Lock; inspect exported reference and guide. |
 | High-angle person stands up or looks at camera | Use Freeze pose + gaze, explicit contacts, exact Combined guide; verify image order and use fixed-seed comparison. |
@@ -60,11 +60,25 @@ Use [GitHub Issues](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/is
 | Contact missing in a loaded preset | Shipped presets have no explicit contacts. Choose support, mark landmarks, save a personal variant, reload and inspect. |
 | Joint cannot be moved or undo blocked | Check session-local joint locks, Bone Lock and floor constraints; unlock deliberately before edit. |
 | Volume width disabled or apparent scales differ | Volume Lock freezes mass radii and export framing; unlock to edit width. Perspective changes apparent sizes naturally. |
-| Editor view differs from output | Editable canvas is schematic; Output Combined is the backend conditioning image. Skeleton/Volume are inspection-only. |
+| Editor view differs from output | Desired supports perspective joints and approximate volumes; Output Actual output is the backend conditioning image. Colored skeleton/Volume inspection choices do not change export. |
 | Settings not reused in a new graph | Check active user directory and valhalla/editor_settings.json; save defaults in gear. Existing configured graphs retain their own settings. |
 
 ## Diagnostic evidence and known release limitations
 
 Use Output → Batch diagnostics to export angles, projection basis, depth, anatomy, support and bounds. Include the problematic guide image and corresponding generated image, exact prompt, reference ordering, seed, model/LoRA strengths, projection and gaze mode. Remove private images/paths before sharing.
 
-The hotfix archive contains targeted rotation regression tests; full current-suite/browser validation is not established by this documentation review. Prior release notes record older catalog/layout and prompt-test issues, and real Chromium testing was blocked in the development environment. A Windows ComfyUI Desktop smoke test and actual generation tests remain important. The prompt's shared single-person anatomy sentence can conflict with multi-person count. A side-view rule also encourages visible arm segments even when real occlusion hides them; inspect or adapt the text. No automatic camera/body/gaze reconstruction guarantee is claimed.
+The v2.15.36 fix removed the contradictory single-person instruction from multi-person prompts and the side-view forced-limb-visibility rule. v2.15.40–41 added conservative regional bearings, support semantics, depth/visibility and gaze checks. These are geometric estimates, not an exact human mesh or general language verifier. The v2.15.42 source passed 200 Python tests and 385 subtests in local validation, but 10 of 43 JavaScript test scripts reported failures; several are stale expectations or direct Python imports. GitHub release CI remains strict. Full browser and real Qwen generation were not validated. Check Actions and Releases separately from main. A Windows ComfyUI smoke test remains important.
+
+## Batch count, camera height and conditioning checks
+
+| Symptom | Action |
+|---|---|
+| Zero count with current pose/angle | Upgrade to v2.15.42, restart backend and refresh frontend. The effective count is one even if the corresponding selection is empty. |
+| No angle selected uses wrong camera | v2.15.42 uses the current committed absolute camera including independent Desired. Explicit Facing Lock cells remain relative. Do not confuse an inspection drag with a committed generation angle. |
+| Saved pose missing/changed | Reopen the library and reselect existing records. Changes are resolved at execution; deleted IDs are an error. 3D/reference mapping is required. |
+| Red/colored stripes on skin or clothing | Output → Neutral Combined; check Actual output, test opacity or Volume Only at fixed seed. Confirm image2 and image3 references. |
+| Low angle is not as expected | Adjust Camera height offset separately from Aim height; inspect effective elevation in diagnostics. 2D LoRA vocabulary is discrete. |
+| Rear view has inverted legs or unwanted visible eyes | Verify guide, actual per-side hip/knee/foot placement, head orientation and regional_visibility; use declared posture/support, Freeze gaze and correct image ordering. |
+| Large pose batch | Reduce pose/angle counts; library pose batches are limited to 512 items. More than 64 warns about memory. |
+
+Report actual guide, decoded image, generated prompt, frame/pose ID, references, model/LoRA settings and diagnostics, not only a screenshot of the editor. Do not include private images or credentials.

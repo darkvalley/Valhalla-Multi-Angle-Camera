@@ -12,4 +12,4 @@ The camera and pose editor are free; support is optional. No external model weig
 
 ## Documentation scope
 
-The camera is maintained in its own public production repository, separate from Valhalla Batch Text. This manual describes the supplied v2.15.35 archive; consult the Releases page to see which version is actually publicly published. The Wiki update does not itself publish node code, a release asset or a Comfy Registry version.
+The camera is maintained in its own public production repository, separate from Valhalla Batch Text. This manual describes v2.15.42 production source. Consult the Releases page for downloadable releases; source deployment, Wiki synchronization, release validation and manual Comfy Registry publication are separate steps. No Registry version is published by a Wiki update.

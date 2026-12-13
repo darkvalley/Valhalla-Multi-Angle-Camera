@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import {poseLighting} from "../frontend_21519/v21519/pose_shading.js";
-import {renderInlinePose} from "../frontend_21519/v21519/pose_inline.js";
-import {presetPose,addDetailGuide,projectPose} from "../frontend_21519/v21519/pose_core.js";
-import {rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
-import {addFreePoint,connectPoints,graphRow} from "../frontend_21519/v21519/pose_graph.js";
+import {poseLighting} from "../frontend_21542/v21542/pose_shading.js";
+import {renderInlinePose} from "../frontend_21542/v21542/pose_inline.js";
+import {presetPose,addDetailGuide,projectPose} from "../frontend_21542/v21542/pose_core.js";
+import {rotateTarget} from "../frontend_21542/v21542/pose_rotation.js";
+import {addFreePoint,connectPoints,graphRow} from "../frontend_21542/v21542/pose_graph.js";
 const c="#ffaa00",lum=hex=>{
   const str=hex.length===4?[...hex.slice(1)].map(a=>a+a).join(""):hex.slice(1);
   return [0,2,4].map((i,j)=>parseInt(str.slice(i,i+2),16)*[.2126,.7152,.0722][j]).reduce((a,b)=>a+b,0);

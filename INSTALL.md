@@ -1,4 +1,31 @@
-# Clean update — 2.15.19
+## Current source version: v2.15.42
+
+Close ComfyUI. Back up the previous node folder outside `custom_nodes` and your workflows. Extract the new node, restart ComfyUI, and confirm v2.15.42 in Start Editor. Ensure there is only one installed copy. See [release notes](RELEASE_2.15.42.md) and the [current Wiki](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/wiki). The Releases page may offer an older ZIP until release CI passes.
+
+## Artifact prevention quick test
+
+Start Editor → Output → Conditioning output → Neutral Combined, Skeleton opacity 100%. Choose Actual output to verify the guide contains no colored pixels. Run the same batch and seed as before. If outlines still transfer, try 50% opacity or Volume Only. Keep the identity reference in image2 and optional proportion sheet in image3; image1 receives batch_pose_image. Colored Combined remains the default for existing graphs. Skeleton Only retains standard colored skeletal guidance; its opacity can be reduced, but the LoRA may depend on those markings. The historical instructions below refer to older releases where indicated.
+
+## v2.15.29 — Anatomical Surface Rendering (P0)
+
+- `batch_pose_image` now uses anatomical ellipsoids ported from the existing `pose_sketch.js` geometry (default width 100%). The head, neck, rib cage, waist, pelvis, limbs, palms, fingers and feet have separate solid volumes. Canonical masses are built once from original XYZ landmarks and projected with the existing camera/Facing Lock matrices for every frame.
+- Analytic orthographic ray/ellipsoid intersections give the front surface depth at every covered pixel, including axial views. The combined image uses a shared surface visibility buffer and anatomical surface ownership; colored OpenPose strokes are composited as surface decals instead of additively blending independent images. A hidden limb cannot show through a different foreground anatomical group. This is still procedural ellipsoid geometry, not a detailed human mesh.
+- Transfer fitting scales X, Y, Z, custom and detail depths together. The optional `valhalla_camera_depth.projection` metadata stores the projection and canonical masses for reproducible rendering; the existing OpenPose arrays and camera-depth rows retain their schema. JSON/KPS switching and all six native outputs remain in place.
+- Camera behavior, pose editing, generated prompts and character-sheet crop logic remain unchanged. The frontend preview is still its existing vector renderer; its width/color and depth-shading preferences remain preview-only. Per-frame auto-fit and depth normalization remain enabled. No new dependencies are required.
+
+For a clean installation, close ComfyUI, move the current node folder outside `custom_nodes`, extract the replacement folder, and restart. Confirm editor version 2.15.29 and make sure there is only one camera-node installation.
+
+## v2.15.28 — reduced output ports
+
+The active NativeV3 node now exposes exactly six outputs in this order: `batch_image`, `batch_prompt`, `suggested_steps`, `pose_data`, `batch_pose_image`, `batch_desired_pose_prompt`. `batch_pose_image` retains the combined Pose + Volume rendering and Facing Lock projection from v2.15.27. On workflow load, recognized saved output layouts are repaired by name, including duplicate old sockets; connections to intentionally removed outputs are disconnected, not reassigned. Back up your workflow before opening and saving it. NativeV2 and legacy API aliases retain their historical contracts. Raw NativeV3 API prompts must use the new numeric slots (0–5). No additional dependencies.
+
+Historical notes below describe their respective older releases.
+
+## v2.15.27 — Fixed-axis Facing Lock
+
+With Facing Lock enabled, relative elevation is applied about the locked horizontal axis before azimuth. This preserves the vertical component of the facing direction at rear views (AZ 180, EL 0/30/60/90) and all other azimuths. This is a fixed-axis turntable mode, not a conventional spherical camera orbit: at side angles elevation includes screen roll and at rear angles positive elevation looks from the opposite vertical side. The same transform is used for preview, batch pose RGB, JSON and pose prompts. The world floor and original pose are unchanged. Clearing the last batch cell returns the locked preview to relative zero.
+
+# Clean update — 2.15.27
 
 The complete package is intended as a replacement, not an overlay that leaves
 old JavaScript assets in place.
@@ -9,7 +36,7 @@ old JavaScript assets in place.
    `web/camera_lora_profiles.json`.
 3. Extract the new `Valhalla_Multi_Angle_Camera` folder into
    `ComfyUI/custom_nodes`. Its Python `__init__.py` should report
-   VERSION = "2.15.19"; its WEB_DIRECTORY is `./frontend_21519`.
+   VERSION = "2.15.27"; its WEB_DIRECTORY is `./frontend_21527`.
 4. Ensure that no second copy of this node remains in custom_nodes, including
    older standalone packages or copies inside another Valhalla package.
    A read-only PowerShell check, from the actual custom_nodes folder:
@@ -22,12 +49,12 @@ old JavaScript assets in place.
 5. Restart ComfyUI, hard-refresh the browser (Ctrl+F5), or restart Desktop.
    The camera widget header intentionally omits the release number
    (the 2D/3D toggle appears when a reference is ready). The native node title for a NEW node must be
-   Valhalla Multi-Angle Camera · v2.15.19. Choose that node, not the
+   Valhalla Multi-Angle Camera · v2.15.27. Choose that node, not the
    deprecated **Legacy compatibility** entry. The current node type is
    `ValhallaCameraNativeV3`. When reopening existing UI workflows, the
    current frontend migrates known old port layouts and chooses JSON or KPS from the existing connection. Workflows using both old pose-data outputs stay on the v2 compatibility node. API prompts using the legacy
    type remain executable. Saved sizes are retained.
-   The frontend console reports `frontend v2.15.19 · compact default 560 × 490`.
+   The frontend console reports `frontend v2.15.27 · compact default 560 × 490`.
 6. Add a new camera node. It starts at 560 × 490 graph units without
    the Orbit or Front views. Connect image, character_sheet or character_views; when the actual
    preview becomes available, an ordinary image opens the views (560 × 532
@@ -116,7 +143,7 @@ the editor must extend to the bottom of the node without a broad grey strip.
 ## If the frontend appears outdated
 
 The editor header reading MULTI-ANGLE CAMERA • 2D REFERENCE without a
-version is intentional. Check the native title and console for v2.15.19.
+version is intentional. Check the native title and console for v2.15.27.
 The normal editor must omit extended settings and show no Orbit/Front
 canvases before a reference arrives. Open the maximized view for the
 advanced controls, or click Batch angles to open its selection matrix.
@@ -136,7 +163,7 @@ response, reads the server's advertised JS extension URLs and searches
 local candidate scripts. It does not modify any files. Move only confirmed
 old camera packages outside the active custom_nodes directory; leave other
 Valhalla nodes and customized catalogs intact. Restart the backend and
-hard-refresh/restart the frontend. Add a new v2.15.19 node to verify the default
+hard-refresh/restart the frontend. Add a new v2.15.27 node to verify the default
 before reopening saved workflows; if an older workflow has a tall saved
 size, click Compact to restore the new default.
 
@@ -345,7 +372,7 @@ slider does not change the grid. Check the same behavior in Current,
 Desired and Pose Composer; Composer keeps its always-on world grid.
 Grid visibility does not affect snapping, grounding, or pose export.
 
-## XYZ and Labels smoke test (2.15.19)
+## XYZ and Labels smoke test (2.15.27)
 
 Enable 3D reference and maximize the editor. Outline is no longer in
 the footer. Enable XYZ; check the colored coordinate axes in Orbit,
@@ -355,7 +382,7 @@ Rotate, zoom and lock Front; verify guides follow each pane's geometry.
 Open Pose Composer and check the same preferences there. Sketch outline
 width/color, ground snapping and pose exports are unaffected.
 
-## Full-character Local Orbit smoke test (2.15.19)
+## Full-character Local Orbit smoke test (2.15.27)
 
 1. Select all in Desired or select an entire person in Pose Composer.
 2. Enable Local orbit. Drag a selected landmark horizontally continuously:
@@ -372,7 +399,7 @@ width/color, ground snapping and pose exports are unaffected.
    Test pose_image/pose_data and explicit batch_pose_image against their
    corresponding viewing angles.
 
-## Fixed-world Desired and Composer smoke test (2.15.19)
+## Fixed-world Desired and Composer smoke test (2.15.27)
 
 1. In 3D mode, enable XYZ, Labels, Grid and Sketch. Load the kneeling
    pose. Set Orbit AZ 0°, EL 0° and then AZ 30°, EL 0°:
@@ -395,7 +422,7 @@ width/color, ground snapping and pose exports are unaffected.
    as before.
 
 
-## Orbit sensitivity smoke test (2.15.19)
+## Orbit sensitivity smoke test (2.15.27)
 
 1. Maximize the camera editor. Find Orbit sensitivity Min–Max immediately
    after the Sketch Width control. The default Max is the existing speed.
@@ -409,7 +436,7 @@ width/color, ground snapping and pose exports are unaffected.
    pose geometry, Local Orbit, wheel zoom and generated output must retain
    their existing behavior. Normal angle limits and LoRA snapping apply.
 
-## Desired pose prompt smoke test (2.15.19)
+## Desired pose prompt smoke test (2.15.27)
 
 1. Restart ComfyUI after replacing the existing node folder and hard-refresh.
 2. Open a saved 2.15.11 workflow. Verify the eight existing outputs and links
@@ -428,14 +455,14 @@ width/color, ground snapping and pose exports are unaffected.
    and output canvas as your successful reference workflow. The new outputs
    do not change pose rendering, latent sizes or model parameters.
 
-## Mode-aware prompt smoke test (2.15.19)
+## Mode-aware prompt smoke test (2.15.27)
 
 Connect the existing prompt or batch_prompt output to a text preview or Qwen.
 In 2D it returns the selected LoRA camera prompt. In 3D with a valid desired pose it returns the full XYZ-based pose instruction for pose image1 and identity image2. The two explicit desired-pose outputs remain available for saved workflows. There is no inline prompt preview or Copy button.
 
 ## Single-subject pose-transfer regression (2.15.14)
 
-Use the desired skeleton as image_1 and one cropped identity view as image_2 (guide-first from 2.15.19). Connect the matching desired pose prompt. For batch mode, map batch_image, batch_pose_image and batch_desired_pose_prompt in the same list order. Do not feed the full character sheet or a third reference image. Compare with the previous version using the same seed. A small skeleton should now occupy up to 82% of the canvas's limiting dimension (maximum 4x enlargement). This is not a guarantee of Qwen output compliance.
+Use the desired skeleton as image_1 and one cropped identity view as image_2 (guide-first from 2.15.27). Connect the matching desired pose prompt. For batch mode, map batch_image, batch_pose_image and batch_desired_pose_prompt in the same list order. Do not feed the full character sheet or a third reference image. Compare with the previous version using the same seed. A small skeleton should now occupy up to 82% of the canvas's limiting dimension (maximum 4x enlargement). This is not a guarantee of Qwen output compliance.
 
 ## Empty pose batch virtual Reset camera (2.15.15)
 
@@ -447,12 +474,12 @@ Use the desired skeleton as image_1 and one cropped identity view as image_2 (gu
 
 Use the same reference pair and seed as the successful manual compact prompt. Test a flat supine pose with raised knees, then a different standing or kneeling pose. Inspect desired_pose_prompt and batch_desired_pose_prompt with an external string preview: identity and appearance are supplied only by image2, posture and camera by image1. The posture paragraph should remain stable when only camera angle changes, but the view and projected head/gaze cues should change. Empty batches keep the profile-default Reset camera prompt. No image recognition or model is required by this node.
 
-## Anatomical spatial camera prompts (2.15.19)
+## Anatomical spatial camera prompts (2.15.27)
 
 Select Lying · bent knees and six batch views at AZ 0, 60, 120, 180, 240 and 300, all at EL 0. Inspect batch_desired_pose_prompt: each view should describe its own body-relative bearing, image arrangement and near/far relationships. Rotate the desired pose itself and verify the wording follows the rotated anatomy, not hardcoded AZ labels. Repeat with EL 30. Ensure batch_pose_image and batch_desired_pose_prompt are sent item-for-item to the model. The node does not guarantee downstream image-model compliance or simulate physical occlusion.
 
 
-## Guide-first depth prompt regression (2.15.19)
+## Guide-first depth prompt regression (2.15.27)
 
 This is a breaking change in **reference order** for 3D workflows, not in port
 indices. Connect `pose_image` (or `batch_pose_image`) to image_1 and `image`
@@ -468,3 +495,7 @@ by the orthographic projection. Change the pose rotation and verify the
 description follows the actual skeleton. Flat 2D inputs with no reliable depth
 omit depth sorting. Natural occlusion is a prompt instruction, not a simulated
 visibility mask. The downstream model may still change joint positions.
+
+## Output depth shading (2.15.27)
+
+Existing pose image outputs now use camera-relative depth shading automatically. No rewiring is required. The appended `batch_pose` STRING-list output exposes the matching per-view JSON, including the `valhalla_camera_depth` extension; it need not be connected for image editing. The editor Sketch toggle is independent. A clean replacement and restart are recommended.

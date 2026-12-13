@@ -1,6 +1,6 @@
 # Pose Editing — Current and Desired
 
-> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+> **Version scope:** This guide covers the v2.15.42 production source. The GitHub Releases page can offer an older downloadable archive until the automated release validation completes. Verify the installed node version. The guide documents intended conditioning and prompts, not guaranteed image-model results.
 
 ## Getting started
 
@@ -97,3 +97,9 @@ Click a Desired landmark without dragging to open its menu. Set/remove contact, 
 Select person, posture and support in Pose. Supported posture values: Auto, Seated, Standing, Kneeling, Reclining, Lying, Crouching, Airborne, Inverted, Other. Support: Auto, Ground, Seat, Other, None, Unknown. Choose a real support before adding contact landmarks; airborne cannot have a supporting surface. Mark only genuine contacts (e.g. pelvis/hip landmarks for a seated pose, not feet unless they actually touch). Existing named contact chips can be removed. Ground Contact changes metadata and generated instructions, not joint position, collision or physical stability. Ground remains the geometric translation command.
 
 Save a variant to persist contacts; check reloaded metadata. Joint Lock is session-local. Bone/Volume Lock and support metadata are distinct. See [Pose Library](Camera-Pose-Library).
+
+## Updated anatomy and projection checks
+
+The warning engine adds extreme flexion checks (elbow internal angle <20°, knee <15°, wrist bend >105°, neck deviation >85°, shoulder-pelvis torsion >105°). These conservative heuristics are not medical movement limits and do not enforce a full biomechanical rig. Current photo alignment remains orthographic; Desired and Composer support perspective landmarks, approximate volumes and depth-aware drag. Use actual exported output for exact assessment.
+
+Independent chest, pelvic and facial orientation can be estimated only from available landmarks. Anatomical front/behind of each knee and foot is distinct from camera depth, so rear views do not invert leg attachment. Declare actual posture and support rather than relying on automatic floor inference. The visibility estimate allows overlapping limbs and hidden eyes without moving the pose. Save a named library variant before selecting it in Batch poses.

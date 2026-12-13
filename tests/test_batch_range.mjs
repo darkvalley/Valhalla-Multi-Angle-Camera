@@ -1,7 +1,7 @@
 // Rectangular batch selection: pure model shared by live preview and commit.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {batchRangeSelection,supportsPose} from "../frontend_21519/v21519/camera_core.js";
+import {batchRangeSelection,supportsPose} from "../frontend_21542/v21542/camera_core.js";
 const profiles=JSON.parse(readFileSync(new URL("../web/camera_lora_profiles.json",import.meta.url))).profiles;
 const p=profiles[0],frame="normal";
 const range=(entries,start,end,select,framing=frame,profile=p)=>batchRangeSelection(profile,entries,framing,start,end,select);

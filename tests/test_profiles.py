@@ -152,10 +152,10 @@ class ProfileTests(unittest.TestCase):
         img = Tensor()
         p = list(PROFILES)[0]
         with tempfile.TemporaryDirectory() as temp, patch.dict(sys.modules, {"folder_paths":SimpleNamespace(get_temp_directory=lambda:temp)}):
-            result = ValhallaMultiAngleCamera().compose(img, p, 44, 19, "normal", .6, .4, False)
+            result = ValhallaMultiAngleCamera()._compose_full(img, p, 44, 19, "normal", .6, .4, False)
             value = result["result"]
             self.assertIs(value[0], img)
-            self.assertEqual(len(value), 10)
+            self.assertEqual(len(value), 13)
             data = json.loads(result["ui"]["camera_config"][0])
             self.assertEqual((data["azimuth"], data["elevation"]), (30, 30))
             self.assertEqual(value[1], data["prompt"])
@@ -188,14 +188,14 @@ class ProfileTests(unittest.TestCase):
         ]
         self.assertEqual([x["prompt"] for x in batch], expected)
         self.assertEqual(resolve_batch(name, "{}", current)[0]["prompt"], current["prompt"])
-        self.assertEqual(ValhallaMultiAngleCamera.RETURN_NAMES[:5], ("image", "prompt", "batch_image", "batch_prompt", "suggested_steps"))
-        self.assertEqual(ValhallaMultiAngleCamera.RETURN_TYPES[:5], ("IMAGE", "STRING", "IMAGE", "STRING", "INT"))
-        self.assertEqual(ValhallaMultiAngleCamera.OUTPUT_IS_LIST, (False, False, True, True, False, False, False, True, False, True))
+        self.assertEqual(ValhallaMultiAngleCamera.RETURN_NAMES[:3], ("batch_image", "batch_prompt", "suggested_steps"))
+        self.assertEqual(ValhallaMultiAngleCamera.RETURN_TYPES[:3], ("IMAGE", "STRING", "INT"))
+        self.assertEqual(ValhallaMultiAngleCamera.OUTPUT_IS_LIST, (True, True, False, False, True, True))
         # Zero-image stand-in avoids I/O; only the new port is a string list.
         image = SimpleNamespace(shape=(0, 0, 0, 3))
-        result = ValhallaMultiAngleCamera().compose(image, name, 90, 0, "normal", batch_angles=raw)
+        result = ValhallaMultiAngleCamera()._compose_full(image, name, 90, 0, "normal", batch_angles=raw)
         out = result["result"]
-        self.assertEqual(len(out), 10)
+        self.assertEqual(len(out), 13)
         self.assertIs(out[0], image)
         self.assertEqual(out[1], current["prompt"])
         self.assertEqual(out[3], expected)
@@ -216,7 +216,7 @@ class ProfileTests(unittest.TestCase):
         for (name, profile), expected in zip(PROFILES.items(), defaults):
             self.assertEqual(profile["suggested_steps"], expected)
             for override, effective in ((0, expected), (12, 12), (1, 1)):
-                result = ValhallaMultiAngleCamera().compose(
+                result = ValhallaMultiAngleCamera()._compose_full(
                     image, name, 90, 0, "normal", steps_override=override)
                 config = json.loads(result["ui"]["camera_config"][0])
                 result = result["result"]
@@ -229,8 +229,8 @@ class ProfileTests(unittest.TestCase):
                 self.assertIs(result[0], image)
                 self.assertEqual(result[1], resolve_camera(name, 90, 0, "normal")["prompt"])
                 self.assertEqual(result[3], [result[1]])
-        self.assertEqual(ValhallaMultiAngleCamera.RETURN_NAMES[4], "suggested_steps")
-        self.assertEqual(ValhallaMultiAngleCamera.RETURN_TYPES[4], "INT")
+        self.assertEqual(ValhallaMultiAngleCamera.RETURN_NAMES[2], "suggested_steps")
+        self.assertEqual(ValhallaMultiAngleCamera.RETURN_TYPES[2], "INT")
         for invalid in (-1, 10001, 1.5, True, "30"):
             with self.assertRaises(ValueError):
                 resolve_camera(list(PROFILES)[0], 0, 0, "normal", steps_override=invalid)

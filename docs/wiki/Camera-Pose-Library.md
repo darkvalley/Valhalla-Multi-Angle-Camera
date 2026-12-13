@@ -1,12 +1,12 @@
 # Pose Library and Presets
 
-> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+> **Version scope:** This guide covers the v2.15.42 production source. The GitHub Releases page can offer an older downloadable archive until the automated release validation completes. Verify the installed node version. The guide documents intended conditioning and prompts, not guaranteed image-model results.
 
 The library is a shared persistent server-side catalog, not a collection of separate files in the installation. Open Pose library… from Current, Desired or Composer. Choose a category, search, scroll or use pagination (Next/Previous) to find a thumbnail. Load the pose, edit, then save an independent variant.
 
 ## Full-body catalog
 
-v2.15.35 ships **371** full-body/scene templates. These counts come from the shipped catalog, not a promise of anatomical correctness for every contact:
+v2.15.42 ships **371** full-body/scene templates. These counts come from the shipped catalog, not a promise of anatomical correctness for every contact:
 
 | Category | Templates |
 |---|---:|
@@ -80,3 +80,7 @@ Editable JSON stores per-person data inside valhalla_pose.anatomy_options.ground
 Indices 8 and 11 are the right and left hips in COCO-18. Legacy named contacts and exact landmark IDs are supported; the list is per person. Do not use contact annotations with none/unknown/auto support. The editor rejects invalid combinations. A pose variant retains authored support metadata, not a simulated contact solver. Existing presets and personal records are not overwritten by this documentation change. Session-local Joint Lock is not persisted as a library property.
 
 Back up both valhalla/pose_library.json and valhalla/editor_settings.json under the actual ComfyUI user directory. The latter is installation-wide defaults, not a catalog of poses. A saved graph retains its own working pose and settings.
+
+## Select saved poses for a batch
+
+Enable 3D; open Batch → Choose from Pose Library. Select cards in order, Apply selection, then reorder with arrows or remove with ×. The picker defaults to Saved poses; built-in templates can be selected through the source filter. Only library IDs can enter the queue; save unsaved Desired work first. Each run resolves the latest saved record, and edits invalidate the cache; a deleted record raises an error. Shared generation camera/settings are applied to a copy of the saved geometry. Library records and the working Desired are not overwritten. Clear poses falls back to one current Desired. Empty camera selection falls back to one current committed angle. See [Batch Angles and Poses](Camera-Batch-Angles).

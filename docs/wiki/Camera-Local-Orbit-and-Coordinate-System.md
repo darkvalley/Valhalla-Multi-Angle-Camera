@@ -1,6 +1,6 @@
 # Local Orbit and the Fixed World Coordinate System
 
-> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+> **Version scope:** This guide covers the v2.15.42 production source. The GitHub Releases page can offer an older downloadable archive until the automated release validation completes. Verify the installed node version. The guide documents intended conditioning and prompts, not guaranteed image-model results.
 
 ## World versus object
 
@@ -43,3 +43,9 @@ Lock Current to freeze source camera and text prompt; inspect or project Desired
 ## Relative batch basis and roll
 
 Facing Lock captures a reference camera basis; it is distinct from Current Facing (source calibration) and Front Lock (source camera). For example, with a desired reference of AZ 325° / EL −50°, relative 0°/0° represents that locked view. 3D orbit uses relative elevation around the captured basis; Fixed axis (legacy) preserves pitch-before-yaw behavior. Roll changes the horizon independently. Do not derive the effective camera by simply adding displayed AZ/EL values: composition of 3D rotations is order-dependent. A tilted reference makes a relative top view different from world overhead. Use exact Output preview and Batch diagnostics to confirm the effective projection. World axes remain fixed; local model rotation is a separate editing action.
+
+## Camera height, aim and local rays
+
+Camera height offset translates the camera vertically relative to nominal orbit radius (−35%…+35%) and re-aims at the gold target. Aim height translates the target/orbit center vertically, independently of the offset; drag the gold point vertically in Orbit. A level camera aimed at a high target is not automatically ground-up. Use the effective angle and projection in diagnostics, not just nominal AZ/EL. In perspective the local ray from the lens to each region/segment determines viewing direction and angular foreshortening; orthographic rays are parallel. Chest, pelvis and head have separate landmark-derived frames. Preserve physical anatomical front/behind while the camera depth relation reverses with orbit.
+
+Facing Lock maps explicitly selected relative batch angles. If no angle is selected, v2.15.42 uses the current committed absolute generation camera (including independent Desired), retaining height/aim and roll semantics. Clearing batch is not Reset camera.

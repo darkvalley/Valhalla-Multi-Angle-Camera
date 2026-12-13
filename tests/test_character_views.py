@@ -45,13 +45,13 @@ class CharacterViewsTests(unittest.TestCase):
             self.assertEqual(view["index"],idx)
             self.assertFalse(view["mirrored"])
 
-    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch"))
+    @patch("Valhalla_Multi_Angle_Camera.node.pose_outputs",return_value=("pose","json","kps","batch",["json"],"volume","combined"))
     def test_execution_priority_preview_batch_order(self,pose):
         profile=next(iter(PROFILES.values()))
         angles=[(180,0,"normal"),(90,0,"normal"),(90,0,"close_up"),(270,30,"normal"),(0,0,"normal"),(330,0,"normal")]
         batch=json.dumps({profile["id"]:[dict(azimuth=a,elevation=e,framing=f) for a,e,f in angles]})
         for frames,m in ((self.four,self.map4),(self.frames,self.map6)):
-            result=self.node.compose(image=Tensor(np.zeros((1,5,7,3))),character_sheet=Tensor(np.zeros((1,5,7,3))),
+            result=self.node._compose_full(image=Tensor(np.zeros((1,5,7,3))),character_sheet=Tensor(np.zeros((1,5,7,3))),
                                      character_views=frames,character_view_map=json.dumps(m),azimuth=90,batch_angles=batch)
             ui,out=result["ui"],result["result"]
             self.assertEqual(ui["character_views_count"],[m["count"]])
@@ -65,12 +65,12 @@ class CharacterViewsTests(unittest.TestCase):
             self.assertIs(out[0],out[2][1])
             self.assertIs(out[2][1],out[2][2])
             self.assertEqual(out[0].shape,(1,5,7,3))
-        pending=self.node.compose(character_views=self.four,character_view_map=json.dumps(self.map6),pose_enabled=True)
+        pending=self.node._compose_full(character_views=self.four,character_view_map=json.dumps(self.map6),pose_enabled=True)
         self.assertEqual(pending["ui"]["character_views_pending"],[True])
         self.assertFalse(pose.call_args.args[1])
         np.testing.assert_array_equal(pending["result"][0].data,self.four.data[:1])
         for count in (1,2,3,5):
             with self.assertRaisesRegex(ValueError,"exactly 4 or 6"):
-                self.node.compose(character_views=self.frames[:count])
+                self.node._compose_full(character_views=self.frames[:count])
 
 if __name__=="__main__":unittest.main()

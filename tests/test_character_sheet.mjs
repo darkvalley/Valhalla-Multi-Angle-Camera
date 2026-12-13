@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {normalizeMasks,selectSheetView,pixelBounds,sheetLabel,columnMasks} from "../frontend_21519/v21519/character_sheet.js";
+import {normalizeMasks,selectSheetView,pixelBounds,sheetLabel,columnMasks} from "../frontend_21542/v21542/character_sheet.js";
 const cfg=normalizeMasks();
 const expected=[[0,"front",false],[22,"front",false],[23,"three_quarter",false],[45,"three_quarter",false],[67,"three_quarter",false],[68,"side",false],[90,"side",false],[135,"back",false],[136,"back",false],[180,"back",false],[225,"back",false],[226,"side",true],[270,"side",true],[315,"three_quarter",true],[359,"front",false],[-90,"side",true]];
 for(const [angle,name,mirrored] of expected){
@@ -42,7 +42,7 @@ assert.equal(sheetLabel(selectSheetView(normalizeMasks({masks:columnMasks(6)}),2
 console.log("PASS: character sheet mapping, legacy four masks, five and six real masks, both orientations and mirror modes, normalized workflow data and exact crop bounds");
 
 // Headless DOM/canvas harness for the actual modal and pointer capture events.
-import {openCharacterSheetEditor,cropSheetPreview} from "../frontend_21519/v21519/character_sheet.js";
+import {openCharacterSheetEditor,cropSheetPreview} from "../frontend_21542/v21542/character_sheet.js";
 class Element{
   constructor(tag){this.tagName=tag;this.children=[];this.handlers={};this.style={};this.attrs={};this.textContent="";}
   append(...els){this.children.push(...els);for(const el of els)el.parent=this;}

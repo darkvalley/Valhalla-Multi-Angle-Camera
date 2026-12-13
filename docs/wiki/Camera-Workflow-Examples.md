@@ -1,8 +1,8 @@
 # Workflow Examples
 
-> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+> **Version scope:** This guide covers the v2.15.42 production source. The GitHub Releases page can offer an older downloadable archive until the automated release validation completes. Verify the installed node version. The guide documents intended conditioning and prompts, not guaranteed image-model results.
 
-Use compatible list-mapped encoder/conditioning nodes. These examples assume v2.15.35, not the removed single-output ports. Models, weights and detectors are separate.
+Use compatible list-mapped encoder/conditioning nodes. These examples assume v2.15.42, not the removed single-output ports. Models, weights and detectors are separate.
 
 ## 1. Single-image camera edit (2D)
 
@@ -48,8 +48,20 @@ Use Current Front Lock to freeze source camera and choose an independent target 
 
 ## 7. Multi-person scene
 
-Use Desired → Advanced, add/select people, arrange X/Z and inspect depth. Apply and set per-person support metadata; save a variant. The node does not automatically route a separate identity image to each person. Review the generated prompt count: the shared anatomy paragraph in v2.15.35 contains a single-person instruction even for multi-person targets, so manually correct it if needed. Use a model capable of multi-person guidance.
+Use Desired → Advanced, add/select people, arrange X/Z and inspect depth. Apply and set per-person support metadata; save a variant. The node does not automatically route a separate identity image to each person. The generated prompt requests the actual number of people, with per-person geometry, support and visibility. Independent identity-image routing is not automatic; verify the model's interpretation and adapt the references as necessary. Use a model capable of multi-person guidance.
 
 ## 8. Export, reuse and storyboard
 
 Save a named pose variant or Export pose JSON for editable backup. Import and save explicitly when moving between servers. pose_data is projected JSON/KPS for downstream keypoint consumers, not the editable world-state export. Batch angles are independent views, not interpolated motion or video. Author each physical key pose separately for animation/storyboarding.
+
+## 9. Generate several saved poses from the same camera set
+
+Enable 3D and save each target to the library. Batch → Choose from Pose Library → select three records → Apply selection. Choose eight camera angles. The launcher displays 8 cameras × 3 poses = 24 planned images. Order is pose first, camera second. The first eight list items belong to pose 1. Connect the same four list-compatible outputs as example 3. Use Output → Actual output and contact sheet to inspect before sampling. The camera height, aim, FOV, gaze and conditioning settings apply to all poses. Clear only the camera batch to run the same three poses at the current committed camera (1 × 3 = 3).
+
+## 10. Prevent guide-color artifacts
+
+Using the same seed, model, reference images and camera, compare Colored Combined, Neutral Combined and Volume Only. Start at 100% Skeleton opacity, then lower to 50% if line markings persist. In Actual output, neutral and volume-only guides are achromatic. Keep image1 as guide, image2 as appearance and optional image3 as anatomy. Do not change several conditioning factors simultaneously. A colorless guide cannot guarantee the model will not invent markings; investigate actual input references and LoRA influence.
+
+## 11. Rear, profile and twisted poses with a low camera
+
+Set Camera height offset negative, Aim height to the desired vertical target, and choose Perspective/FOV if appropriate. Use Freeze pose + gaze. The physical positions of the knees and feet relative to their own hips do not change when the camera orbits to the back. Camera-relative near/far changes separately. Chest, pelvis and head can have different bearings. The prompt avoids forcing hidden eyes into view, and regional visibility allows hidden limbs. Set actual posture and support if known, and inspect diagnostics; no ground contact is inferred solely from low joints.

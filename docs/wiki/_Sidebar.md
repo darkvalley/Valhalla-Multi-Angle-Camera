@@ -1,4 +1,4 @@
-**Valhalla Multi-Angle Camera v2.15.35 guide**
+**Valhalla Multi-Angle Camera v2.15.42 guide**
 - [Home](Home)
 - [Overview](Multi-Angle-Camera)
 - [Installation & quick start](Camera-Installation-and-Quick-Start)

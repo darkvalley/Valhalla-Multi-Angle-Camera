@@ -161,7 +161,10 @@ def append_pose(payload, path=None, legacy=False):
 def _clean_pose(pose, name):
     if not isinstance(pose, dict):
         raise ValueError("Expected an editable OpenPose object")
-    parse_pose(pose)
+    parsed = parse_pose(pose)
+    from .p2_metadata import ground_contacts
+    from .pose_core import anatomy_options
+    ground_contacts(anatomy_options(pose),len(parsed[2]))
     pose = json.loads(json.dumps(pose, allow_nan=False))
     meta = pose.setdefault("valhalla_pose", {})
     if not isinstance(meta, dict):

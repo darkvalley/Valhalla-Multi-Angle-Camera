@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import {BODY,normalizePose,presetPose,setPointDepth} from "../frontend_21519/v21519/pose_core.js";
-import {HEAD_POSTURE_CATEGORIES} from "../frontend_21519/v21519/pose_head_presets.js";
-import {applyRegionPreset,regionOptions,regionRefs,worldPoint,add,sub,mul,dot,cross,unit,norm} from "../frontend_21519/v21519/pose_presets.js";
-import {detailPreviewData} from "../frontend_21519/v21519/pose_detail_gallery.js";
-import {mutableGraph,graphRow,connectPoints,ref,CUSTOM} from "../frontend_21519/v21519/pose_graph.js";
-import {splitRef} from "../frontend_21519/v21519/pose_anatomy.js";
-import {cameraBasis,transform} from "../frontend_21519/v21519/pose_rotation.js";
+import {BODY,normalizePose,presetPose,setPointDepth} from "../frontend_21542/v21542/pose_core.js";
+import {HEAD_POSTURE_CATEGORIES} from "../frontend_21542/v21542/pose_head_presets.js";
+import {applyRegionPreset,regionOptions,regionRefs,worldPoint,add,sub,mul,dot,cross,unit,norm} from "../frontend_21542/v21542/pose_presets.js";
+import {detailPreviewData} from "../frontend_21542/v21542/pose_detail_gallery.js";
+import {mutableGraph,graphRow,connectPoints,ref,CUSTOM} from "../frontend_21542/v21542/pose_graph.js";
+import {splitRef} from "../frontend_21542/v21542/pose_anatomy.js";
+import {cameraBasis,transform} from "../frontend_21542/v21542/pose_rotation.js";
 const F="face_keypoints_2d",pt=(p,j,k=BODY)=>worldPoint(p,0,k,j),neck=p=>pt(p,1);
 const same=(a,b,m)=>a.forEach((v,i)=>assert(Math.abs(v-b[i])<1e-6,`${m}: ${v} != ${b[i]}`));
 const xyz=(p,r)=>{const {key,j}=splitRef(r);if(key===CUSTOM){const q=graphRow(p,0).points.find(q=>q.id===j);return q&&[q.x,q.y,q.z];}return pt(p,j,key);};

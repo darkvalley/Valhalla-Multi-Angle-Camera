@@ -8,7 +8,7 @@ const path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const html=`<!doctype html><meta charset="utf-8"><style>body{background:#0d141e;color:#fff;margin:20px;font-family:system-ui}#node{width:640px;height:640px}</style>
 <div id="node"></div><script type="module">
-import "/extensions/camera/v21519/valhalla_multi_angle.js";
+import "/extensions/camera/v21542/valhalla_multi_angle.js";
 const names={lora_profile:"Qwen 2.1 — Akhaliq MVA",azimuth:0,elevation:0,framing:"normal",pivot_x:.5,pivot_y:.5,snap_to_lora:true,batch_angles:"{}",steps_override:0,subject_description:"",pose_enabled:false,pose_json:""};
 class MockNode {
   constructor(){this.widgets=Object.entries(names).map(([name,value])=>({name,value,options:{}}));this.size=[640,640];this.properties={};this.graph={incrementVersion(){}};this.outputs=[];this.inputs=[{name:"image",link:null}];}
@@ -31,14 +31,14 @@ const server=http.createServer(async(req,res)=>{
     if(req.url==="/"){res.setHeader("Content-Type","text/html");return res.end(html);}
     if(req.url==="/scripts/app.js"){res.setHeader("Content-Type","text/javascript");return res.end("export const app={canvas:{},registerExtension(ext){window.cameraExtension=ext}};");}
     if(req.url==="/scripts/api.js"){res.setHeader("Content-Type","text/javascript");return res.end("export const api={fetchApi:(path,opts)=>fetch(path.endsWith('/profiles')?'/profiles':path,opts)};");}
-    if(req.url==="/valhalla/multi-angle-camera/v21519/pose-library"){
+    if(req.url==="/valhalla/multi-angle-camera/v21542/pose-library"){
       res.setHeader("Content-Type","application/json");
       if(req.method==="POST"){let raw="";for await(const chunk of req)raw+=chunk;const q=JSON.parse(raw),r={id:"saved-"+savedPoses.length,name:q.name,category:q.category,parent_id:q.parent_id,pose:q.pose};savedPoses.push(r);return res.end(JSON.stringify(r));}
       return res.end(JSON.stringify({schema_version:1,presets:JSON.parse(await fs.readFile(path.join(root,"pose_library_presets.json"),"utf8")),poses:savedPoses}));
     }
-    if(req.url==="/profiles"){res.setHeader("Content-Type","application/json");body=JSON.parse(await fs.readFile(path.join(root,"web","camera_lora_profiles.json"),"utf8"));return res.end(JSON.stringify({...body,filename:"camera_lora_profiles.json",node_version:"2.15.19",node_type:"ValhallaCameraNativeV3"}));}
+    if(req.url==="/profiles"){res.setHeader("Content-Type","application/json");body=JSON.parse(await fs.readFile(path.join(root,"web","camera_lora_profiles.json"),"utf8"));return res.end(JSON.stringify({...body,filename:"camera_lora_profiles.json",node_version:"2.15.42",node_type:"ValhallaCameraNativeV3"}));}
     if(req.url.startsWith("/view?")){res.setHeader("Content-Type","image/svg+xml");return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="grey"/></svg>');}
-    if(req.url.startsWith("/extensions/camera/")){const file=path.basename(req.url);res.setHeader("Content-Type","text/javascript");return res.end(await fs.readFile(path.join(root,"frontend_21519","v21519",file)));}
+    if(req.url.startsWith("/extensions/camera/")){const file=path.basename(req.url);res.setHeader("Content-Type","text/javascript");return res.end(await fs.readFile(path.join(root,"frontend_21542","v21542",file)));}
     res.statusCode=404;res.end();
   }catch(e){res.statusCode=500;res.end(String(e));}
 });
@@ -75,16 +75,27 @@ const server=http.createServer(async(req,res)=>{
     const maxNodeSize=await page.evaluate(()=>[...node.size]);
     const grid=page.getByLabel("Grid",{exact:true}),snap=page.getByLabel("Snap pose to grid",{exact:true});
     for(const selector of [".vmac-opts",".vmac-profile-note",".vmac-catalog",".vmac-full-pose-format",".vmac-full-info",".vmac-batch"]){assert.equal(await page.locator(selector).isVisible(),false,selector);}
-    assert(!(await page.locator(".vmac-title").textContent()).includes("v2.15.19"));
+    assert(!(await page.locator(".vmac-title").textContent()).includes("v2.15.21"));
     const maxPose=await page.evaluate(()=>getWidget("pose_json").value);
     await page.getByRole("button",{name:"Maximize editor",exact:true}).click();
     const maximized=page.getByRole("dialog",{name:"Maximized Valhalla camera editor"});
     await maximized.waitFor();
+    // Facing Lock must be available outside the crowded Desired header.
+    const facing=maximized.getByRole("button",{name:"Lock character facing for batch"});
+    const facingPreview=maximized.getByRole("button",{name:"Batch view",exact:true});
+    assert(await facing.isVisible());assert(await facing.isEnabled());
+    assert(await maximized.getByText("v2.15.42",{exact:true}).isVisible());
+    await facing.click();assert.equal(await facing.getAttribute("aria-pressed"),"true");
+    assert(await page.evaluate(()=>!!JSON.parse(getWidget("pose_json").value).valhalla_pose.batch_facing));
+    await facingPreview.click();await maximized.getByRole("button",{name:"Normal view",exact:true}).waitFor();
+    await facing.click();assert.equal(await facing.getAttribute("aria-pressed"),"false");
+    assert(await facingPreview.isDisabled());
+
     assert(await grid.isVisible());
     assert(await maximized.locator(".vmac-catalog").isVisible());
     assert(await maximized.locator(".vmac-full-pose-format").isVisible());
     assert(await maximized.locator(".vmac-full-info").isVisible());
-    assert(!(await maximized.locator(".vmac-title").textContent()).includes("v2.15.19"));
+    assert(!(await maximized.locator(".vmac-title").textContent()).includes("v2.15.21"));
     let bounds=await maximized.boundingBox();
     assert(bounds.width>=1420&&bounds.height>=970);
     const maxDims=await dimensions();assert(maxDims.every(([w,h])=>w>400&&h>500));
@@ -210,10 +221,10 @@ const server=http.createServer(async(req,res)=>{
     await modal.getByRole("button",{name:"Front",exact:true}).click();
     await modal.getByLabel("Snap pose to grid").uncheck();
     const viewport=modal.getByLabel("Interactive pose composer viewport");
-    const startPose=await page.evaluate(async()=>{const {catalogPose}=await import("/extensions/camera/v21519/pose_catalog.js");return catalogPose("seated");});
+    const startPose=await page.evaluate(async()=>{const {catalogPose}=await import("/extensions/camera/v21542/pose_catalog.js");return catalogPose("seated");});
     const jointPosition=async(pose,az,el,j)=>viewport.evaluate(async(cv,{pose,az,el,j})=>{
-      const {projectionGeometry}=await import("/extensions/camera/v21519/pose_rotation.js");
-      const {projectPose,posePoint,poseViewport}=await import("/extensions/camera/v21519/pose_core.js");
+      const {projectionGeometry}=await import("/extensions/camera/v21542/pose_rotation.js");
+      const {projectPose,posePoint,poseViewport}=await import("/extensions/camera/v21542/pose_core.js");
       const geometry=projectionGeometry({...pose,valhalla_pose:{...pose.valhalla_pose,fit_rotation:true}},az,el),projected=projectPose(pose,az,el,.5,.5,geometry),g=poseViewport(cv.clientWidth,cv.clientHeight,projected,1,null,[0,0]),p=posePoint(projected.people[0],j),r=cv.getBoundingClientRect();
       return {x:r.left+g.x+p[0]*g.sx,y:r.top+g.y+p[1]*g.sy,scale:g.sx};
     },{pose,az,el,j});

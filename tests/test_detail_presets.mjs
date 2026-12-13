@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import {BODY,EXTRAS,normalizePose,presetPose,posePoint,projectPose,addDetailGuide,moveProjectedPoint,pointName} from "../frontend_21519/v21519/pose_core.js";
-import {applyRegionPreset,detailRegions,regionRefs,regionOptions,worldPoint} from "../frontend_21519/v21519/pose_presets.js";
-import {contextualGuides} from "../frontend_21519/v21519/pose_anatomy.js";
-import {detailPreviewData} from "../frontend_21519/v21519/pose_detail_gallery.js";
-import {selectionId,splitSelection,landmarkXYZ,distalSelection,rotateSelection,personSelection} from "../frontend_21519/v21519/pose_selection.js";
-import {projectionGeometry,rotateTarget} from "../frontend_21519/v21519/pose_rotation.js";
-import {addFreePoint,connectPoints,graphRow} from "../frontend_21519/v21519/pose_graph.js";
+import {BODY,EXTRAS,normalizePose,presetPose,posePoint,projectPose,addDetailGuide,moveProjectedPoint,pointName} from "../frontend_21542/v21542/pose_core.js";
+import {applyRegionPreset,detailRegions,regionRefs,regionOptions,worldPoint} from "../frontend_21542/v21542/pose_presets.js";
+import {contextualGuides} from "../frontend_21542/v21542/pose_anatomy.js";
+import {detailPreviewData} from "../frontend_21542/v21542/pose_detail_gallery.js";
+import {selectionId,splitSelection,landmarkXYZ,distalSelection,rotateSelection,personSelection} from "../frontend_21542/v21542/pose_selection.js";
+import {projectionGeometry,rotateTarget} from "../frontend_21542/v21542/pose_rotation.js";
+import {addFreePoint,connectPoints,graphRow} from "../frontend_21542/v21542/pose_graph.js";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 const base=normalizePose(presetPose("standing")),face="face_keypoints_2d",hand="hand_right_keypoints_2d";
@@ -146,7 +146,7 @@ console.log("PASS: direct contextual scopes, 32 distinct facial expressions, twe
 // Quick menus expose every compatible family without changing the original
 // primary Shift-drag region. All options come from the existing catalog.
 {
-  const {quickRegions,quickRegionLabel,anatomicalRegion}=await import("../frontend_21519/v21519/pose_presets.js");
+  const {quickRegions,quickRegionLabel,anatomicalRegion}=await import("../frontend_21542/v21542/pose_presets.js");
   for(let j=0;j<18;j++){
     const regions=quickRegions(base,0,BODY,j);
     assert.equal(regions.length,2,"body landmark "+j);

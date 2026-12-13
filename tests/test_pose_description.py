@@ -42,7 +42,8 @@ class DescriptionTests(unittest.TestCase):
             face[pupil]=(x+5,90,1)
         p["people"][0]["face_keypoints_2d"]=[v for q in face for v in q]
         self.assertIn("eyes glance toward the right of the image",describe_pose(p))
-        self.assertIn("eyes glance toward the left of the image",describe_pose(p,180))
+        self.assertNotIn("eyes glance",describe_pose(p,180))
+        self.assertIn("face is oriented away from the camera",describe_pose(p,180))
     def test_camera_and_batch_match(self):
         p=standing();p["valhalla_pose"]["target_camera"]={"view":"orbit","azimuth":270,"elevation":0}
         raw=json.dumps(p); current={"azimuth":90,"elevation":0}
@@ -61,21 +62,23 @@ class DescriptionTests(unittest.TestCase):
     def test_single_identity_only_and_no_duplicate(self):
         p=standing()
         prompt=transfer_prompt(p)
-        self.assertTrue(prompt.startswith("Draw the character from <image2> in the exact pose"))
+        self.assertTrue(prompt.startswith("Edit the character in <image2> so the body takes the exact pose"))
         self.assertIn("Preserve the character's identity, appearance and illustration style from <image2>",prompt)
-        self.assertIn("Use <image1> only for pose and spatial orientation",prompt)
+        self.assertIn("Use <image1> only for body pose, joint placement",prompt)
+        self.assertIn("Use <image3>, if provided, as the anatomical proportion reference",prompt)
         self.assertIn("Allow nearer body parts to conceal more distant body parts.",prompt)
         self.assertIn("One continuous full-body illustration of a single person",prompt)
         self.assertNotIn("No duplicate",prompt)
-        self.assertEqual(len(prompt.split("\n\n")),8)
-        self.assertLess(len(prompt.split()),285)
-        for word in ("clothing","footwear","jewelry","hair"):
-            self.assertNotIn(word,prompt.lower().split())
+        self.assertEqual(len(prompt.split("\n\n")),11)
+        self.assertLess(len(prompt.split()),500)
+        for word in ("clothing", "footwear", "hair"):
+            self.assertIn(word,prompt.split("\n\n")[2])
+        self.assertNotIn("blonde",prompt.lower())
         self.assertIn("face is oriented toward the camera",prompt)
         pair=copy.deepcopy(p)
         pair["people"].append(copy.deepcopy(pair["people"][0]))
-        self.assertIn("Render exactly 2 people",transfer_prompt(pair))
-        self.assertNotIn("exactly ONE person",transfer_prompt(pair))
+        self.assertIn("Render exactly 2 distinct people",transfer_prompt(pair))
+        self.assertNotIn("exactly one person",transfer_prompt(pair).lower())
     def test_supine_and_prone(self):
         p=standing()
         # Rotate the whole subject onto their back, then front.
@@ -94,16 +97,17 @@ class DescriptionTests(unittest.TestCase):
         p=next(x["pose"] for x in data if x["key"]=="lying-bent")
         a=transfer_prompt(p,0,45)
         b=transfer_prompt(p,0,0)
-        self.assertIn("lies flat on their back",a)
-        self.assertIn("head, shoulders, back and pelvis supported by the ground",a)
-        self.assertIn("Their chest faces upward, both knees are raised and their feet are near the ground.",a)
+        self.assertIn("chest facing upward",a)
+        self.assertIn("Support contact is unspecified",a)
+        self.assertNotIn("supported by the ground",a)
+        self.assertIn("Both knees are raised relative to the pelvis",a)
         self.assertIn("elevated oblique angle",a)
         self.assertIn("level angle",b)
-        self.assertEqual(a.split("\n\n")[2],b.split("\n\n")[2])
+        self.assertEqual(a.split("\n\n")[4],b.split("\n\n")[4])
         self.assertNotEqual(a,b)
         self.assertNotIn("blonde",a)
         self.assertNotIn("woman",a)
-        self.assertLess(len(a.split()),240)
+        self.assertLess(len(a.split()),850)
         current={"azimuth":0,"elevation":45}
         reset={"azimuth":0,"elevation":0,"pivot":{"x":.5,"y":.5}}
         p["valhalla_pose"]["target_camera"]={"view":"orbit","azimuth":0,"elevation":45}
@@ -112,29 +116,29 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual(batch,[b])
     def test_compact_pose_specificity(self):
         data={x["key"]:x["pose"] for x in json.loads((Path(__file__).resolve().parents[1]/"pose_library_presets.json").read_text())}
-        for key,phrase in (("standing","upright posture"),("kneeling","kneels on both knees"),
-                           ("original-crawl","on hands and knees"),("original-side-sleep","lies on their side"),
-                           ("original-supine","Both legs are extended")):
+        for key,phrase in (("standing","torso remains nearly vertical"),("kneeling","knee remains bent"),
+                           ("original-crawl","chest facing downward"),("original-side-sleep","horizontal and side-facing"),
+                           ("original-supine","Both legs are nearly extended")):
             with self.subTest(key=key):
                 prompt=transfer_prompt(data[key],0,0)
                 self.assertIn(phrase,prompt)
-                if key!="original-supine":
-                    self.assertNotIn("lies flat on their back",prompt)
-        self.assertIn("showing the front of the body",transfer_prompt(data["standing"],0,0))
-        self.assertIn("showing the back of the body",transfer_prompt(data["standing"],180,0))
+                self.assertIn("Support contact is unspecified",prompt)
+                self.assertNotIn("supported by the ground",prompt)
+        self.assertIn("The chest is viewed from its front aspect",transfer_prompt(data["standing"],0,0))
+        self.assertIn("The chest is viewed from its back aspect",transfer_prompt(data["standing"],180,0))
         self.assertIn("almost straight down",transfer_prompt(data["standing"],0,90))
     def test_compact_rotation_changes_body_description(self):
         p=standing()
         p["valhalla_pose"]["rotation"]=[1,0,0,0,0,-1,0,1,0]
-        self.assertIn("lies flat on their back",transfer_prompt(p,0,0))
+        self.assertIn("chest facing upward",transfer_prompt(p,0,0))
         # A camera transform must not alter inferred world-space contacts.
-        self.assertEqual(transfer_prompt(p,0,0).split("\n\n")[2],transfer_prompt(p,90,45).split("\n\n")[2])
+        self.assertEqual(transfer_prompt(p,0,0).split("\n\n")[4],transfer_prompt(p,90,45).split("\n\n")[4])
 
     def test_six_distinct_lying_camera_prompts_and_rotated_pose(self):
         data=json.loads((Path(__file__).resolve().parents[1]/"pose_library_presets.json").read_text())
         p=next(x["pose"] for x in data if x["key"]=="lying-bent")
         angles=[0,60,120,180,240,300]
-        views=[transfer_prompt(p,a,0).split("\n\n")[4] for a in angles]
+        views=[transfer_prompt(p,a,0).split("\n\n")[6] for a in angles]
         self.assertEqual(len(set(views)),6)
         self.assertIn("from the foot end",views[0])
         self.assertIn("feet are nearer",views[0])
@@ -158,8 +162,8 @@ class DescriptionTests(unittest.TestCase):
         p["valhalla_pose"]["rotation"]=[c,0,v,0,1,0,-v,0,c]
         for el in (0,30):
             prompts=[transfer_prompt(p,a,el) for a in angles]
-            self.assertEqual(len(set(x.split("\n\n")[4] for x in prompts)),6)
-            self.assertEqual(len(set(x.split("\n\n")[2] for x in prompts)),1)
+            self.assertEqual(len(set(x.split("\n\n")[6] for x in prompts)),6)
+            self.assertEqual(len(set(x.split("\n\n")[4] for x in prompts)),1)
         batch=[{"azimuth":a,"elevation":0} for a in angles]
         current={"azimuth":0,"elevation":0}
         _,outputs=pose_prompts(json.dumps(p),True,current,batch)
@@ -170,13 +174,13 @@ class DescriptionTests(unittest.TestCase):
         # for the opposite camera, but the anatomical label stays right.
         b=p["people"][0]["pose_keypoints_2d"]
         b[9:12]=[220,230,1];b[12:15]=[160,150,1]
-        a=transfer_prompt(p,0,0).split("\n\n")[3]
-        c=transfer_prompt(p,180,0).split("\n\n")[3]
+        a=transfer_prompt(p,0,0).split("\n\n")[5]
+        c=transfer_prompt(p,180,0).split("\n\n")[5]
         self.assertIn("The right elbow is",a)
         self.assertIn("The right elbow is",c)
         self.assertNotEqual(a,c)
         p["valhalla_pose"].pop("depths")
-        view=transfer_prompt(p,0,0).split("\n\n")[4]
+        view=transfer_prompt(p,0,0).split("\n\n")[6]
         self.assertNotIn("nearer the camera",view)
         self.assertNotIn("From nearest to farthest",view)
         self.assertNotIn("anatomical left side",view)

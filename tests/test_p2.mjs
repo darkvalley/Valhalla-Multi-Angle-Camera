@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {presetPose,normalizePose} from '../frontend_21542/v21542/pose_core.js';
+import {normalizeContact} from '../frontend_21542/v21542/pose_constraints.js';
+const p=presetPose('seated');
+p.valhalla_pose.anatomy_options={projection_mode:'perspective',fov:45,ground_contacts:[{posture:'seated',support:'ground',contacts:['pelvis']}]};
+assert.deepEqual(normalizePose(JSON.stringify(p)).valhalla_pose.anatomy_options,p.valhalla_pose.anatomy_options);
+assert.deepEqual(normalizeContact({posture:'airborne',support:'ground',contacts:['pelvis']}),{posture:'airborne',support:'none',contacts:[]});
+assert.deepEqual(normalizeContact({posture:'seated',support:'ground',contacts:['pelvis','pelvis','unknown']}),{posture:'seated',support:'ground',contacts:['pelvis']});
+p.valhalla_pose.anatomy_options.fov=500;
+assert.equal(normalizePose(p).valhalla_pose.anatomy_options.fov,80);
+console.log('PASS: perspective/contact serialization, FOV limits, explicit support semantics');

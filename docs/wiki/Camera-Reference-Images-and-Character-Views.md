@@ -1,6 +1,6 @@
 # Reference Images and Character Views
 
-> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+> **Version scope:** This guide covers the v2.15.42 production source. The GitHub Releases page can offer an older downloadable archive until the automated release validation completes. Verify the installed node version. The guide documents intended conditioning and prompts, not guaranteed image-model results.
 
 ## Three input paths
 
@@ -58,4 +58,8 @@ Current pose's **↔ Facing** control is a separate correction: if the overlay l
 
 ## Appearance versus target pose for Qwen editing
 
-The v2.15.35 3D prose prompt uses a guide-first image convention: `<image1>` is the projected target pose (batch_pose_image), `<image2>` is the appearance/identity reference (often the matched batch_image), and `<image3>`, if supplied, is an anatomical proportion reference such as the complete character sheet. Connect the actual image slots on your downstream multi-image encoder accordingly; these are prompt placeholders, not named camera inputs. The camera does not output the whole optional third reference automatically when a crop is selected. Wire the original sheet separately if your encoder supports it. Use one individual across all views; preserve anatomy and appearance without importing the sheet's standing pose or panel layout. For unrelated encoders or multiple people, adapt the text and references deliberately. The guide's ellipsoids and colors are construction cues, not final skin/clothing.
+The v2.15.42 3D prose prompt uses a guide-first image convention: `<image1>` is the projected target pose (batch_pose_image), `<image2>` is the appearance/identity reference (often the matched batch_image), and `<image3>`, if supplied, is an anatomical proportion reference such as the complete character sheet. Connect the actual image slots on your downstream multi-image encoder accordingly; these are prompt placeholders, not named camera inputs. The camera does not output the whole optional third reference automatically when a crop is selected. Wire the original sheet separately if your encoder supports it. Use one individual across all views; preserve anatomy and appearance without importing the sheet's standing pose or panel layout. For unrelated encoders or multiple people, adapt the text and references deliberately. The guide's ellipsoids and colors are construction cues, not final skin/clothing.
+
+## Isolate appearance from conditioning
+
+Guide colors, skeleton strokes, joint markers, simplified volumes and depth shading describe geometry only. The prompt explicitly forbids reproducing them as clothing, accessories, outlines, discoloration or surface texture. If visual leakage occurs, compare the actual Colored Combined, Neutral Combined and Volume Only outputs at identical seed and model settings. Skeleton opacity is independently adjustable. Editor colors are not changed. The optional third reference remains an anatomy reference, not a source of clothing, pose or the character-sheet layout. Every pose in a library batch uses the same reference mapping and camera list; multiple people do not automatically receive separate identity slots.
