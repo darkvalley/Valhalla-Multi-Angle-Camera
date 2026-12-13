@@ -1,34 +1,37 @@
 # Installation and Quick Start
 
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+
 ## Install or upgrade
 
-1. Stop the ComfyUI backend (including Desktop).
-2. Download the approved [release ZIP](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases), or clone/download the standalone repository. Extract to a folder named `Valhalla_Multi_Angle_Camera` within the actual active `ComfyUI/custom_nodes` directory. The folder must directly contain `__init__.py`, `node.py`, `frontend_21511/v21511/valhalla_multi_angle.js`, `web/camera_lora_profiles.json` and `pose_library_presets.json`. Do not nest the package twice.
-3. For an update, first move the previous node directory outside custom_nodes. Preserve your custom profile JSON sidecars from its web/ folder, and back up the shared user pose library. Do not copy previous JavaScript into the new package. Never leave a renamed older camera node inside custom_nodes.
-4. Restart ComfyUI and hard-refresh its browser (Ctrl+F5) or restart Desktop. Search for **Valhalla Multi-Angle Camera · v2.15.11** under **Valhalla/Camera**. Do not choose the deprecated compatibility nodes for new workflows.
-5. The native title and browser console should show 2.15.11. The custom header deliberately does not show a version. The frontend is mounted from `frontend_21511`, not `web`.
+1. Stop the active ComfyUI backend, including Desktop. Save a copy of your workflows.
+2. Use the approved v2.15.35 ZIP when you have it. The [public releases page](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases) may still offer an older version; do not assume a repository clone contains v2.15.35 until its version is verified.
+3. Back up the previous node outside custom_nodes, plus user/valhalla/pose_library.json and user/valhalla/editor_settings.json (actual user directory may differ). Preserve your custom web/camera_lora_profiles*.json sidecars separately. Never leave a second older camera installation inside custom_nodes.
+4. Extract Valhalla_Multi_Angle_Camera into the active custom_nodes directory without double nesting. It must directly contain __init__.py, node.py, frontend_21535/v21535/valhalla_multi_angle.js, web/camera_lora_profiles.json and pose_library_presets.json. Do not copy obsolete JS into the new installation.
+5. Restart backend and refresh frontend (Ctrl+F5 or Desktop restart). Search for **Valhalla Multi-Angle Camera · v2.15.35** in Valhalla/Camera. Verify the header/version and the six native outputs. The extension mounts frontend_21535; the v21535 path isolates cached earlier assets.
 
-No additional pip/npm/CDN/GPU dependency is needed by this node. It uses ComfyUI's existing NumPy and Pillow. A pose detector, LoRA, diffusion model and any generation-specific nodes are separate installations. The editor uses Canvas 2D with spatial projection and works without a dedicated 3D graphics package.
+No additional node-specific pip/npm or GPU dependency is required beyond the ComfyUI environment. Models, LoRAs, detectors and samplers are separate. The node produces reference and conditioning data, not final generated images.
 
 ## Your first camera view
 
-1. Add **Load Image** and the camera node. Connect Load Image → IMAGE to the camera's `image`.
-2. If the preview does not appear, execute the camera once. The empty near-square node expands when its preview is ready.
-3. Choose a profile matching your installed LoRA (e.g. Qwen 2.1 — Akhaliq MVA). Load its matching weights using a normal LoRA loader in your generation branch.
-4. Drag the camera in Orbit or Camera Look. Choose framing. Copy or connect the generated **prompt** to the image-edit encoder.
-5. Connect **image** to the model's reference-image input. Use **suggested_steps** for the sampler if the recommendation suits your actual checkpoint/accelerator.
-6. Queue a generation and compare it with the original. Adjust AZ/EL and prompt framing; visual preview zoom does not change output framing.
+1. Connect Load Image → image (or a mapped character_sheet or character_views). If the preview is missing, execute the camera once in an isolated branch.
+2. Click **Start Editor**. Select 2D reference mode for pure camera edits.
+3. In **Batch**, choose the matching LoRA profile, framing and optional steps override. Load matching weights separately.
+4. Drag empty Orbit/Camera space to set a viewpoint. With no batch selection, the list outputs have one item. Select a few legal cells if you want several viewpoints.
+5. Wire batch_image to the reference encoder, batch_prompt to the text input, and optionally suggested_steps to the sampler. Connect list-compatible consumers.
+6. Queue and compare with fixed seed. Editor zoom does not change model shot framing.
 
-## Your first character pose
+## Your first 3D pose
 
-1. After a reference is ready, switch to **3D reference**.
-2. Open Current's Pose library and load Standing · relaxed, or connect a detector as described in [Pose Editing](Camera-Pose-Editing).
-3. From Desired options (⋯), choose Copy current, then drag an arm or load a different Desired preset.
-4. Orbit to side and three-quarter views to check depth. Use Ground if the scene floats. Use Fit reference only if you deliberately want to scale the geometry to the reference.
-5. Connect image and prompt as before plus **pose_image** to a compatible pose conditioning or extra image reference. Preview the actual guide first; the editor's visual sketch/axes are not part of it.
+1. Enable 3D reference. Load a Current preset or detector, then Copy current to Desired or load a different target preset.
+2. Edit the Desired joints and inspect from front, side and top. Use Anatomy check before locking bone lengths or volume. Select support and mark actual contacts in the Desired joint context menu.
+3. In Camera choose Orthographic or Perspective (start with 40° FOV), and set Facing Lock if your batch should orbit a custom horizon. Keep roll at 0° for an initial test.
+4. In Batch choose a small set of viewpoints and **Freeze pose + gaze** if the person must stay unchanged as the camera moves.
+5. Open Output and inspect the Combined preview/contact sheet. Wire batch_pose_image as the target pose guide, batch_image (or a suitable appearance reference) as identity input and the pose prompt as described in [Workflow Examples](Camera-Workflow-Examples).
+6. Close the editor to return to the compact graph. Queue generation only when the guide and reference ordering are correct.
 
-## Upgrade notes
+## Existing workflows
 
-Existing known UI workflow port layouts migrate to NativeV3. Older API IDs remain executable through compatibility implementations; workflows using both old pose JSON/KPS ports stay on v2 compatibility. Inspect connections when reopening older graphs (see [data formats](Camera-Inputs-Outputs-and-Data-Formats)). Save a copy of a valuable workflow before migrating. Existing user poses and saved node dimensions are retained.
+NativeV3 has six outputs, unlike older layouts. Reopen saved graphs and verify each cable by name and type; save a backup before migration. Removed single-output ports must be replaced with corresponding list ports where appropriate. Older NativeV2 and legacy IDs remain deprecated compatibility nodes. They are not recommended for new graphs. See [Inputs and Outputs](Camera-Inputs-Outputs-and-Data-Formats).
 
-A new empty node defaults to 560 × 490 graph units; an untouched 2D node expands to 560 × 532 once the preview arrives. A ready sheet mask editor starts at 720 × 662. These are graph units, not screen pixels. Resize freely. Compact (empty) or right-click → Reset camera node size repairs an oversized layout without changing your pose or workflow settings.
+The compact launcher has a nominal height of 280 graph units; previous expanded dimensions are migrated by the frontend. The gear's saved defaults are for new nodes; existing configured graphs retain their own settings. The shared library and defaults remain outside the node package.

@@ -1,5 +1,7 @@
 # Inputs, Outputs and Data Formats
 
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+
 ## Inputs
 
 | Port / widget | Type | Behavior |
@@ -20,33 +22,29 @@
 
 At least one IMAGE reference is required even for manual poses; this is a reference-camera node. The image source priority is character_views → character_sheet → image. Hidden technical controls are stored with graph state, not extra visible ports to wire.
 
-## Output order (NativeV3)
+## Output order (NativeV3, v2.15.35)
 
-| # | Output | Type | What to connect |
-|---:|---|---|---|
-| 1 | image | IMAGE | Reference encoder |
-| 2 | prompt | STRING | Text / camera instruction encoder |
-| 3 | batch_image | IMAGE list | Reference input of list-mapped encoder |
-| 4 | batch_prompt | STRING list | Prompt input of list-mapped encoder |
-| 5 | suggested_steps | INT | KSampler steps (if appropriate) |
-| 6 | pose_image | IMAGE | Compatible OpenPose guide / additional edit reference |
-| 7 | pose_data | STRING or POSE_KEYPOINT | JSON consumer or native pose-keypoint reader |
-| 8 | batch_pose_image | IMAGE list | Matching pose-conditioning input in camera batch |
+| Zero-based index | Name | Backend type | List? | Purpose |
+|---:|---|---|---|---|
+| 0 | batch_image | IMAGE | Yes | Selected reference per view (or original IMAGE) |
+| 1 | batch_prompt | STRING | Yes | 2D profile prompt or 3D geometry-based edit prompt |
+| 2 | suggested_steps | INT | No | Profile recommendation or override |
+| 3 | pose_data | STRING,POSE_KEYPOINT | No | Current projected pose in JSON or KPS |
+| 4 | batch_pose_image | IMAGE | Yes | Combined pose, anatomical volume and depth guide |
+| 5 | batch_desired_pose_prompt | STRING | Yes | Geometry-based target pose prompt; empty in 2D/no valid pose |
 
-The lists are independent per-entry tensors, not necessarily equal-sized crops stacked together. All three are matched by selection order. The single image is unchanged passthrough in ordinary mode; in referenced-view modes it is chosen full-resolution crop/frame. Explicit batches use stored LoRA angles. Single pose output uses physical/independent target view when available, not an arbitrary inspection angle. With 2D or unmapped sources pose outputs are empty/black placeholder images and empty keypoint data; list length remains aligned.
+The four list outputs align by selection order. With no selected batch, there is one item at the active view. This is native ComfyUI list mapping, not a single stacked tensor. Mapped source crops can have different sizes. With pose mode enabled, batch_prompt uses the same desired pose prompts as batch_desired_pose_prompt; do not concatenate both by default. Without a ready pose, 3D prompt strings can be empty, rather than silently reverting to LoRA camera syntax.
 
-## Pose data: JSON vs KPS
+The old NativeV3 single image, prompt, pose_image, desired_pose_prompt, batch_pose and separate volume/mannequin ports are no longer public. For one image/prompt/guide use a one-entry batch. The Skeleton and Volume representations in Output are inspection-only, not extra sockets.
 
-Use the native output badge **Pose data: JSON/KPS** (near pose_data port, also in maximized view). Disconnect pose_data before switching if the existing link's type would be incompatible. JSON emits an OpenPose-style JSON string; KPS emits POSE_KEYPOINT native data. A downstream node expecting one type may reject the other. The union is used for backend validation while the frontend exposes the selected concrete type.
+## Data formats and coordinate metadata
 
-Projected data contains COCO-18 body array, face and hand groups and optional left/right foot keypoint extensions. A point is represented by x, y, confidence. Editable export includes extra Valhalla geometry/depth/custom graph in valhalla_pose. Generated JSON may contain projected valhalla_custom metadata. Standard third-party OpenPose readers may ignore feet/custom extensions or the two extra pupil landmarks. Connected custom links appear in pose images; unconnected free nodes do not appear in generated pose images.
+In the full-window header select **Pose data: JSON/KPS**; disconnect an incompatible existing consumer before changing its type. JSON is OpenPose-style data; KPS is native POSE_KEYPOINT. COCO-18 body, face, hands and optional feet use x/y/confidence triples; these triples are not XYZ. Depth and Valhalla extensions may be ignored by generic pose readers. Projected JSON can include valhalla_camera_depth with near_is_larger=true, per-group camera depths and projection information (basis, origin, scale, anatomical masses and perspective parameters where present). Depth is relative camera-space geometry, not a calibrated metric depth map.
 
-Anima WholeBody-133 input is normalized into this representation; pose_data is not the native Anima 133-row format or Anima-specific R0 artwork. Use generic pose_image for compatible OpenPose conditioning; if a model needs its own rendering format/conversion, supply that separately.
-
-Detector import uses 768-pixel long edge with preserved aspect ratio. Manual imports support canvas dimensions 64–2048; large canvas/large batches consume memory. Unrotated output clips to its canvas; rotated pose may get square expansion up to 2048. Pose framing prompt doesn't crop the output skeleton. Depth is manual/estimated; projected guide is not a calibrated 3D mesh, occlusion renderer, physically solved movement or anatomical rig.
+Editable library/export JSON retains valhalla_pose, world geometry/depth/custom graph and anatomy_options, including support landmark references. pose_data is a projected result, not a substitute for the editable library/export JSON. Diagnostics is a separate downloadable report in Output; it is not an output port. Standard readers may ignore additional foot, custom and pupil landmarks. The node normalizes Anima WholeBody-133 input; it does not emit the original native Anima 133-row format.
 
 ## Existing workflows and APIs
 
-New node class ID: `ValhallaCameraNativeV3`. Older `ValhallaCameraNativeV2` and `ValhallaMultiAngleCamera` compatibility IDs preserve their old eight-port API contract (without batch_image, with separate pose_json and pose_kps). Known UI migrations connect the new common pose_data and choose format based on prior links. A workflow with both old pose data ports stays on compatibility. Very old azimuth/elevation/camera_json ports are retired; manually reconnect/remove them as necessary. Unknown layouts/raw API clients cannot rely on automatic UI migration. Refresh/reopen and inspect the graph; use new node for fresh workflows.
+The supported native ID is ValhallaCameraNativeV3. NativeV2 and ValhallaMultiAngleCamera remain deprecated eight-port compatibility IDs: image, prompt, batch_prompt, suggested_steps, pose_image, pose_json, pose_kps, batch_pose_image. Inspect any frontend migration and manually reconnect unknown layouts or direct API clients as needed. Never assume a retired index has the same meaning after upgrade. Keep a backup of the graph.
 
-The node exposes temporary preview metadata and internal camera configuration for the editor; that is not an output port. Do not wire to internal route or property names as though they are stable public ports. The native info panel and this table are the current contract.
+The editor stores hidden widgets and pose data in the graph; they are not extra visible sockets. The shared pose library and editor defaults are separate server-side JSON files. See [Pose Library](Camera-Pose-Library) and [Camera Controls](Camera-Controls).

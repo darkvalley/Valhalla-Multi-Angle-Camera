@@ -1,10 +1,12 @@
 # Pose Editing — Current and Desired
 
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+
 ## Getting started
 
 Switch to 3D reference after a reference image is ready. Current is a spatial landmark overlay aligned to the source reference; Desired is the independently authored target. By default a manual standing template is available. Load a preset, edit Current to match your subject, then choose Copy current in Desired as a baseline if helpful. Editing Current alone is not the final pose output; the exported/projected target comes from Desired.
 
-Current and Desired each have a Pose library… button, trash icon and ⋯ options. The menus overlay the canvas (they do not continually resize the node). Maximize for more space, especially with face or hand detail.
+Current and Desired each have a Pose library… button, trash icon and ⋯ options. The menus overlay the canvas (they do not continually resize the node). Open Start Editor for the full-window workspace; use the Pose tab and gear for relevant controls.
 
 ## Optional automatic pose detection
 
@@ -23,7 +25,7 @@ Detection is 2D, not a reconstruction of actual joint depth; it supplies coordin
 | Gesture | Result |
 |---|---|
 | Hover joint | Bright ring previews the point that will be grabbed |
-| Left-click | Select one visible joint |
+| Left-click | Select one visible joint; in Desired, open contextual actions on a click without dragging |
 | Left-drag joint | Move joint in the projected camera plane |
 | Left-drag empty space | Orbit camera (unless Current's Front Lock blocks its camera) |
 | Double-click empty space | Add free point, or restore a selected missing anatomical landmark |
@@ -83,3 +85,15 @@ Grid is a visible Y=0 reference plane; Snap pose discretizes edits while Grid is
 Bundled full-body presets share a canonical adult Standing skeleton proportion set. Loading a preset does not silently shrink it to a portrait or resize it to your source. Fit reference explicitly scales all landmarks; Fit view only alters viewing zoom/pan. Normalize adult is optional for personal poses and may require adjusting partner contacts.
 
 See [Local Orbit](Camera-Local-Orbit-and-Coordinate-System) for rotating a selected body, hand or limb without changing camera; see [Advanced Pose Composer](Camera-Advanced-Pose-Composer) for multi-person work.
+
+## Bone Lock, Volume Lock and Anatomy check
+
+In Pose, first inspect the actual anatomy. The checker compares left/right upper arms, forearms, thighs and shins in 3D; differences over 12% of the larger length and collapsed segments are warnings. Orange joint rings indicate problems. It is not a complete joint-limit or collision validator. Repair a poor baseline before enabling Bone Lock; the lock preserves captured lengths and can reject edits that violate constraints. Volume Lock captures anatomical mass dimensions and a camera-invariant export frame; unlock before changing body width or topology. Neither is an automatic retargeter to the character sheet.
+
+## Joint context and support
+
+Click a Desired landmark without dragging to open its menu. Set/remove contact, lock/unlock the joint, use local rotation, select its branch or reset to the selection-time position. Reset is subject to existing constraints. Green ring = declared contact; orange ring = anatomy warning; blue square = session-local lock. Right-drag still connects points, Ctrl selections remain available, and missing/custom landmark assignment takes priority when appropriate. Unlock joint locks before undo/redo if the editor blocks those operations.
+
+Select person, posture and support in Pose. Supported posture values: Auto, Seated, Standing, Kneeling, Reclining, Lying, Crouching, Airborne, Inverted, Other. Support: Auto, Ground, Seat, Other, None, Unknown. Choose a real support before adding contact landmarks; airborne cannot have a supporting surface. Mark only genuine contacts (e.g. pelvis/hip landmarks for a seated pose, not feet unless they actually touch). Existing named contact chips can be removed. Ground Contact changes metadata and generated instructions, not joint position, collision or physical stability. Ground remains the geometric translation command.
+
+Save a variant to persist contacts; check reloaded metadata. Joint Lock is session-local. Bone/Volume Lock and support metadata are distinct. See [Pose Library](Camera-Pose-Library).

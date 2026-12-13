@@ -1,8 +1,10 @@
 # Reference Images and Character Views
 
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+
 ## Three input paths
 
-| Input | What to provide | What image output contains |
+| Input | What to provide | What batch_image contains |
 |---|---|---|
 | image | Ordinary ComfyUI IMAGE | Exact original tensor (all batch items, original sizes/channels) |
 | character_sheet | One sheet showing the same character from four to six viewpoints | Full-resolution selected rectangle, or its mirrored counterpart |
@@ -32,8 +34,8 @@ In single-angle sheet mode Orbit's reference remains fixed at Front; selected ca
 ## Separate images — character_views
 
 1. Load four or six individual images of the same person. Use equal width/height/channels where necessary for native Batch Images (or chained ImageBatch nodes).
-2. Connect the combined IMAGE batch to **character_views**. This is different from the three list outputs of this camera.
-3. Run only the camera or an isolated preview workflow once. Exactly four or six numbered previews should appear in the inline **Views** assignment editor.
+2. Connect the combined IMAGE batch to **character_views**. This is different from the four native list outputs of this camera.
+3. Run only the camera or an isolated preview workflow once. Exactly four or six numbered previews should appear in the **Views** assignment editor inside Start Editor.
 4. Assign each numbered frame to a unique camera angle: Front, Back, a Side and a 3/4; with six, assign both Side and both 3/4 directions.
 5. Click Open camera views. Test orbit at each angle, then reopen Views if you reorder the upstream batch. An unmapped batch currently returns its first frame and keeps pose conditioning empty; don't run downstream production before assignment.
 6. Save the workflow. View assignments persist, but preview thumbnails may need a new run.
@@ -50,6 +52,10 @@ Current pose's **↔ Facing** control is a separate correction: if the overlay l
 
 - Test AZ 0, 90, 180, 270 and both 3/4 viewpoints.
 - Confirm source crops show one character each, correct orientation, and all relevant body features.
-- Test the real image output using Preview Image, not just the schematic.
+- Test the real batch_image output using Preview Image, not just the schematic.
 - Select a small batch, then preview ordered reference and skeleton guide outputs.
 - Save/reopen and validate mapping if upstream inputs changed.
+
+## Appearance versus target pose for Qwen editing
+
+The v2.15.35 3D prose prompt uses a guide-first image convention: `<image1>` is the projected target pose (batch_pose_image), `<image2>` is the appearance/identity reference (often the matched batch_image), and `<image3>`, if supplied, is an anatomical proportion reference such as the complete character sheet. Connect the actual image slots on your downstream multi-image encoder accordingly; these are prompt placeholders, not named camera inputs. The camera does not output the whole optional third reference automatically when a crop is selected. Wire the original sheet separately if your encoder supports it. Use one individual across all views; preserve anatomy and appearance without importing the sheet's standing pose or panel layout. For unrelated encoders or multiple people, adapt the text and references deliberately. The guide's ellipsoids and colors are construction cues, not final skin/clothing.

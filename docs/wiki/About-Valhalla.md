@@ -9,3 +9,7 @@ Valhalla Multi-Angle Camera is an independently developed ComfyUI custom node by
 - [Request custom work](https://ko-fi.com/darkvalley/commissions?commissionAlias=c667d6fbec#buyShopCommissionModal)
 
 The camera and pose editor are free; support is optional. No external model weights are bundled. The documented physical camera and artistic poses are tools for creativity, not simulation guarantees.
+
+## Documentation scope
+
+The camera is maintained in its own public production repository, separate from Valhalla Batch Text. This manual describes the supplied v2.15.35 archive; consult the Releases page to see which version is actually publicly published. The Wiki update does not itself publish node code, a release asset or a Comfy Registry version.

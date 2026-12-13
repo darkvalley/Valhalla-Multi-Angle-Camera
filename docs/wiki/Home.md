@@ -1,27 +1,34 @@
-# Valhalla Multi-Angle Camera — User Manual v2.15.11
+# Valhalla Multi-Angle Camera — User Manual v2.15.35
 
 ![Valhalla Multi-Angle Camera](https://raw.githubusercontent.com/darkvalley/Valhalla-Multi-Angle-Camera/main/docs/branding/multi-angle-camera-banner.jpg)
 
 **A camera director, reference-view selector and editable spatial pose composer for ComfyUI.** © 2026 Werner de Jong · MIT.
 
-This manual describes the approved v2.15.11 release, not older screenshots or hypothetical animation features. Choose a learning path:
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
 
-- **New user:** [Install and Quick Start](Camera-Installation-and-Quick-Start) → [Camera Controls](Camera-Controls) → [Workflow Examples](Camera-Workflow-Examples).
-- **Character artist:** [Reference Images and Character Views](Camera-Reference-Images-and-Character-Views) → [Pose Editing](Camera-Pose-Editing) → [Advanced Pose Composer](Camera-Advanced-Pose-Composer).
-- **Pose animator or storyboard artist:** [Pose Library](Camera-Pose-Library) → [Local Orbit and Coordinate System](Camera-Local-Orbit-and-Coordinate-System) → [Batch Angles](Camera-Batch-Angles). Batch angles here are independent camera views, **not motion interpolation**.
-- **Workflow developer:** [LoRA Profiles](Camera-LoRA-Profiles) → [Inputs, Outputs and Data Formats](Camera-Inputs-Outputs-and-Data-Formats) → [Troubleshooting](Camera-Troubleshooting).
+## Start here
 
-## What can I make?
+- [Installation and Quick Start](Camera-Installation-and-Quick-Start) → [Camera Controls](Camera-Controls) → [Workflow Examples](Camera-Workflow-Examples).
+- [Reference Images and Character Views](Camera-Reference-Images-and-Character-Views) → [Pose Editing](Camera-Pose-Editing) → [Advanced Pose Composer](Camera-Advanced-Pose-Composer).
+- [Pose Library](Camera-Pose-Library) → [Local Orbit and Coordinate System](Camera-Local-Orbit-and-Coordinate-System) → [Batch Angles](Camera-Batch-Angles).
+- [LoRA Profiles and prompt behavior](Camera-LoRA-Profiles) → [Inputs, Outputs and Data Formats](Camera-Inputs-Outputs-and-Data-Formats) → [Troubleshooting](Camera-Troubleshooting).
 
-| Goal | Use |
+## New since the earlier manual
+
+| Area | Changes through v2.15.35 |
 |---|---|
-| Produce several camera angles of one image | 2D reference mode + matching image-edit LoRA |
-| Use real front, side, rear and three-quarter references | Character sheet masks or four/six separate character views |
-| Move a character's limbs, hands, feet and face | 3D reference mode, Current and Desired |
-| Compose multiple people | Advanced Pose Composer |
-| Store reusable personalized poses | Shared Pose library, variants and Favorites |
-| Generate matching guide images for different viewpoints | Batch angles with aligned reference, prompt and pose image outputs |
+| Graph node | Compact Start Editor launcher; four task tabs in full-window editor |
+| Conditioning | Combined colored pose and depth-shaded anatomical volumes on batch_pose_image |
+| Anatomy | Bone Lock, Volume Lock, anatomy warnings and session-local joint locks |
+| Camera | Facing Lock, relative batch horizon, true 3D orbit or legacy fixed axis, roll, perspective/FOV |
+| Contacts | Per-person posture/support and selectable contact landmarks saved with pose variants |
+| Batch | Freeze pose + gaze, Look at camera, compatibility prompt behavior; view-specific prose and optional anatomical reference |
+| Inspection | Exact backend preview, skeleton/volume inspection, paginated contact sheet and JSON diagnostics |
+| Defaults | Server-side editor_settings.json for display and generation defaults |
+| Hotfix | Missing or identity fit-rotation matrix no longer causes prompt generation to fail |
 
-The node creates **instructions and conditioning**, not generated artwork. Load the generation model/LoRA and sampler separately. Its 3D editor represents a spatial skeleton, not a fully rigged mesh or physics simulator.
+## Typical workflow
 
-[Download/source](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera) · [Releases](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases) · [Issues](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues) · [Support](https://ko-fi.com/darkvalley)
+Open **Start Editor**. Use **Pose** to author and validate the target, **Camera** to choose projection and reference orientation, **Batch** to choose viewpoints and character behavior, and **Output** to inspect actual conditioning frames before generation. The node supplies references, guide images and instructions, not generated artwork. Load the generation model, LoRA and sampler separately. A camera batch is independent viewpoints of one pose, not motion interpolation.
+
+[Overview](Multi-Angle-Camera) · [Preset catalog](Camera-Pose-Catalog-Index) · [Source](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera) · [Public releases](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/releases) · [Issues](https://github.com/darkvalley/Valhalla-Multi-Angle-Camera/issues) · [Optional support](https://ko-fi.com/darkvalley)

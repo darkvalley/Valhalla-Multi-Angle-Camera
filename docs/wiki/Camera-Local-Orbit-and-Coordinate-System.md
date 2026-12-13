@@ -1,5 +1,7 @@
 # Local Orbit and the Fixed World Coordinate System
 
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+
 ## World versus object
 
 Think of the model standing on a stage with painted axes that never move relative to the stage.
@@ -29,7 +31,7 @@ The complete skeleton rotates rigidly about its center; floor contact may transl
 
 ## Front Lock and output
 
-Lock Current to freeze source camera and text prompt; inspect or project Desired from a different target camera. This doesn't change its world geometry. Unlock adopts target camera as active generation camera. Explicitly selected batch entries use their saved AZ/EL, not free inspection or current target orbit. The independent single-pose output uses the intended active physical target camera while locked. The reference image/prompt may intentionally stay at a different source view.
+Lock Current to freeze source camera and text prompt; inspect or project Desired from a different target camera. This doesn't change its world geometry. Unlock adopts target camera as active generation camera. Explicitly selected batch entries use their saved AZ/EL, relative to the locked reference when Facing Lock is enabled, not free inspection. When the selection is empty, the one-item batch guide can use the intended independent target camera. Inspect the exported frame, not only the editing view. The reference image/prompt may intentionally stay at a different source view.
 
 ## Practical checks
 
@@ -37,3 +39,7 @@ Lock Current to freeze source camera and text prompt; inspect or project Desired
 - Local orbit did not turn whole model? Make sure all intended points or person are selected, not just a wrist/branch.
 - Blue arrow looks like the model's back? This is valid when the model turned. Use axes as a world reference rather than a body-forward indicator.
 - Pose appears mirrored against a real side photo? Correct mapped source orientation or Current Facing; do not rotate Desired to fix a source mapping problem.
+
+## Relative batch basis and roll
+
+Facing Lock captures a reference camera basis; it is distinct from Current Facing (source calibration) and Front Lock (source camera). For example, with a desired reference of AZ 325° / EL −50°, relative 0°/0° represents that locked view. 3D orbit uses relative elevation around the captured basis; Fixed axis (legacy) preserves pitch-before-yaw behavior. Roll changes the horizon independently. Do not derive the effective camera by simply adding displayed AZ/EL values: composition of 3D rotations is order-dependent. A tilted reference makes a relative top view different from world overhead. Use exact Output preview and Batch diagnostics to confirm the effective projection. World axes remain fixed; local model rotation is a separate editing action.

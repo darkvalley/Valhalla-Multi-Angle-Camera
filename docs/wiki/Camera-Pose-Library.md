@@ -1,10 +1,12 @@
 # Pose Library and Presets
 
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+
 The library is a shared persistent server-side catalog, not a collection of separate files in the installation. Open Pose library… from Current, Desired or Composer. Choose a category, search, scroll or use pagination (Next/Previous) to find a thumbnail. Load the pose, edit, then save an independent variant.
 
 ## Full-body catalog
 
-v2.15.11 ships **371** full-body/scene templates. These counts come from the shipped catalog, not a promise of anatomical correctness for every contact:
+v2.15.35 ships **371** full-body/scene templates. These counts come from the shipped catalog, not a promise of anatomical correctness for every contact:
 
 | Category | Templates |
 |---|---:|
@@ -55,3 +57,26 @@ If multiple clients use the same ComfyUI server, they share the server-backed li
 6. Load it in a different camera node/Composer and check identity of geometry, orientation, contacts and expression.
 
 See the [complete searchable preset name index](Camera-Pose-Catalog-Index).
+
+## Ground Contact and metadata roundtrip
+
+The bundled 371 presets do not declare explicit support contacts. Do not assume that a preset name specifies which body parts touch the floor. Set posture and support, click actual Desired landmarks to mark contacts and save as a named variant. The editor preserves these even when Bone Lock or Volume Lock is active. Reload the variant and inspect the green contact rings and Pose controls.
+
+Editable JSON stores per-person data inside valhalla_pose.anatomy_options.ground_contacts. Example for the first person (partial metadata, not a complete importable pose):
+
+```json
+{
+  "ground_contacts": [
+    {
+      "posture": "seated",
+      "support": "ground",
+      "contacts": [],
+      "landmarks": ["pose_keypoints_2d:8", "pose_keypoints_2d:11"]
+    }
+  ]
+}
+```
+
+Indices 8 and 11 are the right and left hips in COCO-18. Legacy named contacts and exact landmark IDs are supported; the list is per person. Do not use contact annotations with none/unknown/auto support. The editor rejects invalid combinations. A pose variant retains authored support metadata, not a simulated contact solver. Existing presets and personal records are not overwritten by this documentation change. Session-local Joint Lock is not persisted as a library property.
+
+Back up both valhalla/pose_library.json and valhalla/editor_settings.json under the actual ComfyUI user directory. The latter is installation-wide defaults, not a catalog of poses. A saved graph retains its own working pose and settings.

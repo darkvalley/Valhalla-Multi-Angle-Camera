@@ -1,4 +1,6 @@
-# Pose Catalog Index — v2.15.11
+# Pose Catalog Index — v2.15.35
+
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
 
 Search for these exact names in Pose library. A named full-body preset replaces the working pose, whereas Quick Poses modify a selected region.
 
@@ -532,3 +534,7 @@ Select the appropriate joint, then Shift-click for Quick Poses. Left/right limbs
 - Satisfaction — Positive & connection
 - Sexual desire — Social & desire
 - Surprise — Attention & wonder
+
+## Using the catalog in the new editor
+
+Open Start Editor, then Pose library from Current/Desired or Composer. A personal variant can have a different name, contact metadata, geometry and orientation from its source template. The shipped catalog does not declare explicit Ground Contact. Inspect each preset, choose posture/support, mark real contact landmarks and save a variant when needed. Do not infer the contents of a user-created variant from its name alone.

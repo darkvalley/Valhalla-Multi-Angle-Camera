@@ -1,5 +1,7 @@
 # Understanding the Multi-Angle Camera
 
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
+
 ## The four independent concepts
 
 1. **Reference:** identity, appearance and source material. A flat image, a mapped contact sheet or a set of real viewpoints.
@@ -18,7 +20,7 @@ Confusing these leads to unnecessary editing. For example, wheel zoom is not a c
 | Desired pose editing | No | Yes |
 | Pose library / Advanced | No | Yes |
 | Camera elevation | Profile-based | Physical −90° to +90°; prompts still use profile vocabulary |
-| Pose conditioning outputs | Empty | Projected desired pose |
+| Pose conditioning outputs | Empty/black placeholder | Projected Pose + Volume guide |
 | Batch matrix | Yes | Yes |
 
 Use 2D for identity-preserving camera angles where body posture should not change. Use 3D when you need explicit body positioning or pose conditioning. Switch modes using the small 2D/3D button in the editor title. Turning off 3D retains authored poses, but disables their generated conditioning until re-enabled.
@@ -29,9 +31,9 @@ Use 2D for identity-preserving camera angles where body posture should not chang
 flowchart LR
   A[Single image or mapped reference views] --> B[Valhalla Camera]
   D[Optional external pose detector] --> B
-  B --> C[Reference IMAGE]
-  B --> P[Camera prompt]
-  B --> S[Desired pose guide]
+  B --> C[batch_image list]
+  B --> P[batch_prompt list]
+  B --> S[batch_pose_image list]
   C --> E[Image edit or pose-conditioned model]
   P --> E
   S --> E
@@ -40,13 +42,14 @@ flowchart LR
 
 The node is model-independent at the image-routing and skeleton level, but text prompts are model-specific. Select the corresponding LoRA profile; do not assume one LoRA understands all others' tokens.
 
-## v2.15.11 highlights
+## v2.15.35 capabilities
 
-- Adjustable Orbit sensitivity from direct cursor tracking to the original fast camera drag.
-- Fixed-world Desired and Composer: camera orbit never changes stored model orientation; the blue +Z arrow remains world-forward during Local orbit edits.
-- Continuous full-character Local orbit, including 360° yaw and explicit axis rings.
-- Current/Desired/Composer coordinate guides, adjustable underside-grid opacity, 29 head postures and contextual Quick Poses.
-- 371 full-body and scene templates, searchable detail presets, user variants, shared library and multi-person editing.
-- Four/six individual character images, or four/six crops from a sheet, as sources; consistent ordered batch outputs.
+The compact graph node opens a full-window workspace. Pose, Camera, Batch and Output tabs organize tasks; the gear contains display, pose appearance, interaction and generation defaults. Current and Desired retain their separate roles, and the original pose catalog and multi-person Composer remain available.
+
+The combined guide uses anatomical ellipsoids, spatial depth and occlusion, with the original colored joint overlay. Orthographic and perspective projection are supported. Bone and Volume Lock help retain authored dimensions; anatomy checks report asymmetry rather than automatically repairing it. The exact Output preview is the authoritative exported view; the editable vector canvas remains a schematic view.
+
+Facing Lock defines the relative batch reference; camera roll and orbit are separate from rotating the model. Ground Contact expresses support semantics. Freeze pose + gaze asks the model to preserve the physical pose and head direction as the camera moves. Look at camera asks visible eyes to seek the camera. Neither mode edits the skeleton. v2.15.35 retains view-specific prompt refinements and fixes optional fit-rotation handling.
+
+These are conditioning and editing tools, not a fully rigged mesh, physics solver, animation system or guarantee that a diffusion model obeys the guide.
 
 See [Camera Controls](Camera-Controls) and [Local Orbit and Coordinate System](Camera-Local-Orbit-and-Coordinate-System) for the distinction between camera and model movement.

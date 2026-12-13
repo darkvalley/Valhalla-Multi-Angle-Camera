@@ -1,61 +1,56 @@
-# Camera Controls
+# Camera Controls and Editor Layout
 
-## Panes and mode
+> **Version scope:** This guide covers the supplied v2.15.35 build (Rotation Hotfix). The latest verified public release at the time of this documentation update is v2.15.19. Use the instructions for your installed version; the v2.15.35 release archive is not yet a verified public GitHub release.
 
-**Orbit** is the schematic camera and reference. **Front / Camera Look** previews the selected perspective (Current pose overlay in 3D). **Desired** appears in 3D and is separately editable. Use each pane's eye button to collapse it to a narrow strip; the other panes expand. Click again to reopen. The rectangle at the top-right maximizes the editor within ComfyUI; overlapping rectangles restore it. Escape restores when no selection/dialog owns Escape. Maximizing exposes advanced display preferences, expands the controls, and does not change the graph-node's saved dimensions.
+## Open the full-window editor
+
+The graph node contains the input/output sockets and **Start Editor**. Click it to open the full-window editor. The three panels remain Orbit, Current (source) and Desired (target). Each eye button collapses its pane to a narrow strip and the others fill the available width. Use the window restore/close control to return to the compact node. Escape is context-sensitive; a selection or dialog may consume it first.
+
+| Tab | Use |
+|---|---|
+| Pose | Bone/Volume Lock, posture/support and contacts, anatomy check |
+| Camera | Orthographic/Perspective, FOV, orbit mode, roll, framing and reference readout |
+| Batch | LoRA profile, steps, optional subject description, behavior, framing filter and angle matrix |
+| Output | Exact backend preview, frame navigation, representation, contact sheet and batch diagnostics |
+
+Orbit owns Reset camera and AZ/EL controls; Current retains Facing, Front Lock and Pose library. Desired has Facing Lock, batch inspection, anatomy warnings and Output preview. The status bar summarizes view count, locks and warnings. Long help is available in tooltips and Info.
+
+## Mouse and camera operations
 
 | Action | Result |
 |---|---|
-| Left-drag camera / empty viewport in single mode | Change camera AZ/EL; in 3D, dragging a joint edits the pose instead |
-| Cyan AZ handle | Constrain rotation to azimuth |
-| Magenta EL handle | Constrain rotation to elevation |
-| Alt-drag or middle drag in 2D Orbit | Inspect orbit diagram without changing generation angle |
-| Mouse wheel | Independent viewport zoom; in pose panels, around mouse pointer |
-| Middle drag or Shift-drag empty pose canvas | Pan the pose view |
-| Reset camera | Restore profile default angle/framing/pivot; preserve selected batch and wheel zoom |
-| Copy | Copy live camera prompt |
-| Info ⓘ | In-node help and license |
-| Reset camera node size | Repair graph layout, not pose or camera data |
+| Left-drag empty viewport | Orbit camera; dragging a landmark edits the pose |
+| Cyan AZ / magenta EL handles | Constrain rotation to azimuth / elevation |
+| Alt/middle-drag 2D Orbit | Inspect orbit diagram without changing generation angle |
+| Mouse wheel | Independent viewport zoom |
+| Middle/Shift-drag empty pose canvas | Pan |
+| Reset camera | Restore default camera/framing/pivot; preserve selected batch where applicable |
+| Info ⓘ | Help and license |
 
-The gold point is the camera target. Saved normalized pivot coordinates remain compatible; there is no separate Set pivot button.
+The gold point is the camera target. AZ wraps at 360°; positive EL is above the subject. 3D allows physical EL −90° through +90°. 2D snap-to-LoRA resolves legal vocabulary. Physical views need not match nominal LoRA labels. Framing is text vocabulary, not editor zoom. For 3D pose outputs the exported guide and geometry prompt are the primary references.
 
-## Angle vocabulary versus physical angles
+## Four different locks
 
-AZ wraps at 360°. EL is the vertical angle (positive means above the subject); 3D mode allows physical elevations from −90° through +90°. In 2D, snap-to-LoRA defaults on: a drag previews smoothly, then snaps to the closest legal angle. In 3D the actual camera may be between or outside LoRA-trained angle labels; the prompt resolves to a legal profile command. The physical guide may therefore differ from the text's nominal angle. Hover the readouts in 3D to inspect the prompt-resolved AZ/EL. If equidistant, the resolver uses the lower degree value. Framing changes text vocabulary only; neither skeleton geometry nor underlying reference tensor is cropped by framing.
+- **Front Lock (Current):** freeze the source camera while inspecting a separate target.
+- **Lock orbit:** hold the batch Orbit schematic at its inspection orientation.
+- **Facing Lock (Desired):** capture the desired camera as the relative batch reference. Relative AZ 0 / EL 0 means that locked view, not necessarily the global front. Unlock/relock to choose a different reference. The blue axis is world +Z, not the character's eyes.
+- **Bone Lock / Volume Lock (Pose):** constrain physical anatomy, not camera movement.
 
-For deliberate precision, select legal angles in the batch matrix; for pose analysis use physical free orbit. The flat preview is a schematic projection, not a calibrated lens, novel-view reconstruction or proof of the model's eventual output.
+In Camera choose **3D orbit** for true relative elevation around the locked reference, or **Fixed axis (legacy)** for earlier pitch-before-yaw behavior. Independent Roll rotates the image horizon. A world direction can project differently as the observer moves; a changing screen arrow alone does not mean the body turned.
 
-## Orbit sensitivity (v2.15.11)
+## Orthographic vs Perspective
 
-Maximize the editor and look just after the Sketch Width control for **Orbit sensitivity Min—Max**.
+Orthographic is the compatibility default. Perspective uses a pinhole projection for joints and anatomical volumes. FOV 20–80° (default 40°) controls the strength of perspective; larger values can accentuate nearby limbs. Use the exact Output preview rather than the editable vector canvas to assess perspective. Neither projection changes stored bone lengths. Volume Lock uses a camera-invariant export frame, reducing per-view scale changes.
 
-- **Min (0):** grab the cyan camera center and move slowly; the camera tracks the cursor along the reachable projected orbit. AZ/EL handles remain constrained. Works after viewport resize and wheel zoom.
-- **Intermediate:** blend toward higher angular responsiveness. Useful for fine framing or rapid navigation.
-- **Max (100, default):** original fast orbit movement.
+## Gear (next to Info)
 
-This changes mouse movement response, not the LoRA vocabulary, angular limits, generation steps, Local orbit model movement or wheel zoom. It persists in the workflow.
-
-## Display controls (maximized)
-
-| Setting | Meaning |
+| Category | Controls |
 |---|---|
-| XYZ | Red X, green Y, blue Z axes in Orbit, Current, Desired and Composer |
-| Grid | Floor plane; at eye level appears as Y=0 line |
-| Labels | Cardinal directions, TOP/BOTTOM and signed axis labels independently of XYZ |
-| Frustum | Display the viewing-camera schematic |
-| Mirror back | Display mirrored flat rear reference or missing counterpart as appropriate; never mirror actual stored skeleton geometry |
-| Back opacity | Rear reference and dimmed rear skeletal features; below eye level, floor grid also fades. 0 hides underside grid; 100 restores it. Above/at eye level grid is not affected |
-| Snap pose | Quantize moved points while Grid is on; turn off for fine manual editing; floor remains hard limit |
-| Sketch | Optional body silhouette guide; not a render output |
-| Character / color / Width Min–Max | Set sketch appearance independently for each character; order follows current people list |
-| Orbit sensitivity | Camera dragging behavior |
+| Display | XYZ, Grid, Labels, Frustum, Mirror back, pane visibility |
+| Pose appearance | Sketch, Depth shading, back opacity, character color/width, joint point size |
+| Interaction | Snap pose, orbit sensitivity and interaction settings |
+| Generation defaults | Profile, steps, projection, FOV, Character behaviour, camera mode, roll |
 
-The old Outline checkbox is no longer present. The sketch color, width, opacity, axes, labels, display point sizes, pan and zoom are visualization settings, not pose conditioning. The blue forward axis represents fixed world +Z, not whichever way a turned model faces.
+Orbit sensitivity 0 provides fine cursor tracking; 100 is the earlier fast drag. Back opacity dims rear/underside guides. Mirror back can select a mirrored reference; it does not mirror stored Desired coordinates. Depth shading and sketch width affect exported anatomical guidance, unlike purely visual axes, labels, pan and zoom. Width cannot change while Volume Lock is active.
 
-## Front Lock versus Lock orbit
-
-Front Lock (padlock in Current header) in 3D freezes the Current viewing/generation camera and the prompt fields. Orbit and empty Desired can still move the independent target-view camera; Shift-drag Orbit can roll the target. A translucent LOCK camera marks the frozen Front. Current point editing remains possible; camera movement in Current is locked. The single pose guide can use the independent target camera while reference and prompt stay at Front. This is intentional for source-vs-target conditioning.
-
-Unlock transfers the active target camera to generation camera, while retaining the model's geometry and Local orbit orientation. Reset target resets the independent target orientation while locked. Do not confuse this with **Lock orbit**, a batch-only inspection setting that freezes Orbit at its home orientation (AZ 35°, EL 22°); other inspection views and zoom remain available. See [Batch Angles](Camera-Batch-Angles).
-
-For fixed-world camera conventions and physical subject rotation, see [Local Orbit and Coordinate System](Camera-Local-Orbit-and-Coordinate-System).
+**Save as defaults** or close the gear after editing to save defaults in the active ComfyUI user directory: valhalla/editor_settings.json. **Use current generation settings** copies the current configuration; **Restore defaults** resets view/future-node preferences, not stored pose geometry or contacts. Existing configured workflows take precedence. Back up this file with the pose library. Server settings use schema_version 1 and a whitelisted view object with generationDefaults.
